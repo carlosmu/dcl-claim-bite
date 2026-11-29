@@ -290,6 +290,7 @@ export const ko: Strings = {
     'mining.socialBonus': '함께 보너스 +{bonus}',
     'popup.ore': '광석 +{amount}',
     'popup.socialBonus': '함께 보너스 +{bonus}',
+    'popup.pickBroken': '{pick}이(가) 부러졌어요!',
 
     // Durations
     'time.minutes': '{n}분',
@@ -374,6 +375,9 @@ export const ko: Strings = {
     'obj.pickBroken': '곡괭이 부러짐',
     'obj.yourPick': '내 곡괭이',
     'obj.wornOut': '{pick}이(가) 닳았어요',
+    'obj.pickWearing': '곡괭이가 닳고 있어요',
+    'obj.almostWornOut': '{pick}이(가) 거의 닳았어요',
+    'obj.rocksBeforeBreak': '부러지기까지 바위 {rocks}개 남음',
     'obj.muleDugOne': '노새가 광석 {ore}을(를) 캤어요',
     'obj.muleDugMany': '노새들이 광석 {ore}을(를) 캤어요',
     'obj.whileAway': '자리를 비운 사이에',

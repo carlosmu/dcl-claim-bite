@@ -287,6 +287,7 @@ export const nl: Strings = {
     'mining.socialBonus': 'Sociale bonus +{bonus}',
     'popup.ore': '+{amount} Erts',
     'popup.socialBonus': '+{bonus} Sociale bonus',
+    'popup.pickBroken': '{pick} is kapot!',
 
     // Durations
     'time.minutes': '{n} min',
@@ -371,6 +372,9 @@ export const nl: Strings = {
     'obj.pickBroken': 'HOUWEEL KAPOT',
     'obj.yourPick': 'Je houweel',
     'obj.wornOut': '{pick} is versleten',
+    'obj.pickWearing': 'HOUWEEL SLIJT',
+    'obj.almostWornOut': '{pick} is bijna versleten',
+    'obj.rocksBeforeBreak': 'Nog {rocks} rotsen voordat hij breekt',
     'obj.muleDugOne': 'Je M.U.L.E. heeft {ore} erts gedolven',
     'obj.muleDugMany': 'Je M.U.L.E.s hebben {ore} erts gedolven',
     'obj.whileAway': 'TERWIJL JE WEG WAS',

@@ -289,6 +289,7 @@ export const fr: Strings = {
     'mining.socialBonus': 'Bonus social +{bonus}',
     'popup.ore': '+{amount} Minerai',
     'popup.socialBonus': '+{bonus} Bonus social',
+    'popup.pickBroken': '{pick} est cassée !',
 
     // Durations
     'time.minutes': '{n} min',
@@ -373,6 +374,9 @@ export const fr: Strings = {
     'obj.pickBroken': 'PIOCHE CASSÉE',
     'obj.yourPick': 'Ta pioche',
     'obj.wornOut': '{pick} est usée',
+    'obj.pickWearing': 'PIOCHE USÉE',
+    'obj.almostWornOut': '{pick} est presque usée',
+    'obj.rocksBeforeBreak': 'Encore {rocks} rochers avant qu’elle casse',
     'obj.muleDugOne': 'Ta M.U.L.E. a extrait {ore} de minerai',
     'obj.muleDugMany': 'Tes M.U.L.E. ont extrait {ore} de minerai',
     'obj.whileAway': 'PENDANT TON ABSENCE',

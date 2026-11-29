@@ -292,6 +292,7 @@ export const ru: Strings = {
     'mining.socialBonus': 'Социальный бонус +{bonus}',
     'popup.ore': '+{amount} руды',
     'popup.socialBonus': '+{bonus} социальный бонус',
+    'popup.pickBroken': '{pick}: сломалась!',
 
     // Durations
     'time.minutes': '{n} мин',
@@ -375,6 +376,9 @@ export const ru: Strings = {
     'obj.pickBroken': 'КИРКА СЛОМАЛАСЬ',
     'obj.yourPick': 'Твоя кирка',
     'obj.wornOut': '{pick}: износилась',
+    'obj.pickWearing': 'КИРКА ИЗНАШИВАЕТСЯ',
+    'obj.almostWornOut': '{pick}: почти износилась',
+    'obj.rocksBeforeBreak': 'Осталось {rocks} камней до поломки',
     'obj.muleDugOne': 'Твой М.У.Л. добыл {ore} руды',
     'obj.muleDugMany': 'Твои М.У.Л. добыли {ore} руды',
     'obj.whileAway': 'ПОКА ТЕБЯ НЕ БЫЛО',

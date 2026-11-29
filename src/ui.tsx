@@ -119,6 +119,7 @@ import { getDeployStamp, getDeployStampFailure, getDeployStampUtc } from './net/
 import { getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
 import { setupRollingCounters, shownCoins, shownOre } from './ui/rolling-counter'
 import { getOrePopup, setupOrePopup } from './ui/ore-popup'
+import { getPickBrokenPopup, setupPickBrokenPopup } from './ui/pick-broken-popup'
 import { DEBUG_ADD_COINS, DEBUG_ADD_ORE, DEBUG_RESET_PROGRESS, DEBUG_SERVER_STATUS, DEBUG_SHOW_MULE_ALERTS } from './shared/debug-flags'
 import { claimCompensation, closeCompensation, CompensationOffer, getCompensation, isClaimingCompensation } from './ui/compensation'
 import { canEscapeMaintenance, closeServerOutdated, didRejoinFail, getRejoinReason, getUpdateScreen, isMaintenanceOn, isRejoining, rejoinWorld } from './ui/server-outdated'
@@ -142,6 +143,7 @@ import { clearObjectiveHistory, dismissObjective, getObjectiveClock, getObjectiv
 export function setupUi() {
     setupRollingCounters()
     setupOrePopup()
+    setupPickBrokenPopup()
     setupObjective()
     // Completing a day of the credits quest shows where it stands: the Claim Office, on Credits.
     onCampaignMilestone(openCreditsRewards)
@@ -3160,6 +3162,17 @@ const POPUP_ORE_TEXT = Color4.fromHexString('#FFCC45FF')
 const POPUP_BONUS_BACKGROUND = Color4.fromHexString('#17451CFF')
 const POPUP_BONUS_BORDER = Color4.fromHexString('#579B36FF')
 const POPUP_BONUS_TEXT = Color4.fromHexString('#B5FF72FF')
+/** The PICK BROKEN banner: a headline and the pick's name under it, much bigger than the ore. */
+const POPUP_BROKEN_TITLE_FONT_SIZE = 64
+const POPUP_BROKEN_LINE_FONT_SIZE = 32
+const POPUP_BROKEN_BORDER_WIDTH = 4
+const POPUP_BROKEN_RADIUS = 14
+const POPUP_BROKEN_BACKGROUND = Color4.fromHexString('#6E1A12FF')
+const POPUP_BROKEN_BORDER = Color4.fromHexString('#D9573FFF')
+/** The border on the flashes of the first moments (pick-broken-popup.ts). */
+const POPUP_BROKEN_BORDER_FLASH = Color4.fromHexString('#FFE3D6FF')
+const POPUP_BROKEN_TITLE = Color4.fromHexString('#FFFFFFFF')
+const POPUP_BROKEN_TEXT = Color4.fromHexString('#FFC2B3FF')
 /** How far it rises while it shows, in pixels, ending in the mining panel's place. */
 const POPUP_RISE_PX = 48
 
@@ -3187,13 +3200,16 @@ const popupBadge = (key: string, fontSize: number, background: Color4, border: C
 
 const orePopup = () => {
     const popup = getOrePopup()
-    if (popup === null) return null
+    // A pick that broke on this rock's last hit: its badge goes under the ore, and stays on after it.
+    const broken = getPickBrokenPopup()
+    if (popup === null && broken === null) return null
 
     // Fades in, holds, fades out (ore-popup.ts sets the timing). In a few steps rather than every
     // frame: the fade recolours every glyph, and doing that each frame stalled mobile until the
     // scene errored.
-    const alpha = Math.ceil(popup.fade * POPUP_FADE_STEPS) / POPUP_FADE_STEPS
-    const rise = Math.round(POPUP_RISE_PX * (1 - popup.progress))
+    const alpha = popup === null ? 0 : Math.ceil(popup.fade * POPUP_FADE_STEPS) / POPUP_FADE_STEPS
+    const rise = popup === null ? 0 : Math.round(POPUP_RISE_PX * (1 - popup.progress))
+    const brokenAlpha = broken === null ? 0 : Math.ceil(broken.fade * POPUP_FADE_STEPS) / POPUP_FADE_STEPS
 
     // Where the mining panel and the move-closer hint sit, which give it the place while it shows
     // (see isOrePopupShowing). Ore on top, the Social Bonus just under it, starting a little lower
@@ -3209,20 +3225,43 @@ const orePopup = () => {
                 alignItems: 'center'
             }}
         >
-            <UiEntity uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', position: { top: rise } }}>
-                {popupBadge('ore', POPUP_ORE_FONT_SIZE, POPUP_ORE_BACKGROUND, POPUP_ORE_BORDER, alpha, t('popup.ore', { amount: popup.amount }), POPUP_ORE_TEXT)}
-                {popup.bonus > 0 ? (
-                    <UiEntity key="bonus" uiTransform={{ margin: { top: POPUP_GAP }, flexShrink: 0 }}>
-                        {popupBadge('bonus-badge', POPUP_BONUS_FONT_SIZE, POPUP_BONUS_BACKGROUND, POPUP_BONUS_BORDER, alpha, t('popup.socialBonus', { bonus: popup.bonus }), POPUP_BONUS_TEXT)}
+            {popup !== null ? (
+                <UiEntity key="ore-column" uiTransform={{ width: '100%', flexShrink: 0, flexDirection: 'column', alignItems: 'center', position: { top: rise } }}>
+                    {popupBadge('ore', POPUP_ORE_FONT_SIZE, POPUP_ORE_BACKGROUND, POPUP_ORE_BORDER, alpha, t('popup.ore', { amount: popup.amount }), POPUP_ORE_TEXT)}
+                    {popup.bonus > 0 ? (
+                        <UiEntity key="bonus" uiTransform={{ margin: { top: POPUP_GAP }, flexShrink: 0 }}>
+                            {popupBadge('bonus-badge', POPUP_BONUS_FONT_SIZE, POPUP_BONUS_BACKGROUND, POPUP_BONUS_BORDER, alpha, t('popup.socialBonus', { bonus: popup.bonus }), POPUP_BONUS_TEXT)}
+                        </UiEntity>
+                    ) : null}
+                </UiEntity>
+            ) : null}
+            {broken !== null ? (
+                <UiEntity
+                    key="broken"
+                    uiTransform={{
+                        margin: { top: popup === null ? 0 : POPUP_GAP * 3 },
+                        flexShrink: 0,
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        padding: { left: 36, right: 36, top: 14, bottom: 16 },
+                        borderRadius: POPUP_BROKEN_RADIUS,
+                        borderWidth: POPUP_BROKEN_BORDER_WIDTH,
+                        borderColor: faded(broken.flash ? POPUP_BROKEN_BORDER_FLASH : POPUP_BROKEN_BORDER, brokenAlpha)
+                    }}
+                    uiBackground={{ color: faded(POPUP_BROKEN_BACKGROUND, brokenAlpha * 0.94) }}
+                >
+                    <BitmapText value={t('obj.pickBroken')} fontSize={POPUP_BROKEN_TITLE_FONT_SIZE} color={faded(POPUP_BROKEN_TITLE, brokenAlpha)} />
+                    <UiEntity uiTransform={{ margin: { top: 6 }, flexShrink: 0 }}>
+                        <BitmapText value={t('popup.pickBroken', { pick: broken.pick })} fontSize={POPUP_BROKEN_LINE_FONT_SIZE} color={faded(POPUP_BROKEN_TEXT, brokenAlpha)} />
                     </UiEntity>
-                ) : null}
-            </UiEntity>
+                </UiEntity>
+            ) : null}
         </UiEntity>
     )
 }
 
 /** While the reward shows, it has the mining panel's place: the panel and the hint wait. */
-const isOrePopupShowing = () => getOrePopup() !== null
+const isOrePopupShowing = () => getOrePopup() !== null || getPickBrokenPopup() !== null
 
 /** Drawn inside the debug box, under its buttons. */
 const serverStatus = () => {

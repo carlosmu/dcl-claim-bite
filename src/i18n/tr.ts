@@ -289,6 +289,7 @@ export const tr: Strings = {
     'mining.socialBonus': 'Sosyal Bonus +{bonus}',
     'popup.ore': '+{amount} Cevher',
     'popup.socialBonus': '+{bonus} Sosyal bonus',
+    'popup.pickBroken': '{pick} kırıldı!',
 
     // Durations
     'time.minutes': '{n} dk',
@@ -373,6 +374,9 @@ export const tr: Strings = {
     'obj.pickBroken': 'KAZMA KIRILDI',
     'obj.yourPick': 'Kazman',
     'obj.wornOut': '{pick} aşındı',
+    'obj.pickWearing': 'KAZMA AŞINIYOR',
+    'obj.almostWornOut': '{pick} neredeyse aşındı',
+    'obj.rocksBeforeBreak': 'Kırılmadan önce {rocks} kaya kaldı',
     'obj.muleDugOne': 'M.U.L.E.’n {ore} cevher kazdı',
     'obj.muleDugMany': 'M.U.L.E.’lerin {ore} cevher kazdı',
     'obj.whileAway': 'SEN YOKKEN',

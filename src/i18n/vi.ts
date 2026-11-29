@@ -289,6 +289,7 @@ export const vi: Strings = {
     'mining.socialBonus': 'Thưởng Nhóm +{bonus}',
     'popup.ore': '+{amount} Quặng',
     'popup.socialBonus': '+{bonus} Thưởng nhóm',
+    'popup.pickBroken': '{pick} đã gãy!',
 
     // Durations
     'time.minutes': '{n} phút',
@@ -373,6 +374,9 @@ export const vi: Strings = {
     'obj.pickBroken': 'CUỐC BỊ GÃY',
     'obj.yourPick': 'Cuốc của bạn',
     'obj.wornOut': '{pick} đã mòn',
+    'obj.pickWearing': 'CUỐC SẮP MÒN',
+    'obj.almostWornOut': '{pick} sắp mòn hết',
+    'obj.rocksBeforeBreak': 'Còn {rocks} tảng đá trước khi gãy',
     'obj.muleDugOne': 'M.U.L.E. của bạn đã đào {ore} quặng',
     'obj.muleDugMany': 'Các M.U.L.E. của bạn đã đào {ore} quặng',
     'obj.whileAway': 'KHI BẠN VẮNG MẶT',

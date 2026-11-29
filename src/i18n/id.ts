@@ -288,6 +288,7 @@ export const id: Strings = {
     'mining.socialBonus': 'Bonus Sosial +{bonus}',
     'popup.ore': '+{amount} Bijih',
     'popup.socialBonus': '+{bonus} Bonus sosial',
+    'popup.pickBroken': '{pick} rusak!',
 
     // Durations
     'time.minutes': '{n} mnt',
@@ -372,6 +373,9 @@ export const id: Strings = {
     'obj.pickBroken': 'BELIUNG RUSAK',
     'obj.yourPick': 'Beliungmu',
     'obj.wornOut': '{pick} sudah aus',
+    'obj.pickWearing': 'BELIUNG HAMPIR AUS',
+    'obj.almostWornOut': '{pick} hampir aus',
+    'obj.rocksBeforeBreak': 'Tinggal {rocks} batu sebelum rusak',
     'obj.muleDugOne': 'M.U.L.E. kamu menambang {ore} bijih',
     'obj.muleDugMany': 'M.U.L.E. kamu menambang {ore} bijih',
     'obj.whileAway': 'SELAMA KAMU PERGI',

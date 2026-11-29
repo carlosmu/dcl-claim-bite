@@ -288,6 +288,7 @@ export const de: Strings = {
     'mining.socialBonus': 'Sozialbonus +{bonus}',
     'popup.ore': '+{amount} Erz',
     'popup.socialBonus': '+{bonus} Sozialbonus',
+    'popup.pickBroken': '{pick} ist kaputt!',
 
     // Durations
     'time.minutes': '{n} Min.',
@@ -372,6 +373,9 @@ export const de: Strings = {
     'obj.pickBroken': 'HACKE KAPUTT',
     'obj.yourPick': 'Deine Hacke',
     'obj.wornOut': '{pick} ist abgenutzt',
+    'obj.pickWearing': 'HACKE NUTZT AB',
+    'obj.almostWornOut': '{pick} ist fast abgenutzt',
+    'obj.rocksBeforeBreak': 'Noch {rocks} Felsen, bis sie bricht',
     'obj.muleDugOne': 'Deine M.U.L.E. hat {ore} Erz gefördert',
     'obj.muleDugMany': 'Deine M.U.L.E.s haben {ore} Erz gefördert',
     'obj.whileAway': 'WÄHREND DU WEG WARST',

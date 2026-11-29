@@ -13,6 +13,9 @@ import { isStateSyncronized } from '@dcl/sdk/network'
 import { room } from '../shared/net/protocol'
 import { OreMarket } from '../shared/net/market-sync'
 import { showSocialBonus } from '../ui/ore-popup'
+import { showPickBroken } from '../ui/pick-broken-popup'
+import { findItem, ShopItemId } from '../shared/economy/catalogue'
+import { itemName, t } from '../i18n'
 import { applyServerWallet } from '../shared/state/wallet'
 import { applyServerDurability, applyServerEquipped, applyServerOwned } from '../shared/state/inventory'
 import { RATE_BASE } from '../shared/economy/constants'
@@ -399,6 +402,20 @@ export function setupEconomyLink(): void {
     }
   }
 
+  /**
+   * A pick just broke: the avatar cries, so the break reads on the avatar and not only in the UI.
+   * It breaks on the hit that finishes a rock, so the swing has already stopped by now.
+   */
+  function mournPick(): void {
+    try {
+      triggerEmote({ predefinedEmote: 'cry' }).catch((error) => {
+        console.error(`[player] could not play the cry: ${error}`)
+      })
+    } catch (error) {
+      console.error(`[player] could not play the cry: ${error}`)
+    }
+  }
+
   room.onMessage('actionResult', (data) => {
     // Refused or not, the card says what became of the note.
     if (data.action === 'leaveNote') onNoteResult(data.ok, data.detail)
@@ -422,6 +439,8 @@ export function setupEconomyLink(): void {
     if (data.action === 'pickBroken') {
       brokenPick = data.detail
       brokenPickCount += 1
+      showPickBroken(itemName(findItem(data.detail as ShopItemId), t('obj.yourPick')))
+      mournPick()
     }
     console.log(`[economy] ${data.action}: ${data.detail}`)
   })

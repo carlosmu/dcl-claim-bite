@@ -289,6 +289,7 @@ export const zh: Strings = {
     'mining.socialBonus': '团队加成 +{bonus}',
     'popup.ore': '+{amount} 矿石',
     'popup.socialBonus': '+{bonus} 团队加成',
+    'popup.pickBroken': '{pick} 坏了！',
 
     // Durations
     'time.minutes': '{n} 分钟',
@@ -373,6 +374,9 @@ export const zh: Strings = {
     'obj.pickBroken': '镐坏了',
     'obj.yourPick': '你的镐',
     'obj.wornOut': '{pick} 已磨损',
+    'obj.pickWearing': '镐子快磨损了',
+    'obj.almostWornOut': '{pick} 快要磨损了',
+    'obj.rocksBeforeBreak': '还能挖 {rocks} 块岩石',
     'obj.muleDugOne': '你的骡子挖到了 {ore} 矿石',
     'obj.muleDugMany': '你的骡子们挖到了 {ore} 矿石',
     'obj.whileAway': '你不在的时候',

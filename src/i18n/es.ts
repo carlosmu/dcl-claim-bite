@@ -287,6 +287,7 @@ export const es: Strings = {
     'mining.socialBonus': 'Bonus social +{bonus}',
     'popup.ore': '+{amount} Mineral',
     'popup.socialBonus': '+{bonus} Bonus social',
+    'popup.pickBroken': '¡{pick} se rompió!',
 
     // Durations
     'time.minutes': '{n} min',
@@ -371,6 +372,9 @@ export const es: Strings = {
     'obj.pickBroken': 'PICO ROTO',
     'obj.yourPick': 'Tu pico',
     'obj.wornOut': '{pick} se desgastó',
+    'obj.pickWearing': 'PICO DESGASTADO',
+    'obj.almostWornOut': '{pick} está casi gastado',
+    'obj.rocksBeforeBreak': 'Quedan {rocks} rocas antes de que se rompa',
     'obj.muleDugOne': 'Tu M.U.L.A. extrajo {ore} de mineral',
     'obj.muleDugMany': 'Tus M.U.L.A. extrajeron {ore} de mineral',
     'obj.whileAway': 'MIENTRAS NO ESTABAS',

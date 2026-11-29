@@ -28,7 +28,7 @@ import {
   sendSeenNews
 } from '../net/economy-link'
 import { findItem, fuelTankGallons, nextTier, SELL_HOME_NEWS, ShopItemId } from '../shared/economy/catalogue'
-import { getOwned } from '../shared/state/inventory'
+import { getDurability, getEquipped, getOwned } from '../shared/state/inventory'
 import { quotedRate } from '../shared/state/market'
 import { getCoins, getOre } from '../shared/state/wallet'
 import { getActiveMiners } from '../shared/net/social-sync'
@@ -89,6 +89,13 @@ const PRICE_ALERT_SECONDS = 6
 
 /** How long the note that a pick broke stays up. */
 const PICK_BROKEN_SECONDS = 8
+
+/**
+ * The share of a pick's durability left at which the tracker warns it is wearing out: 5 rocks
+ * of the Stranger's Pick, 20 of the Miner's, 40 of the Master. The same 10% at which the HUD's
+ * durability bar turns red (ui.tsx, durabilityColor).
+ */
+const LOW_DURABILITY_SHARE = 0.1
 
 /** How long the news of what the rigs dug while the player was away stays up. */
 const MULE_AWAY_SECONDS = 60
@@ -237,6 +244,15 @@ function candidates(): Objective[] {
     const broken = findItem(getBrokenPick().id as ShopItemId)
     const next = getHitsPerRock() > 0 ? t('obj.nextBestPick') : t('obj.mayorHasOne')
     list.push(alert('pick-broken', t('obj.pickBroken'), t('obj.wornOut', { pick: itemName(broken, t('obj.yourPick')) }), next))
+  }
+
+  // The pick in hand is about to break: said ahead, so the break is not taken for a lost pick
+  // (two such reports, 2026-11-18 and 2026-11-27). Stays up until it breaks; closing it holds,
+  // since the count is in the detail and not the line.
+  const inHand = findItem(getEquipped() as ShopItemId)
+  const left = inHand === null ? 0 : getDurability(inHand.id)
+  if (inHand !== null && left > 0 && left <= (inHand.durability ?? 0) * LOW_DURABILITY_SHARE) {
+    list.push(alert('pick-low', t('obj.pickWearing'), t('obj.almostWornOut', { pick: itemName(inHand) }), t('obj.rocksBeforeBreak', { rocks: left })))
   }
 
   // What the rigs dug while the player was away: the moment it sinks in that their ore lands in

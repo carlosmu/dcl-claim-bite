@@ -289,6 +289,7 @@ export const en = {
     'mining.socialBonus': 'Social Bonus +{bonus}',
     'popup.ore': '+{amount} Ore',
     'popup.socialBonus': '+{bonus} Social bonus',
+    'popup.pickBroken': '{pick} broke!',
 
     // Durations
     'time.minutes': '{n} min',
@@ -373,6 +374,9 @@ export const en = {
     'obj.pickBroken': 'PICK BROKEN',
     'obj.yourPick': 'Your pick',
     'obj.wornOut': '{pick} is worn out',
+    'obj.pickWearing': 'PICK WEARING OUT',
+    'obj.almostWornOut': '{pick} is almost worn out',
+    'obj.rocksBeforeBreak': '{rocks} rocks left before it breaks',
     'obj.muleDugOne': 'Your M.U.L.E. dug {ore} ore',
     'obj.muleDugMany': 'Your M.U.L.E.s dug {ore} ore',
     'obj.whileAway': 'WHILE YOU WERE AWAY',

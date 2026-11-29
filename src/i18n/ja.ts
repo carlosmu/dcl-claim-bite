@@ -290,6 +290,7 @@ export const ja: Strings = {
     'mining.socialBonus': 'みんなボーナス +{bonus}',
     'popup.ore': '鉱石 +{amount}',
     'popup.socialBonus': 'みんなボーナス +{bonus}',
+    'popup.pickBroken': '{pick}が壊れた！',
 
     // Durations
     'time.minutes': '{n}分',
@@ -374,6 +375,9 @@ export const ja: Strings = {
     'obj.pickBroken': 'つるはしが壊れた',
     'obj.yourPick': 'あなたのつるはし',
     'obj.wornOut': '{pick}がすり減りました',
+    'obj.pickWearing': 'つるはしが消耗中',
+    'obj.almostWornOut': '{pick}がもうすぐ壊れます',
+    'obj.rocksBeforeBreak': '壊れるまで残り{rocks}個の岩',
     'obj.muleDugOne': 'ラバが鉱石を {ore} 掘りました',
     'obj.muleDugMany': 'ラバたちが鉱石を {ore} 掘りました',
     'obj.whileAway': '留守の間に',
