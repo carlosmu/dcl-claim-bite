@@ -34,6 +34,7 @@ import { setupHeldPicks } from './player/held-pick'
 import { setupNametags } from './player/nametags'
 import { setupMusic } from './world/music'
 import { setupTumbleweeds } from './world/tumbleweeds'
+import { setupSceneBounds } from './world/scene-bounds'
 import { setupIsometricCamera } from './world/isometric-camera'
 import { setupTouchControls } from './world/touch-controls'
 import { setupServerLink } from './net/server-link'
@@ -76,6 +77,7 @@ export async function main() {
     if (DEBUG_SKIP_INTRO) skipTitleCard()
     setupIsometricCamera()
     setupTouchControls()
+    setupSceneBounds()
     setupRocks()
     setupBank()
     setupShop()
