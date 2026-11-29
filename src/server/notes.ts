@@ -39,7 +39,17 @@ const lastAnyNoteAt = new Map<string, number>()
 
 let sinceLastSave = 0
 
+/**
+ * A door's key in the maps above. The same wallet reaches the server with different casing
+ * (a message's sender vs. the avatar's identity), and Storage lowercases it anyway: one door
+ * keyed twice would keep two inboxes in memory, one filling up while its owner reads the other.
+ */
+function doorKey(address: string): string {
+  return address.toLowerCase()
+}
+
 function inboxOf(address: string): Promise<Note[]> {
+  address = doorKey(address)
   const kept = inboxes.get(address)
   if (kept !== undefined) return Promise.resolve(kept)
   const pending = reading.get(address)
@@ -75,6 +85,8 @@ export function sendNotes(address: string): void {
  * Whether `owner` has a door at all is the caller's to check.
  */
 export async function leaveNote(from: string, fromName: string, owner: string, text: string): Promise<string | null> {
+  from = doorKey(from)
+  owner = doorKey(owner)
   if (from === owner) return 'that is your own door'
   const clean = cleanNoteText(text)
   if (clean === '') return 'the note is empty'
@@ -113,6 +125,7 @@ export async function leaveNote(from: string, fromName: string, owner: string, t
  * it was left; a full mailbox or a failed read leaves nothing, to be tried on a later visit.
  */
 export async function leaveBankNote(owner: string, text: string): Promise<boolean> {
+  owner = doorKey(owner)
   let notes: Note[]
   try {
     notes = await inboxOf(owner)
@@ -132,7 +145,7 @@ export function clearNotes(address: string): void {
     .then((notes) => {
       if (notes.length === 0) return
       notes.length = 0
-      dirty.add(address)
+      dirty.add(doorKey(address))
       room.send('notes', { json: '[]' }, { to: [address] })
     })
     .catch((error) => console.log(`[Server] could not read notes for ${address}: ${error}`))
@@ -148,7 +161,7 @@ export function deleteNote(address: string, at: number, from: string): void {
       const index = notes.findIndex((note) => note.at === at && note.from === from)
       if (index < 0) return
       notes.splice(index, 1)
-      dirty.add(address)
+      dirty.add(doorKey(address))
       room.send('notes', { json: JSON.stringify(notes) }, { to: [address] })
     })
     .catch((error) => console.log(`[Server] could not read notes for ${address}: ${error}`))
