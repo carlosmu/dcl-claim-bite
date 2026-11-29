@@ -43,10 +43,10 @@ export const JACKPOT_RATE = 0.05
 export const JACKPOT_MIN = 250
 
 /** When each reel stops, in seconds from the moment the lever is pulled. */
-export const SLOT_REEL_STOP_SECONDS = [1.2, 1.7, 2.2]
+export const SLOT_REEL_STOP_SECONDS = [1.2, 2.2, 3.2]
 
 /** The least the server allows between two spins from one player: a little under a full spin. */
-export const SLOT_MIN_SECONDS_BETWEEN_SPINS = 2
+export const SLOT_MIN_SECONDS_BETWEEN_SPINS = 3
 
 const TOTAL_WEIGHT = SLOT_SYMBOLS.reduce((total, symbol) => total + symbol.weight, 0)
 
