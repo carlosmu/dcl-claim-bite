@@ -58,6 +58,17 @@ let ownUrn: string | null = null
 let awaitingOwnStart = false
 
 /**
+ * How long after this file's own trigger or stop an interruption of the swing is taken as that
+ * action's echo rather than a cut, in milliseconds. Each one interrupts the swing already
+ * playing, and the explorer reports it a little later. A stop followed straight away by a fresh
+ * trigger (a second click on the rock) let the stop's echo reach the new loop as a cut. The cut
+ * left the loop playing and triggered it again, and each new trigger's echo cut it once more:
+ * an endless swing that never landed a hit.
+ */
+const OWN_ECHO_GRACE_MS = 1000
+let lastOwnActionAt = 0
+
+/**
  * Whether the swing was cut by an emote that is not the swing since the last call. Called each
  * frame by the mining. A cut also forgets the loop, so the swing is triggered again, and so that
  * stopping it does not stop the player's emote in its place.
@@ -76,7 +87,7 @@ export function swingCutByEmote(): boolean {
     }
     if (!looping || ownUrn === null) continue
     if (state === EMOTE_STARTED && command.emoteUrn !== ownUrn) cut = true
-    if (state === EMOTE_INTERRUPTED && command.emoteUrn === ownUrn) cut = true
+    if (state === EMOTE_INTERRUPTED && command.emoteUrn === ownUrn && Date.now() - lastOwnActionAt > OWN_ECHO_GRACE_MS) cut = true
   }
   if (cut) {
     looping = false
@@ -87,6 +98,7 @@ export function swingCutByEmote(): boolean {
 
 function trigger(loop: boolean): void {
   blockEmotes()
+  lastOwnActionAt = Date.now()
   if (ownUrn === null) awaitingOwnStart = true
   try {
     triggerSceneEmote({ src: MINE_EMOTE, loop }).catch((error) => {
@@ -120,6 +132,7 @@ export function stopMineEmote(): void {
   unblockEmotes()
   if (!CAN_STOP_LOOP || !looping) return
   looping = false
+  lastOwnActionAt = Date.now()
   // Guarded against a synchronous throw as well as a rejection: the mobile explorer threw from
   // this call, and the throw escaped into the mining system every swing until the scene errored.
   try {

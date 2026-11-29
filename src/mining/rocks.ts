@@ -368,6 +368,10 @@ function makeRockClickable(rock: Rock): void {
     { entity: rock.entity, opts: { button: InputAction.IA_POINTER, hoverText: hoverText(rock.entity, 'hover.mine'), maxDistance: CLICK_REACH_METERS } },
     () => {
       if (rock.finished || movingIn) return
+      // A click on the rock already being mined changes nothing: the player is already there.
+      // Stopping the loop here and restarting it the next frame is what set off the endless
+      // swing (see OWN_ECHO_GRACE_MS in player/mine-emote.ts).
+      if (swingTimer >= 0 && allRocks()[mining] === rock) return
       stopSwinging()
       moveIntoSwingDistance(rock, true)
     }
