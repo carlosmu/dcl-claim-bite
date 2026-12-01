@@ -27,6 +27,7 @@ import { gameFontSrc } from '../ui/bitmap-text'
 import { focusPanel, registerPanel } from '../world/panel-focus'
 import { MULE_YARD_COLUMNS, MULE_YARD_ROWS, MuleYard } from '../shared/net/mule-yard-sync'
 import { DEBUG_FILL_MULE_YARD } from '../shared/debug-flags'
+import { MULE_ORE_PER_HOUR } from '../shared/economy/constants'
 import { sfxVolume } from '../world/volume'
 import { hoverText, t } from '../i18n'
 
@@ -152,16 +153,18 @@ let atOwnMule = false
 // Across the area the rigs sit like airplane seats: a block of rigs side by side, an aisle, the
 // next block... Across, the outer blocks sit right against the area's edges; the rigs keep a
 // fixed spacing and the aisles share what is left, so narrowing `Mule_Area` narrows the aisles.
-// Front to back too: four rows, an aisle, four rows..., with aisles as wide as the ones across,
+// Front to back too: ten rows, an aisle, ten rows..., with aisles as wide as the ones across,
 // centred in the area's depth.
 /** Rigs side by side in one block, across the area (X). */
 const MULE_BLOCK_COLUMNS = 3
 /** Rows one behind the other in one block, along the area (Z). */
-const MULE_BLOCK_ROWS = 4
+const MULE_BLOCK_ROWS = 10
 /** Distance between neighbouring rigs of one block across the area (X), centre to centre, in metres. */
-const MULE_SEAT_METERS = 1.05
+const MULE_SEAT_METERS = 1.35
 /** Distance between neighbouring rows of one block along the area (Z), centre to centre, in metres. */
-const MULE_ROW_METERS = 1.05
+const MULE_ROW_METERS = 1.8
+/** How big each parked rig is drawn, model, panel and ring alike. */
+const MULE_SCALE = 1.2
 
 /**
  * Where each of `count` rigs stands along an axis `length` long, centred on 0, in blocks of
@@ -205,6 +208,111 @@ function buildGrid(): void {
   for (const z of zs) {
     for (const x of xs) spots.push(Vector3.create(x, 0, z))
   }
+
+  buildSign(depth)
+}
+
+// --- The yard's sign -------------------------------------------------------------------------
+//
+// A black board at the far end of the yard, white text: how many owners are shown, how many rigs
+// everyone owns between them (the server counts them all, shown or not), and the ore those dig a day.
+
+/** Which end of the area's depth (Z) the sign stands at: 1 for +Z, -1 for -Z. */
+const SIGN_SIDE = -1
+/** Nudges the sign along Z from the area's end, in metres (+ is towards +Z). */
+const SIGN_OFFSET_Z_METERS = 0
+/** Nudges the sign along X from the area's centre line, in metres (+ is towards +X). */
+const SIGN_OFFSET_X_METERS = 0
+const SIGN_WIDTH_METERS = 6
+const SIGN_HEIGHT_METERS = 4.2
+/** How high the sign's centre stands above the ground. */
+const SIGN_CENTER_Y_METERS = 2.5
+/** Metres per line of text; TextShape's fontSize is 10 to the metre. */
+const SIGN_TEXT_SIZE = 0.25
+/** The title's size against the rest of the text. */
+const SIGN_TITLE_SCALE = 1.2
+/** Where the title's and the rest's centres stand from the sign's centre, in metres. */
+const SIGN_TITLE_Y_METERS = 0.95
+const SIGN_BODY_Y_METERS = -0.3
+/** The footnote at the bottom: its size against the rest of the text, and where its centre stands. */
+const SIGN_FOOTNOTE_SCALE = 0.5
+const SIGN_FOOTNOTE_Y_METERS = -1.6
+const SIGN_BACKGROUND = Color4.create(0, 0, 0, 1)
+const SIGN_TEXT_COLOR = Color4.create(1, 1, 1, 1)
+/** A white bar under the title. Its width is fixed: the text cannot be measured, and it changes with the language. */
+const SIGN_UNDERLINE_WIDTH_METERS = 4.5
+const SIGN_UNDERLINE_THICKNESS_METERS = 0.04
+/** How far below the title's centre the bar runs. */
+const SIGN_UNDERLINE_BELOW_TITLE_METERS = 0.22
+/** The title and the bar under it. */
+const SIGN_TITLE_COLOR = Color4.create(1, 0.85, 0.1, 1)
+const SIGN_UNDERLINE_COLOR = SIGN_TITLE_COLOR
+
+let signTitle: Entity | null = null
+let signText: Entity | null = null
+let signFootnote: Entity | null = null
+
+function signTextShape(sign: Entity, y: number, size: number, textColor: Color4): Entity {
+  const entity = engine.addEntity()
+  Transform.create(entity, { parent: sign, position: Vector3.create(0, y, -0.05) })
+  TextShape.create(entity, {
+    text: '',
+    fontSize: size * 10,
+    fontSrc: gameFontSrc(),
+    font: Font.F_SERIF,
+    textColor,
+    textAlign: TextAlignMode.TAM_MIDDLE_CENTER,
+    textWrapping: false
+  })
+  return entity
+}
+
+function setSignText(entity: Entity, text: string): void {
+  if (TextShape.get(entity).text !== text) TextShape.getMutable(entity).text = text
+  const fontSrc = gameFontSrc()
+  if (TextShape.get(entity).fontSrc !== fontSrc) TextShape.getMutable(entity).fontSrc = fontSrc
+}
+
+function buildSign(depth: number): void {
+  if (yardRoot === null) return
+  const sign = engine.addEntity()
+  // Text reads from -Z, so at the +Z end it faces back into the yard as it is; at -Z it turns round.
+  Transform.create(sign, {
+    parent: yardRoot,
+    position: Vector3.create(SIGN_OFFSET_X_METERS, SIGN_CENTER_Y_METERS, (SIGN_SIDE * depth) / 2 + SIGN_OFFSET_Z_METERS),
+    rotation: Quaternion.fromEulerDegrees(0, SIGN_SIDE > 0 ? 0 : 180, 0)
+  })
+  solidPlate(sign, 0, 0, 0, SIGN_WIDTH_METERS, SIGN_HEIGHT_METERS, SIGN_BACKGROUND)
+
+  signTitle = signTextShape(sign, SIGN_TITLE_Y_METERS, SIGN_TEXT_SIZE * SIGN_TITLE_SCALE, SIGN_TITLE_COLOR)
+  // Between the board and the text, so neither paints over it.
+  solidPlate(
+    sign,
+    0,
+    SIGN_TITLE_Y_METERS - SIGN_UNDERLINE_BELOW_TITLE_METERS,
+    -0.025,
+    SIGN_UNDERLINE_WIDTH_METERS,
+    SIGN_UNDERLINE_THICKNESS_METERS,
+    SIGN_UNDERLINE_COLOR
+  )
+  signText = signTextShape(sign, SIGN_BODY_Y_METERS, SIGN_TEXT_SIZE, SIGN_TEXT_COLOR)
+  signFootnote = signTextShape(sign, SIGN_FOOTNOTE_Y_METERS, SIGN_TEXT_SIZE * SIGN_FOOTNOTE_SCALE, SIGN_TEXT_COLOR)
+}
+
+function syncSign(shownOwners: number, totalMules: number): void {
+  if (signTitle === null || signText === null || signFootnote === null) return
+  setSignText(signFootnote, t('muleYardSign.footnote'))
+  // What every rig in town digs in a day, all of them fuelled.
+  const orePerDay = Math.round(totalMules * MULE_ORE_PER_HOUR * 24)
+  setSignText(signTitle, t('muleYardSign.title'))
+  setSignText(
+    signText,
+    [
+      t('muleYardSign.shown', { count: shownOwners }),
+      t('muleYardSign.total', { count: totalMules }),
+      t('muleYardSign.orePerDay', { count: orePerDay })
+    ].join('\n\n')
+  )
 }
 
 function adoptTemplate(): void {
@@ -257,7 +365,7 @@ function fitName(name: string): string {
 
 function park(address: string): ParkedMule {
   const root = engine.addEntity()
-  Transform.create(root, { parent: yardRoot ?? undefined })
+  Transform.create(root, { parent: yardRoot ?? undefined, scale: Vector3.create(MULE_SCALE, MULE_SCALE, MULE_SCALE) })
   // The model goes on in syncModel, full or low-detail by how near the player is.
   const panel = engine.addEntity()
   Transform.create(panel, {
@@ -386,9 +494,9 @@ function isInFront(spot: Vector3, player: Vector3 | undefined, halfAngleDegrees:
 // give as the rest: a rig goes back to the low-detail one a little further out than it leaves it.
 const MULE_LOD_MODEL = 'assets/animations/mule_LOD1.gltf'
 /** A rig wears the full model once the player comes this close to it. */
-const MULE_FULL_RADIUS_METERS = 5
+const MULE_FULL_RADIUS_METERS = 20
 /** And the low-detail one once they are this far from it. */
-const MULE_LOD_RADIUS_METERS = 6
+const MULE_LOD_RADIUS_METERS = 21
 
 function syncModel(mule: ParkedMule, spot: Vector3, player: Vector3 | undefined): void {
   if (muleModel === '') return
@@ -441,8 +549,18 @@ function syncYard(): void {
   if (myAddress === '') myAddress = (getPlayer()?.userId ?? '').toLowerCase()
 
   let entries: readonly { slot: number; address: string; name: string; level: number }[] = []
-  for (const [, yard] of engine.getEntitiesWith(MuleYard)) entries = yard.mules
-  if (DEBUG_FILL_MULE_YARD) entries = withStandIns(entries)
+  let totalMules = 0
+  for (const [, yard] of engine.getEntitiesWith(MuleYard)) {
+    entries = yard.mules
+    totalMules = yard.totalMules
+  }
+  if (DEBUG_FILL_MULE_YARD) {
+    const filled = withStandIns(entries)
+    // The made-up owners count on the sign too.
+    for (const entry of filled.slice(entries.length)) totalMules += entry.level
+    entries = filled
+  }
+  syncSign(entries.length, totalMules)
 
   const player = Transform.getOrNull(engine.PlayerEntity)
 

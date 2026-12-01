@@ -10,11 +10,13 @@ import { AUTH_SERVER_PEER_ID } from '@dcl/sdk/network/message-bus-sync'
 export const MULE_YARD_ENTITY_ENUM_ID = 4
 
 /** Spots across the area (X) and along it (Z), laid over `Mule_Area`.
- *  They stand in blocks three wide and four deep, with aisles between blocks (see mule.ts buildGrid). */
-export const MULE_YARD_COLUMNS = 12
-export const MULE_YARD_ROWS = 12
+ *  They stand in two blocks three wide and ten deep, left and right, with a wide aisle between
+ *  them (see mule.ts buildGrid). */
+export const MULE_YARD_COLUMNS = 6
+export const MULE_YARD_ROWS = 10
 
-/** How many slots the server may hand out: one per spot of the grid. */
+/** How many rigs are shown at once: one per spot of the grid. There can be more owners than this;
+ *  the server picks who is shown (see economy.ts updateShownMules). */
 export const MULE_YARD_MAX_SLOTS = MULE_YARD_COLUMNS * MULE_YARD_ROWS
 
 // One entry per parked rig. `slot` counts across the grid row by row; `name` is the owner's
@@ -27,7 +29,11 @@ export const MuleYard = engine.defineComponent('claimbite:MuleYard', {
       name: Schemas.String,
       level: Schemas.Int
     })
-  )
+  ),
+  /** Every rig owner in town, shown or not. */
+  totalOwners: Schemas.Int,
+  /** Every owner's rigs added up (their `level`s), shown or not. */
+  totalMules: Schemas.Int
 })
 
 // Only the server parks rigs. Otherwise a client could take someone else's spot.

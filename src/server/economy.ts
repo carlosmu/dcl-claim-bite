@@ -1194,9 +1194,13 @@ function settlePresentMules(dt: number) {
 
 // --- Mule yard ---------------------------------------------------------------------------
 //
-// Every rig owner gets a spot in the yard grid, and keeps it while they are away: the yard is
-// stored for the whole town, like the property lots. A present owner's spot follows their purse
-// — a reset takes the rig away — and an absent owner's is left as it was.
+// Every rig owner is kept in the yard while they are away: the yard is stored for the whole town,
+// like the property lots. A present owner's entry follows their purse — a reset takes the rig
+// away — and an absent owner's is left as it was.
+//
+// The yard has fewer spots than owners, so only some are shown: every present owner first, each
+// keeping their spot while they stay, and absent owners picked at random for the spots left over,
+// picked again every YARD_ROTATE_SECONDS. The stored `slot` is no longer used.
 //
 // Nothing is handed out until the stored yard has been read (or confirmed absent), so a failed
 // read on start can never give someone's spot away or save an empty yard over the real one.
@@ -1254,11 +1258,59 @@ function displayNameOf(address: string): string {
   return name !== '' ? name : `${address.slice(0, 6)}…${address.slice(-4)}`
 }
 
-function freeSlot(): number {
-  const taken = new Set<number>()
-  for (const parked of parkedMules.values()) taken.add(parked.slot)
+/** How often the absent owners shown in the yard are picked again, in seconds. */
+const YARD_ROTATE_SECONDS = 10 * 60
+
+/** Who is shown in the yard and on which spot, keyed by address. */
+const shownSlots = new Map<string, number>()
+let nextYardRotateAt = 0
+
+function freeShownSlot(): number {
+  const taken = new Set(shownSlots.values())
   for (let slot = 0; slot < MULE_YARD_MAX_SLOTS; slot++) if (!taken.has(slot)) return slot
   return -1
+}
+
+function randomItem<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)]
+}
+
+/** Present owners always get a spot; absent ones fill what is left, at random. */
+function updateShownMules(): void {
+  for (const address of [...shownSlots.keys()]) {
+    if (!parkedMules.has(address)) shownSlots.delete(address)
+  }
+
+  // Time to pick again: the absent owners give their spots up and are drawn anew below.
+  if (serverClock >= nextYardRotateAt) {
+    nextYardRotateAt = serverClock + YARD_ROTATE_SECONDS
+    for (const address of [...shownSlots.keys()]) {
+      if (!present.has(address)) shownSlots.delete(address)
+    }
+  }
+
+  for (const address of present) {
+    if (!parkedMules.has(address) || shownSlots.has(address)) continue
+    let slot = freeShownSlot()
+    if (slot < 0) {
+      // Full: an absent owner makes way. With only present owners shown, this one waits.
+      const absent = [...shownSlots.keys()].filter((shown) => !present.has(shown))
+      if (absent.length === 0) continue
+      const evicted = randomItem(absent)
+      slot = shownSlots.get(evicted) ?? -1
+      shownSlots.delete(evicted)
+    }
+    shownSlots.set(address, slot)
+  }
+
+  const waiting = [...parkedMules.keys()].filter((address) => !shownSlots.has(address))
+  let slot = freeShownSlot()
+  while (slot >= 0 && waiting.length > 0) {
+    const pick = Math.floor(Math.random() * waiting.length)
+    shownSlots.set(waiting[pick], slot)
+    waiting.splice(pick, 1)
+    slot = freeShownSlot()
+  }
 }
 
 /** Brings a present owner's parked rig in line with their purse. */
@@ -1289,9 +1341,8 @@ function settleParkedMule(address: string): void {
     return
   }
 
-  const slot = freeSlot()
-  if (slot < 0) return
-  parkedMules.set(address, { slot, address, name: name !== '' ? name : displayNameOf(address), level })
+  // The spot it is shown on is handed out in updateShownMules.
+  parkedMules.set(address, { slot: -1, address, name: name !== '' ? name : displayNameOf(address), level })
   yardDirty = true
 }
 
@@ -1302,15 +1353,28 @@ function publishYard(dt: number) {
   if (!yardLoaded) return
 
   for (const address of present) settleParkedMule(address)
+  updateShownMules()
 
-  const mules = [...parkedMules.values()]
+  const mules: StoredMule[] = []
+  for (const [address, slot] of shownSlots) {
+    const mule = parkedMules.get(address)
+    if (mule !== undefined) mules.push({ ...mule, slot })
+  }
   mules.sort((a, b) => a.slot - b.slot)
 
+  // The yard's sign counts everyone, not just who is shown.
+  const totalOwners = parkedMules.size
+  let totalMules = 0
+  for (const mule of parkedMules.values()) totalMules += mule.level
+
   // Only on a real change: this runs every second and the yard rarely moves.
-  const encoded = JSON.stringify(mules)
+  const encoded = JSON.stringify({ mules, totalOwners, totalMules })
   if (encoded === lastPublishedYard) return
   lastPublishedYard = encoded
-  MuleYard.getMutable(yardEntity).mules = mules.map((mule) => ({ ...mule }))
+  const yard = MuleYard.getMutable(yardEntity)
+  yard.mules = mules.map((mule) => ({ ...mule }))
+  yard.totalOwners = totalOwners
+  yard.totalMules = totalMules
 }
 
 // --- Property lots -----------------------------------------------------------------------
@@ -1797,7 +1861,7 @@ export function setupEconomy(): void {
   syncEntity(marketEntity, [OreMarket.componentId], MARKET_ENTITY_ENUM_ID)
 
   yardEntity = engine.addEntity()
-  MuleYard.create(yardEntity, { mules: [] })
+  MuleYard.create(yardEntity, { mules: [], totalOwners: 0, totalMules: 0 })
   syncEntity(yardEntity, [MuleYard.componentId], MULE_YARD_ENTITY_ENUM_ID)
 
   lotsEntity = engine.addEntity()
