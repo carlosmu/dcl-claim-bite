@@ -78,7 +78,8 @@ const ALERTS_KEY = 'alerts'
  */
 const GENERATION_KEY = 'server-generation'
 
-export type StoredGeneration = { id: string; entity: string; startedAt: number }
+/** `deployedAt` is the entity's deploy timestamp (0 if unknown); missing in records written before it existed. */
+export type StoredGeneration = { id: string; entity: string; startedAt: number; deployedAt?: number }
 
 /**
  * Set once a newer server has started (server/generation.ts). From then on this one is a leftover

@@ -1914,7 +1914,9 @@ export function setupEconomy(): void {
     const from = context.from
     readSceneEntityId()
       .then((entity) => {
-        if (data.entity !== entity) askToRejoin(from, `client runs deploy ${data.entity}, this server ${entity}`)
+        // A leftover server does not chase a client that already runs the newest deploy: the
+        // newest server has it, and the client ignores this server's outdated notice too.
+        if (data.entity !== entity && data.entity !== getNewestEntity()) askToRejoin(from, `client runs deploy ${data.entity}, this server ${entity}`)
       })
       .catch(() => {})
   })

@@ -6,6 +6,7 @@ import { executeTask } from '@dcl/sdk/ecs'
 import { getRealm } from '~system/Runtime'
 import { teleportTo } from '~system/RestrictedActions'
 import { isMobile } from '@dcl/sdk/platform'
+import { readSceneEntityId } from '../shared/scene-entity'
 
 
 /** How long a closed rejoin screen stays closed while the server keeps repeating its notice. */
@@ -32,13 +33,22 @@ let rejoinTriedAt = 0
 const REJOIN_HINT_AFTER_MS = 4000
 
 /**
- * The server this client talks to says a newer one is up: rejoin, whatever deploy this client
- * runs. Even the newest code is stuck if it is still attached to the old server, which happens
- * when the explorer reloads the scene in place after a deploy ("Current scene has been
- * reloaded"): new code, old server, and nothing it does is saved.
+ * The server this client talks to says a newer one is up: rejoin, unless this client already runs
+ * the newest deploy. A client running older code than the server's (an explorer that reloaded the
+ * scene in place, or a stale cache) is still caught by the clientBuild check (rejoinNeeded).
  */
-export function noteServerOutdated(_newestEntity: string): void {
-  showRejoin('outdated')
+export function noteServerOutdated(newestEntity: string): void {
+  // A notice naming this client's own deploy is from a leftover server: this client already runs
+  // the newest version, and the newest server sees it too (every server sees every player). On
+  // 2026-12-02 a leftover kept telling everyone to rejoin, and rejoining only met it again.
+  executeTask(async () => {
+    try {
+      if ((await readSceneEntityId()) === newestEntity) return
+    } catch {
+      // Unknown deploy: asked to rejoin, as before.
+    }
+    showRejoin('outdated')
+  })
 }
 
 /** The server found this client's state is not its own. */
