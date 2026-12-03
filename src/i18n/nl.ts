@@ -103,10 +103,12 @@ export const nl: Strings = {
     'item.cabin': 'Hut',
     'item.house': 'Huis',
     'item.ranch': 'Ranch',
+    'item.luxury-ranch': 'Luxe ranch',
     'itemBenefit.wagon': 'Een dak op wielen',
     'itemBenefit.cabin': 'Je eerste echte thuis',
     'itemBenefit.house': 'Een huis in het stadje',
-    'itemBenefit.ranch': 'De mooiste claim van het stadje',
+    'itemBenefit.ranch': 'Een flink stuk land voor jezelf',
+    'itemBenefit.luxury-ranch': 'De mooiste claim van het stadje',
 
     // Store cards and statuses
     'status.equipped': 'Uitgerust',
@@ -570,11 +572,12 @@ export const nl: Strings = {
     'muleYardSign.total': 'Totaal actief: {count} M.U.L.E.s',
     'muleYardSign.orePerDay': 'Erts per dag: {count}',
     'muleYardSign.footnote': '* We tonen ze niet allemaal voor betere prestaties',
-    'tier.label': 'Rang {tier}:\n{title}',
     'tier.drifter': 'Zwerver',
     'tier.cabinOwner': 'Hut-eigenaar',
     'tier.homeowner': 'Huiseigenaar',
     'tier.ranchOwner': 'Ranch-eigenaar',
+    'tier.luxuryRanchOwner': 'Luxe-ranch-eigenaar',
+    'tier.goldenRanchOwner': 'Gouden-ranch-eigenaar',
 
     // Subtitles
     'mayor.wellDone': 'Goed gedaan, vreemdeling!',

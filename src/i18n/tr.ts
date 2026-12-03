@@ -105,10 +105,12 @@ export const tr: Strings = {
     'item.cabin': 'Kulübe',
     'item.house': 'Ev',
     'item.ranch': 'Çiftlik',
+    'item.luxury-ranch': 'Lüks Çiftlik',
     'itemBenefit.wagon': 'Tekerlekli bir çatı',
     'itemBenefit.cabin': 'İlk gerçek yuvan',
     'itemBenefit.house': 'Kasabada bir ev',
-    'itemBenefit.ranch': 'Kasabanın en iyi arazisi',
+    'itemBenefit.ranch': 'Sana ait geniş bir arazi',
+    'itemBenefit.luxury-ranch': 'Kasabanın en iyi arazisi',
 
     // Store cards and statuses
     'status.equipped': 'Kuşanıldı',
@@ -572,11 +574,12 @@ export const tr: Strings = {
     'muleYardSign.total': 'Toplam aktif: {count} M.U.L.E.',
     'muleYardSign.orePerDay': 'Günlük cevher: {count}',
     'muleYardSign.footnote': '* Performansı artırmak için hepsini göstermiyoruz',
-    'tier.label': 'Seviye {tier}:\n{title}',
     'tier.drifter': 'Serseri',
     'tier.cabinOwner': 'Kulübe Sahibi',
     'tier.homeowner': 'Ev Sahibi',
     'tier.ranchOwner': 'Çiftlik Sahibi',
+    'tier.luxuryRanchOwner': 'Lüks Çiftlik Sahibi',
+    'tier.goldenRanchOwner': 'Altın Çiftlik Sahibi',
 
     // Subtitles
     'mayor.wellDone': 'Aferin, yabancı!',

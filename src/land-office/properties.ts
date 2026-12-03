@@ -23,7 +23,7 @@ import { DEBUG_FILL_PROPERTY_LOTS, DEBUG_OWN_CABIN } from '../shared/debug-flags
 import { setBitmapText3d } from '../world/bitmap-text-3d'
 import { openOwnerCard } from './owner-card'
 import { getLanguage, hoverText, itemName, t, upper } from '../i18n'
-import { PROPERTY_AREAS, PROPERTY_KINDS, PropertyKind, PropertyLots } from '../shared/net/property-lots-sync'
+import { lotsKindOf, PROPERTY_AREAS, PROPERTY_KINDS, PropertyKind, PropertyLots } from '../shared/net/property-lots-sync'
 
 // The properties standing in town. Every lot of the grid laid over each kind's area has its
 // property standing, with a sign by it: the owner's name, or FOR SALE while nobody has it.
@@ -32,7 +32,8 @@ import { PROPERTY_AREAS, PROPERTY_KINDS, PropertyKind, PropertyLots } from '../s
 const PROPERTY_MODELS: Record<PropertyKind, string> = {
   cabin: 'assets/models/cabin.glb',
   house: 'assets/models/house.gltf',
-  ranch: 'assets/models/ranch.glb'
+  ranch: 'assets/models/ranch.glb',
+  'luxury-ranch': 'assets/models/ranch_luxury.glb'
 }
 
 // A property further off wears a low-detail model (LOD1), so a town full of them stays cheap. It
@@ -67,7 +68,8 @@ const PROPERTY_YAW_DEGREES = 0
 const LOTS_TURNED: Record<PropertyKind, boolean> = {
   cabin: false,
   house: false,
-  ranch: true
+  ranch: true,
+  'luxury-ranch': true
 }
 
 /**
@@ -77,7 +79,8 @@ const LOTS_TURNED: Record<PropertyKind, boolean> = {
 const ROWS_FACE_ONE_WAY: Record<PropertyKind, boolean> = {
   cabin: false,
   house: false,
-  ranch: true
+  ranch: true,
+  'luxury-ranch': true
 }
 
 /**
@@ -87,21 +90,24 @@ const ROWS_FACE_ONE_WAY: Record<PropertyKind, boolean> = {
 const ROW_GAP_METERS: Record<PropertyKind, number> = {
   cabin: 0,
   house: 0,
-  ranch: 11
+  ranch: 11,
+  'luxury-ranch': 11
 }
 
 /** How many metres forward (-Z) the first row stands from its place on the area; the rest follow it. */
 const FIRST_ROW_FORWARD_METERS: Record<PropertyKind, number> = {
   cabin: 0,
   house: 0,
-  ranch: 3
+  ranch: 3,
+  'luxury-ranch': 3
 }
 
 /** Where the sign stands from the lot's origin (a front corner), and which way it faces. */
 const OWNER_SIGN_OFFSET: Record<PropertyKind, Vector3> = {
   cabin: Vector3.create(-1.5, 0, 0.5),
   house: Vector3.create(-2, 0, 0.5),
-  ranch: Vector3.create(0, 0, 0)
+  ranch: Vector3.create(0, 0, 0),
+  'luxury-ranch': Vector3.create(0, 0, 0)
 }
 const OWNER_SIGN_YAW_DEGREES = 0
 
@@ -147,7 +153,8 @@ const PROFILES_URL = 'https://peer.decentraland.org/lambdas/profiles/'
 const PIN_OFFSET: Record<PropertyKind, Vector3> = {
   cabin: Vector3.create(0, 5.2, -2.05),
   house: Vector3.create(0, 5.7, -3.15),
-  ranch: Vector3.create(0, 8.7, -4.9)
+  ranch: Vector3.create(0, 8.7, -4.9),
+  'luxury-ranch': Vector3.create(0, 8.7, -4.9)
 }
 const PIN_PICTURE_SIZE_METERS = 2.4
 const PIN_FRAME_METERS = 0.24
@@ -165,14 +172,16 @@ const OWNER_CARD_REACH_METERS = 12
 const LOTS_FROM_PLUS_X: Record<PropertyKind, boolean> = {
   cabin: true,
   house: false,
-  ranch: false
+  ranch: false,
+  'luxury-ranch': false
 }
 
 /** Kinds whose property stands on a lot nobody owns; the others only stand once someone has them. */
 const SHOW_VACANT_PROPERTY: Record<PropertyKind, boolean> = {
   cabin: false,
   house: false,
-  ranch: false
+  ranch: false,
+  'luxury-ranch': false
 }
 
 /** A lot on the area's grid, or (`parent`) a placeholder in the scene the property stands on as it is. */
@@ -278,7 +287,22 @@ function buildPlaceholderArea(kind: PropertyKind, area: Entity, prefix: string):
   const lots: Lot[] = placeholders.slice(0, maxLots).map(({ entity }) => ({ corner: Vector3.Zero(), yawDegrees: 0, parent: entity }))
   const built = { root: area, lots }
   areas.set(kind, built)
+  // A kind on another's lots is built only where somebody owns one (buildSharedLots).
+  if (PROPERTY_AREAS[kind].sharesLotsOf !== undefined) return
   lots.forEach((lot, index) => standing.set(`${kind}:${index}`, build(kind, built, lot)))
+}
+
+// Builds each owned property of a kind that stands on another kind's lots, the first time it shows up.
+function buildSharedLots(entries: readonly { kind: string; lot: number }[]): void {
+  for (const entry of entries) {
+    const kind = PROPERTY_KINDS.find((k) => k === entry.kind)
+    if (kind === undefined || PROPERTY_AREAS[kind].sharesLotsOf === undefined) continue
+    const key = `${kind}:${entry.lot}`
+    const area = areas.get(kind)
+    const lot = area?.lots[entry.lot]
+    if (area === undefined || lot === undefined || standing.has(key)) continue
+    standing.set(key, build(kind, area, lot))
+  }
 }
 
 function build(kind: PropertyKind, area: Area, lot: Lot): StandingProperty {
@@ -414,6 +438,7 @@ function syncLots(): void {
   let entries: readonly { kind: string; lot: number; address: string; name: string }[] = []
   for (const [, lots] of engine.getEntitiesWith(PropertyLots)) entries = lots.lots
   if (DEBUG_FILL_PROPERTY_LOTS) entries = withStandIns(entries)
+  buildSharedLots(entries)
 
   const owners = new Map<string, { address: string; name: string }>()
   for (const entry of entries) owners.set(`${entry.kind}:${entry.lot}`, entry)
@@ -617,7 +642,8 @@ function withStandIns(
 ): { kind: string; lot: number; address: string; name: string }[] {
   const filled = [...entries]
   for (const [kind, area] of areas) {
-    const taken = new Set(entries.filter((entry) => entry.kind === kind).map((entry) => entry.lot))
+    if (PROPERTY_AREAS[kind].sharesLotsOf !== undefined) continue
+    const taken = new Set(entries.filter((entry) => lotsKindOf(entry.kind) === kind).map((entry) => entry.lot))
     for (let lot = 0; lot < area.lots.length; lot++) {
       if (taken.has(lot)) continue
       filled.push({ kind, lot, address: `debug-${lot}`, name: STAND_IN_NAMES[lot % STAND_IN_NAMES.length] })

@@ -104,10 +104,12 @@ export const id: Strings = {
     'item.cabin': 'Pondok',
     'item.house': 'Rumah',
     'item.ranch': 'Peternakan',
+    'item.luxury-ranch': 'Peternakan Mewah',
     'itemBenefit.wagon': 'Atap beroda',
     'itemBenefit.cabin': 'Rumah pertamamu yang sesungguhnya',
     'itemBenefit.house': 'Rumah di kota',
-    'itemBenefit.ranch': 'Lahan terbaik di kota',
+    'itemBenefit.ranch': 'Lahan luas milikmu sendiri',
+    'itemBenefit.luxury-ranch': 'Lahan terbaik di kota',
 
     // Store cards and statuses
     'status.equipped': 'Dipakai',
@@ -571,11 +573,12 @@ export const id: Strings = {
     'muleYardSign.total': 'Total aktif: {count} M.U.L.E.',
     'muleYardSign.orePerDay': 'Bijih per hari: {count}',
     'muleYardSign.footnote': '* Kami tidak menampilkan semuanya demi performa yang lebih baik',
-    'tier.label': 'Tingkat {tier}:\n{title}',
     'tier.drifter': 'Pengembara',
     'tier.cabinOwner': 'Pemilik Pondok',
     'tier.homeowner': 'Pemilik Rumah',
     'tier.ranchOwner': 'Pemilik Peternakan',
+    'tier.luxuryRanchOwner': 'Pemilik Peternakan Mewah',
+    'tier.goldenRanchOwner': 'Pemilik Peternakan Emas',
 
     // Subtitles
     'mayor.wellDone': 'Bagus sekali, pendatang!',

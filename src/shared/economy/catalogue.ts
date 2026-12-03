@@ -6,7 +6,7 @@
 //   M.U.L.E.  idle rigs, bought one by one, each digging into your storage
 //   fuel      gallons that keep the rigs running
 //   storage   how much ore can pile up
-//   housing   Wagon → Cabin → House → Ranch: status, the long goal
+//   housing   Wagon → Cabin → House → Ranch → Luxury Ranch: status, the long goal
 //
 // Lines with tiers are bought in order: each tier names the one it `requires`.
 //
@@ -39,6 +39,7 @@ export type ShopItemId =
   | 'cabin'
   | 'house'
   | 'ranch'
+  | 'luxury-ranch'
 
 export type ShopLine = 'pick' | 'mule' | 'fuel' | 'storage' | 'housing'
 
@@ -89,7 +90,8 @@ export const CATALOGUE: ShopItem[] = [
   { id: 'wagon', label: 'Wagon', line: 'housing', price: 0, startsOwned: true, benefit: 'A roof on wheels' },
   { id: 'cabin', label: 'Cabin', line: 'housing', price: 300, requires: 'wagon', benefit: 'Your first real home' },
   { id: 'house', label: 'House', line: 'housing', price: 1000, requires: 'cabin', benefit: 'A house in town' },
-  { id: 'ranch', label: 'Ranch', line: 'housing', price: 3000, requires: 'house', benefit: 'The finest claim in town' }
+  { id: 'ranch', label: 'Ranch', line: 'housing', price: 3000, requires: 'house', benefit: 'Plenty of land to call your own' },
+  { id: 'luxury-ranch', label: 'Luxury Ranch', line: 'housing', price: 10000, requires: 'ranch', benefit: 'The finest claim in town' }
 ]
 
 /**

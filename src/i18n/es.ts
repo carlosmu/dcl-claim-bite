@@ -103,10 +103,12 @@ export const es: Strings = {
     'item.cabin': 'Cabaña',
     'item.house': 'Casa',
     'item.ranch': 'Rancho',
+    'item.luxury-ranch': 'Rancho de lujo',
     'itemBenefit.wagon': 'Un techo sobre ruedas',
     'itemBenefit.cabin': 'Tu primer hogar de verdad',
     'itemBenefit.house': 'Una casa en el pueblo',
-    'itemBenefit.ranch': 'La mejor propiedad del pueblo',
+    'itemBenefit.ranch': 'Mucha tierra para ti',
+    'itemBenefit.luxury-ranch': 'La mejor propiedad del pueblo',
 
     // Store cards and statuses
     'status.equipped': 'Equipado',
@@ -570,11 +572,12 @@ export const es: Strings = {
     'muleYardSign.total': 'Total activo: {count} M.U.L.A.',
     'muleYardSign.orePerDay': 'Mineral por día: {count}',
     'muleYardSign.footnote': '* No mostramos todos para mejorar la performance',
-    'tier.label': 'Nivel {tier}:\n{title}',
     'tier.drifter': 'Vagabundo',
     'tier.cabinOwner': 'Dueño de cabaña',
     'tier.homeowner': 'Dueño de casa',
     'tier.ranchOwner': 'Dueño de rancho',
+    'tier.luxuryRanchOwner': 'Dueño de rancho de lujo',
+    'tier.goldenRanchOwner': 'Dueño de rancho dorado',
 
     // Subtitles
     'mayor.wellDone': '¡Bien hecho, forastero!',

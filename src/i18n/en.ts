@@ -105,10 +105,12 @@ export const en = {
     'item.cabin': 'Cabin',
     'item.house': 'House',
     'item.ranch': 'Ranch',
+    'item.luxury-ranch': 'Luxury Ranch',
     'itemBenefit.wagon': 'A roof on wheels',
     'itemBenefit.cabin': 'Your first real home',
     'itemBenefit.house': 'A house in town',
-    'itemBenefit.ranch': 'The finest claim in town',
+    'itemBenefit.ranch': 'Plenty of land to call your own',
+    'itemBenefit.luxury-ranch': 'The finest claim in town',
 
     // Store cards and statuses
     'status.equipped': 'Equipped',
@@ -572,11 +574,12 @@ export const en = {
     'muleYardSign.total': 'Total Active: {count} M.U.L.E.s',
     'muleYardSign.orePerDay': 'Ore mining by day: {count}',
     'muleYardSign.footnote': "* We don't show them all, to keep performance smooth",
-    'tier.label': 'Tier {tier}:\n{title}',
     'tier.drifter': 'Drifter',
     'tier.cabinOwner': 'Cabin Owner',
-    'tier.homeowner': 'Homeowner',
+    'tier.homeowner': 'House Owner',
     'tier.ranchOwner': 'Ranch Owner',
+    'tier.luxuryRanchOwner': 'Luxury Ranch Owner',
+    'tier.goldenRanchOwner': 'Golden Ranch Owner',
 
     // Subtitles: the mayor
     'mayor.wellDone': 'Well done, stranger!',

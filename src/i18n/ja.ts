@@ -106,10 +106,12 @@ export const ja: Strings = {
     'item.cabin': '小屋',
     'item.house': '家',
     'item.ranch': '牧場',
+    'item.luxury-ranch': '豪華な牧場',
     'itemBenefit.wagon': '車輪つきの屋根',
     'itemBenefit.cabin': 'はじめての本当の我が家',
     'itemBenefit.house': '町の一軒家',
-    'itemBenefit.ranch': '町いちばんの土地',
+    'itemBenefit.ranch': '自分だけの広い土地',
+    'itemBenefit.luxury-ranch': '町いちばんの土地',
 
     // Store cards and statuses
     'status.equipped': '装備中',
@@ -573,11 +575,12 @@ export const ja: Strings = {
     'muleYardSign.total': '稼働中のラバ合計：{count} 台',
     'muleYardSign.orePerDay': '1日の鉱石採掘量：{count}',
     'muleYardSign.footnote': '* パフォーマンス向上のため、すべては表示していません',
-    'tier.label': 'ランク {tier}：\n{title}',
     'tier.drifter': '流れ者',
     'tier.cabinOwner': '小屋の主',
     'tier.homeowner': '家の主',
     'tier.ranchOwner': '牧場主',
+    'tier.luxuryRanchOwner': '豪華な牧場の主',
+    'tier.goldenRanchOwner': '黄金の牧場の主',
 
     // Subtitles
     'mayor.wellDone': 'よくやった、よそ者！',

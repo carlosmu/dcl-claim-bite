@@ -105,10 +105,12 @@ export const vi: Strings = {
     'item.cabin': 'Nhà gỗ',
     'item.house': 'Nhà',
     'item.ranch': 'Trang trại',
+    'item.luxury-ranch': 'Trang trại sang trọng',
     'itemBenefit.wagon': 'Mái nhà có bánh xe',
     'itemBenefit.cabin': 'Ngôi nhà thật sự đầu tiên',
     'itemBenefit.house': 'Một ngôi nhà trong thị trấn',
-    'itemBenefit.ranch': 'Mảnh đất đẹp nhất thị trấn',
+    'itemBenefit.ranch': 'Đất đai rộng lớn của riêng bạn',
+    'itemBenefit.luxury-ranch': 'Mảnh đất đẹp nhất thị trấn',
 
     // Store cards and statuses
     'status.equipped': 'Đang dùng',
@@ -572,11 +574,12 @@ export const vi: Strings = {
     'muleYardSign.total': 'Tổng đang hoạt động: {count} M.U.L.E.',
     'muleYardSign.orePerDay': 'Quặng mỗi ngày: {count}',
     'muleYardSign.footnote': '* Chúng tôi không hiển thị tất cả để cải thiện hiệu suất',
-    'tier.label': 'Bậc {tier}:\n{title}',
     'tier.drifter': 'Kẻ lang thang',
     'tier.cabinOwner': 'Chủ nhà gỗ',
     'tier.homeowner': 'Chủ nhà',
     'tier.ranchOwner': 'Chủ trang trại',
+    'tier.luxuryRanchOwner': 'Chủ trang trại sang trọng',
+    'tier.goldenRanchOwner': 'Chủ trang trại vàng',
 
     // Subtitles
     'mayor.wellDone': 'Làm tốt lắm, người lạ!',

@@ -64,6 +64,10 @@ export const DEBUG_SKIP_INTRO = DEBUG_ENABLED && false
 /** The most a single debug grant can add, so a typo cannot overflow a purse. */
 export const DEBUG_MAX_COINS = 1_000_000
 
+/** A "Deputy" button that swaps the local player's Sheriff's Deputy plate for their tier's, on
+ * this client only, and back. */
+export const DEBUG_HIDE_DEPUTY = DEBUG_ENABLED && true
+
 /** The server tick readout in the debug panel, under its buttons: green and counting means the
  * authoritative server is answering. */
 export const DEBUG_SERVER_STATUS = DEBUG_ENABLED && true

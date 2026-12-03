@@ -108,10 +108,12 @@ export const ru: Strings = {
     'item.cabin': 'Хижина',
     'item.house': 'Дом',
     'item.ranch': 'Ранчо',
+    'item.luxury-ranch': 'Роскошное ранчо',
     'itemBenefit.wagon': 'Крыша на колёсах',
     'itemBenefit.cabin': 'Твой первый настоящий дом',
     'itemBenefit.house': 'Дом в городе',
-    'itemBenefit.ranch': 'Лучший участок в городе',
+    'itemBenefit.ranch': 'Много собственной земли',
+    'itemBenefit.luxury-ranch': 'Лучший участок в городе',
 
     // Store cards and statuses
     'status.equipped': 'В руках',
@@ -574,11 +576,12 @@ export const ru: Strings = {
     'muleYardSign.total': 'Всего активных М.У.Л.: {count}',
     'muleYardSign.orePerDay': 'Руды в день: {count}',
     'muleYardSign.footnote': '* Мы показываем не всех, чтобы игра работала быстрее',
-    'tier.label': 'Ранг {tier}:\n{title}',
     'tier.drifter': 'Бродяга',
     'tier.cabinOwner': 'Хозяин хижины',
     'tier.homeowner': 'Домовладелец',
     'tier.ranchOwner': 'Хозяин ранчо',
+    'tier.luxuryRanchOwner': 'Хозяин роскошного ранчо',
+    'tier.goldenRanchOwner': 'Хозяин золотого ранчо',
 
     // Subtitles
     'mayor.wellDone': 'Молодец, чужак!',

@@ -120,13 +120,14 @@ import { getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rock
 import { setupRollingCounters, shownCoins, shownOre } from './ui/rolling-counter'
 import { getOrePopup, setupOrePopup } from './ui/ore-popup'
 import { getPickBrokenPopup, setupPickBrokenPopup } from './ui/pick-broken-popup'
-import { DEBUG_ADD_COINS, DEBUG_ADD_ORE, DEBUG_RESET_PROGRESS, DEBUG_SERVER_STATUS, DEBUG_SHOW_MULE_ALERTS } from './shared/debug-flags'
+import { DEBUG_ADD_COINS, DEBUG_ADD_ORE, DEBUG_HIDE_DEPUTY, DEBUG_RESET_PROGRESS, DEBUG_SERVER_STATUS, DEBUG_SHOW_MULE_ALERTS } from './shared/debug-flags'
 import { claimCompensation, closeCompensation, CompensationOffer, getCompensation, isClaimingCompensation } from './ui/compensation'
 import { canEscapeMaintenance, closeServerOutdated, didRejoinFail, getRejoinReason, getUpdateScreen, isMaintenanceOn, isRejoining, rejoinWorld } from './ui/server-outdated'
 import { isAdmin } from './shared/admins'
 import { getCampaignAdmin, getCampaignStatus, getWinnersCopied, onCampaignMilestone, sendAdminCampaignWinners } from './net/campaign-link'
 import { getPlayer } from '@dcl/sdk/players'
 import { isLocalPreview } from './shared/local-preview'
+import { isOwnStaffPlateHidden, toggleOwnStaffPlate } from './player/nametags'
 import { quotedRate, secondsToRecover } from './shared/state/market'
 import { getLanguage, itemBenefit, itemName, noteBody, noteSender, rewardText, t, upper } from './i18n'
 import { flagIcon, LANGUAGE_LIST_WIDTH, languageColumns } from './ui/language-selector'
@@ -340,7 +341,9 @@ const PROPERTY_ICONS: Record<string, Icon> = {
     wagon: ICON_WAGON,
     cabin: ICON_CABIN,
     house: ICON_HOUSE_HOME,
-    ranch: ICON_RANCH
+    ranch: ICON_RANCH,
+    // No icon of its own yet.
+    'luxury-ranch': ICON_RANCH
 }
 
 // Pick icon by catalogue id. No pick shows the iron one.
@@ -1943,7 +1946,7 @@ const counterContent = (products: Product[], key: string, onSelect: (key: string
 
 // --- Land & Claim Office ----------------------------------------------------------------
 //
-// The store's layout and dress, selling housing: Wagon → Cabin → House → Ranch. Each one is
+// The store's layout and dress, selling housing: Wagon → Cabin → House → Ranch → Luxury Ranch. Each one is
 // owned once; the Wagon is every player's from the start. Ownership only — nothing is placed
 // in the world yet.
 //
@@ -2961,6 +2964,21 @@ const debugGrantTool = (grant: DebugGrant, label: string) => (
     </UiEntity>
 )
 
+// --- Debug: Sheriff's Deputy plate -------------------------------------------------------
+
+const debugDeputyTool = () => (
+    <UiEntity uiTransform={{ margin: { top: 8 } }}>
+        <Button
+            value={isOwnStaffPlateHidden() ? 'Deputy: OFF' : 'Deputy: ON'}
+            fontSize={16}
+            color={Color4.White()}
+            uiTransform={{ width: 150, height: 40, borderRadius: 8 }}
+            uiBackground={{ color: STEP_BUTTON_COLOR }}
+            onMouseDown={toggleOwnStaffPlate}
+        />
+    </UiEntity>
+)
+
 // --- Debug box --------------------------------------------------------------------------
 //
 // One labelled panel on the left edge of the screen that groups every debug tool, so they read
@@ -2987,6 +3005,7 @@ const debugBox = () => (
         {DEBUG_RESET_PROGRESS ? debugResetTool() : null}
         {DEBUG_ADD_COINS ? debugGrantTool('coins', 'Free coins') : null}
         {DEBUG_ADD_ORE ? debugGrantTool('ore', 'Free ore') : null}
+        {DEBUG_HIDE_DEPUTY ? debugDeputyTool() : null}
         {DEBUG_SERVER_STATUS ? serverStatus() : null}
         {DEBUG_SERVER_STATUS ? deployStamp() : null}
     </UiEntity>
@@ -6148,7 +6167,7 @@ export const uiMenu = () => (
         {feedbackButton()}
         {rewardsButton()}
         {feedbackMenuOpen ? feedbackMenu() : null}
-        {isLocalPreview() && (DEBUG_RESET_PROGRESS || DEBUG_ADD_COINS || DEBUG_ADD_ORE || DEBUG_SERVER_STATUS) ? debugBox() : null}
+        {isLocalPreview() && (DEBUG_RESET_PROGRESS || DEBUG_ADD_COINS || DEBUG_ADD_ORE || DEBUG_HIDE_DEPUTY || DEBUG_SERVER_STATUS) ? debugBox() : null}
         {/* main-container: every piece of UI goes in here */}
         <UiEntity
             uiTransform={{

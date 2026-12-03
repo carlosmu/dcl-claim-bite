@@ -20,6 +20,7 @@ import { MARKET_ENTITY_ENUM_ID, OreMarket } from '../shared/net/market-sync'
 import { MULE_YARD_ENTITY_ENUM_ID, MULE_YARD_MAX_SLOTS, MuleYard } from '../shared/net/mule-yard-sync'
 import { HELD_PICKS_ENTITY_ENUM_ID, HeldPicks } from '../shared/net/held-picks-sync'
 import {
+  lotsKindOf,
   PROPERTY_AREAS,
   PROPERTY_KINDS,
   PROPERTY_LOTS_ENTITY_ENUM_ID,
@@ -1471,7 +1472,9 @@ function handleSellHome(address: string, itemId: string): void {
   noteCoins(offer.coins, 0)
   dirty.add(address)
   // Off this lot and onto a free one of the tier below; with none free, the presence check retries.
-  if (standingLots.delete(address)) lotsDirty = true
+  // A tier below on the same lots (Luxury Ranch to Ranch) keeps the lot it has.
+  const keepsLot = lotsKindOf(offer.item.id) === lotsKindOf(offer.item.requires ?? '')
+  if (!keepsLot && standingLots.delete(address)) lotsDirty = true
   settleLot(address)
 
   sendWallet(address)
@@ -1488,7 +1491,7 @@ function standingCount(id: ShopItemId): number {
 
 function freeLot(kind: PropertyKind): number {
   const taken = new Set<number>()
-  for (const standing of standingLots.values()) if (standing.kind === kind) taken.add(standing.lot)
+  for (const standing of standingLots.values()) if (lotsKindOf(standing.kind) === lotsKindOf(kind)) taken.add(standing.lot)
   for (let lot = 0; lot < PROPERTY_AREAS[kind].maxLots; lot++) if (!taken.has(lot)) return lot
   return -1
 }
@@ -1498,7 +1501,7 @@ function settleLot(address: string): void {
   const purse = purses.get(address)
   if (purse === undefined) return
   const standing = standingLots.get(address)
-  // Only the best tier stands: an upgrade moves the owner to that tier's area.
+  // Only the best tier stands: an upgrade moves the owner to that tier's area (or stays put when both share lots).
   const top = ownedTier('housing', (id) => purse.owned[id] ?? 0)
   const kind = PROPERTY_KINDS.find((k) => k === top?.id)
 
@@ -1519,7 +1522,9 @@ function settleLot(address: string): void {
     return
   }
 
-  const lot = freeLot(kind)
+  // Upgraded on the spot when both kinds stand on the same lots.
+  const sameLot = standing !== undefined && lotsKindOf(standing.kind) === lotsKindOf(kind)
+  const lot = sameLot ? standing.lot : freeLot(kind)
   if (lot < 0) return
   standingLots.set(address, { kind, lot, address, name: name !== '' ? name : displayNameOf(address) })
   lotsDirty = true

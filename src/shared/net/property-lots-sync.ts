@@ -11,7 +11,7 @@ import { AUTH_SERVER_PEER_ID } from '@dcl/sdk/network/message-bus-sync'
 export const PROPERTY_LOTS_ENTITY_ENUM_ID = 7
 
 /** The housing tiers that stand in the world. The wagon has no lot. */
-export type PropertyKind = 'cabin' | 'house' | 'ranch'
+export type PropertyKind = 'cabin' | 'house' | 'ranch' | 'luxury-ranch'
 
 type PropertyArea = {
   /**
@@ -31,6 +31,8 @@ type PropertyArea = {
    * drops any lot its own grid has no room for.
    */
   maxLots: number
+  /** The kind whose lots this one stands on too: a lot taken by either is taken for both. */
+  sharesLotsOf?: PropertyKind
 }
 
 export const PROPERTY_AREAS: Record<PropertyKind, PropertyArea> = {
@@ -39,10 +41,17 @@ export const PROPERTY_AREAS: Record<PropertyKind, PropertyArea> = {
   // One placeholder per lot under Houses_Places (House_1 … House_48); spacing unused.
   house: { areaName: 'Houses_Places', placeholderPrefix: 'House_', spacingX: 8, spacingZ: 10, maxLots: 48 },
   // One placeholder per lot under Ranches_Places (Ranch_1 … Ranch_48); spacing unused.
-  ranch: { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48 }
+  ranch: { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48 },
+  // A ranch upgraded where it stands: keep maxLots the same as the ranch's.
+  'luxury-ranch': { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48, sharesLotsOf: 'ranch' }
 }
 
 export const PROPERTY_KINDS = Object.keys(PROPERTY_AREAS) as PropertyKind[]
+
+/** The kind whose lots a property stands on: its own, unless it shares another's. */
+export function lotsKindOf(kind: string): string {
+  return PROPERTY_KINDS.find((k) => k === kind) === undefined ? kind : PROPERTY_AREAS[kind as PropertyKind].sharesLotsOf ?? kind
+}
 
 // One entry per standing property. `lot` counts across its area's grid row by row; `name` is
 // the owner's display name as the server saw it.

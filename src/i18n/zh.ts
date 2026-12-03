@@ -105,10 +105,12 @@ export const zh: Strings = {
     'item.cabin': '小木屋',
     'item.house': '房子',
     'item.ranch': '牧场',
+    'item.luxury-ranch': '豪华牧场',
     'itemBenefit.wagon': '带轮子的屋顶',
     'itemBenefit.cabin': '你第一个真正的家',
     'itemBenefit.house': '镇上的一栋房子',
-    'itemBenefit.ranch': '镇上最好的地产',
+    'itemBenefit.ranch': '属于你的大片土地',
+    'itemBenefit.luxury-ranch': '镇上最好的地产',
 
     // Store cards and statuses
     'status.equipped': '已装备',
@@ -572,11 +574,12 @@ export const zh: Strings = {
     'muleYardSign.total': '运行中骡子共 {count} 台',
     'muleYardSign.orePerDay': '每日矿石产量：{count}',
     'muleYardSign.footnote': '* 为提升性能，未显示全部',
-    'tier.label': '{tier} 级：\n{title}',
     'tier.drifter': '流浪者',
     'tier.cabinOwner': '木屋主人',
     'tier.homeowner': '房主',
     'tier.ranchOwner': '牧场主',
+    'tier.luxuryRanchOwner': '豪华牧场主',
+    'tier.goldenRanchOwner': '黄金牧场主',
 
     // Subtitles
     'mayor.wellDone': '干得好，外乡人！',

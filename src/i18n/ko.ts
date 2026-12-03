@@ -106,10 +106,12 @@ export const ko: Strings = {
     'item.cabin': '오두막',
     'item.house': '집',
     'item.ranch': '목장',
+    'item.luxury-ranch': '호화 목장',
     'itemBenefit.wagon': '바퀴 달린 지붕',
     'itemBenefit.cabin': '첫 번째 진짜 집',
     'itemBenefit.house': '마을의 집 한 채',
-    'itemBenefit.ranch': '마을 최고의 땅',
+    'itemBenefit.ranch': '나만의 넓은 땅',
+    'itemBenefit.luxury-ranch': '마을 최고의 땅',
 
     // Store cards and statuses
     'status.equipped': '장착 중',
@@ -573,11 +575,12 @@ export const ko: Strings = {
     'muleYardSign.total': '활동 중인 노새 총 {count}마리',
     'muleYardSign.orePerDay': '하루 광석 채굴량: {count}',
     'muleYardSign.footnote': '* 성능 향상을 위해 전부 표시하지는 않습니다',
-    'tier.label': '{tier}등급:\n{title}',
     'tier.drifter': '떠돌이',
     'tier.cabinOwner': '오두막 주인',
     'tier.homeowner': '집주인',
     'tier.ranchOwner': '목장 주인',
+    'tier.luxuryRanchOwner': '호화 목장 주인',
+    'tier.goldenRanchOwner': '황금 목장 주인',
 
     // Subtitles
     'mayor.wellDone': '잘했어요, 나그네!',

@@ -10,12 +10,12 @@ import { itemsOf, ownedTier, ShopItemId } from '../economy/catalogue'
 export const PLAYER_TIERS_ENTITY_ENUM_ID = 8
 
 /**
- * 1 for the wagon everyone starts with (or nothing at all), then one per housing step:
- * cabin 2, house 3, ranch 4.
+ * 0 for the wagon everyone starts with (or nothing at all), then one per housing step:
+ * cabin 1, house 2, ranch 3, luxury ranch 4.
  */
 export function housingTier(ownedCount: (id: ShopItemId) => number): number {
   const top = ownedTier('housing', ownedCount)
-  return top === null ? 1 : itemsOf('housing').indexOf(top) + 1
+  return top === null ? 0 : itemsOf('housing').indexOf(top)
 }
 
 export const PlayerTiers = engine.defineComponent('claimbite:PlayerTiers', {
