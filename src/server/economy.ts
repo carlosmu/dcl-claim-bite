@@ -1397,6 +1397,9 @@ let lotsDirty = false
 let lastPublishedLots = ''
 let sinceLastLotsPublish = 0
 
+/** Where lots saved without an `area` were counted, for kinds that have since moved. */
+const LEGACY_LOT_AREAS: Partial<Record<PropertyKind, string>> = { 'luxury-ranch': 'Ranches_Places' }
+
 function loadLots(): void {
   if (lotsLoaded || lotsLoading || serverClock < lotsRetryAt) return
   lotsLoading = true
@@ -1404,7 +1407,24 @@ function loadLots(): void {
     .then((stored) => {
       lotsLoading = false
       lotsLoaded = true
-      for (const lot of stored ?? []) standingLots.set(lot.address, lot)
+      // A lot counted in another area than its kind's now (Luxury Ranches once stood on the Ranch lots), one the
+      // area no longer has, or one already taken is dropped: settleLot hands its owner the lowest free one when
+      // they are next in town.
+      const taken = new Set<string>()
+      for (const lot of stored ?? []) {
+        const kind = PROPERTY_KINDS.find((k) => k === lot.kind)
+        const key = `${lotsKindOf(lot.kind)}:${lot.lot}`
+        if (kind !== undefined) {
+          const savedIn = lot.area ?? LEGACY_LOT_AREAS[kind] ?? PROPERTY_AREAS[kind].areaName
+          if (savedIn !== PROPERTY_AREAS[kind].areaName || lot.lot < 0 || lot.lot >= PROPERTY_AREAS[kind].maxLots || taken.has(key)) {
+            lotsDirty = true
+            continue
+          }
+          lot.area = savedIn
+        }
+        taken.add(key)
+        standingLots.set(lot.address, lot)
+      }
       console.log(`[Server] ${standingLots.size} property lots restored`)
     })
     .catch((error) => {
@@ -1472,7 +1492,7 @@ function handleSellHome(address: string, itemId: string): void {
   noteCoins(offer.coins, 0)
   dirty.add(address)
   // Off this lot and onto a free one of the tier below; with none free, the presence check retries.
-  // A tier below on the same lots (Luxury Ranch to Ranch) keeps the lot it has.
+  // A tier below on the same lots (sharesLotsOf) keeps the lot it has.
   const keepsLot = lotsKindOf(offer.item.id) === lotsKindOf(offer.item.requires ?? '')
   if (!keepsLot && standingLots.delete(address)) lotsDirty = true
   settleLot(address)
@@ -1526,7 +1546,7 @@ function settleLot(address: string): void {
   const sameLot = standing !== undefined && lotsKindOf(standing.kind) === lotsKindOf(kind)
   const lot = sameLot ? standing.lot : freeLot(kind)
   if (lot < 0) return
-  standingLots.set(address, { kind, lot, address, name: name !== '' ? name : displayNameOf(address) })
+  standingLots.set(address, { kind, lot, address, name: name !== '' ? name : displayNameOf(address), area: PROPERTY_AREAS[kind].areaName })
   lotsDirty = true
 }
 
@@ -1545,7 +1565,7 @@ function publishLots(dt: number) {
   const encoded = JSON.stringify(lots)
   if (encoded === lastPublishedLots) return
   lastPublishedLots = encoded
-  PropertyLots.getMutable(lotsEntity).lots = lots.map((lot) => ({ ...lot }))
+  PropertyLots.getMutable(lotsEntity).lots = lots.map(({ kind, lot, address, name }) => ({ kind, lot, address, name }))
 }
 
 // --- Owner cards and notes --------------------------------------------------------------

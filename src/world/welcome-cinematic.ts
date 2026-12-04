@@ -4,6 +4,7 @@ import { Vector3 } from '@dcl/sdk/math'
 import { movePlayerTo } from '~system/RestrictedActions'
 
 import { MAYOR_ENTITY_NAME } from '../mayor/mayor'
+import { worldTransform } from '../mining/rocks'
 import { setWelcomePlaying } from './intro-state'
 import { sfxVolume } from './volume'
 import { t as translate } from '../i18n'
@@ -24,7 +25,7 @@ const WELCOME_BACK_AUDIO = 'assets/sounds/mayor_welcome_back.mp3'
 
 // --- Dials -------------------------------------------------------------------------------
 // The middle of SpawnArea1 in scene.json. Keep the two in step if the spawn moves.
-const SPAWN_POSITION = Vector3.create(0, 0, -50)
+const SPAWN_POSITION = Vector3.create(0, 0, -70)
 // Where the camera sits, from the player: this far back along their facing, this far to their
 // left, this high up.
 const CAMERA_BACK = 2
@@ -138,15 +139,15 @@ export function playWelcomeCinematic(returning: boolean): void {
   totalSeconds = AUDIO_DELAY_SECONDS + greeting.seconds
   const mayor = engine.getEntityOrNullByName(MAYOR_ENTITY_NAME)
   const mayorTransform = mayor === null ? null : Transform.getOrNull(mayor)
-  if (mayorTransform === null) {
+  if (mayor === null || mayorTransform === null) {
     console.error(`[welcome] no "${MAYOR_ENTITY_NAME}" in the scene — skipping the welcome`)
     startTownMusic()
     return
   }
 
-  // He stands at the scene root, so his position is already world space. Aimed at a point
-  // over him rather than at him, whose origin is his feet.
-  const aim = Vector3.add(mayorTransform.position, Vector3.create(0, TARGET_HEIGHT, 0))
+  // In world space: he stands under the scene's offset parent, which need not sit at the origin.
+  // Aimed at a point over him rather than at him, whose origin is his feet.
+  const aim = Vector3.add(worldTransform(mayor).position, Vector3.create(0, TARGET_HEIGHT, 0))
 
   // Back to spawn, turned to the mayor. Asynchronous, so the player's Transform does not
   // show it yet: everything below is worked out from the spawn, not read back.

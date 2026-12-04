@@ -20,8 +20,8 @@ const SCENE_MAX = 128
 const EDGE_MARGIN_METERS = 1
 
 /** The centre of SpawnArea1 and its camera target, from scene.json. */
-const SPAWN_POSITION = Vector3.create(0, 0, -50)
-const SPAWN_LOOK_AT = Vector3.create(-3.28, 1, -47.37)
+const SPAWN_POSITION = Vector3.create(0, 0, -70)
+const SPAWN_LOOK_AT = Vector3.create(-3.28, 1, -67.37)
 
 /** After a send-back, how long before another may be asked for, so one move is not asked for every frame. */
 const RETURN_COOLDOWN_SECONDS = 2

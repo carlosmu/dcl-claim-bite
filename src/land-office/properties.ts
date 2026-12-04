@@ -270,13 +270,20 @@ function buildArea(kind: PropertyKind): void {
 }
 
 // The placeholders (children of Ranches_Places for ranches) already stand where and how the model should: lot n is the n-th by number
-// (Ranch_1, Ranch_2, … skipping any number missing), and the property stands on it unmoved.
+// (Ranch_1, Ranch_2, … skipping any number missing), and the property stands on it unmoved. The prefix with no number and no
+// trailing "_" (LuxRanch_Placeholder, as the Creator Hub names the first of its copies) is number 1.
 function buildPlaceholderArea(kind: PropertyKind, area: Entity, prefix: string): void {
   const pattern = new RegExp(`^${prefix}(\\d+)$`)
+  const bare = prefix.replace(/_$/, '')
   const placeholders: { entity: Entity; number: number }[] = []
   for (const [entity, transform] of engine.getEntitiesWith(Transform, Name)) {
     if (transform.parent !== area) continue
-    const match = pattern.exec(Name.get(entity).value)
+    const name = Name.get(entity).value
+    if (name === bare) {
+      placeholders.push({ entity, number: 1 })
+      continue
+    }
+    const match = pattern.exec(name)
     if (match !== null) placeholders.push({ entity, number: Number(match[1]) })
   }
   placeholders.sort((a, b) => a.number - b.number)

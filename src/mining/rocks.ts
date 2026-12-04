@@ -168,7 +168,7 @@ const OFFLINE_RESHOW_SECONDS = 3
 let swingTimer = -1
 
 /** An entity's transform in world space, through however many parents it has. */
-function worldTransform(entity: Entity): { position: Vector3; rotation: Quaternion; scale: Vector3 } {
+export function worldTransform(entity: Entity): { position: Vector3; rotation: Quaternion; scale: Vector3 } {
   const t = Transform.get(entity)
   let position = Vector3.clone(t.position)
   let rotation = Quaternion.create(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w)

@@ -16,7 +16,8 @@ export type PropertyKind = 'cabin' | 'house' | 'ranch' | 'luxury-ranch'
 type PropertyArea = {
   /**
    * The plane in the scene the lots are laid over. With `placeholderPrefix`, instead the parent
-   * of one placeholder per lot, named `<prefix><n>`: lot 0 is the lowest n, and so on up.
+   * of one placeholder per lot, named `<prefix><n>`: lot 0 is the lowest n, and so on up. The
+   * prefix without its trailing `_` and no number (the Creator Hub's first copy) counts as n = 1.
    */
   areaName: string
   placeholderPrefix?: string
@@ -42,8 +43,8 @@ export const PROPERTY_AREAS: Record<PropertyKind, PropertyArea> = {
   house: { areaName: 'Houses_Places', placeholderPrefix: 'House_', spacingX: 8, spacingZ: 10, maxLots: 48 },
   // One placeholder per lot under Ranches_Places (Ranch_1 … Ranch_48); spacing unused.
   ranch: { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48 },
-  // A ranch upgraded where it stands: keep maxLots the same as the ranch's.
-  'luxury-ranch': { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48, sharesLotsOf: 'ranch' }
+  // One placeholder per lot under Luxury_Ranches (LuxRanch_Placeholder, LuxRanch_Placeholder_2 … _14); spacing unused.
+  'luxury-ranch': { areaName: 'Luxury_Ranches', placeholderPrefix: 'LuxRanch_Placeholder_', spacingX: 16, spacingZ: 16, maxLots: 14 }
 }
 
 export const PROPERTY_KINDS = Object.keys(PROPERTY_AREAS) as PropertyKind[]

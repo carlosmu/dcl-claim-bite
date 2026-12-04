@@ -84,7 +84,7 @@
             "position": {
               "x": 0,
               "y": 0,
-              "z": 0
+              "z": -20
             },
             "scale": {
               "x": 1,
@@ -420,7 +420,7 @@
             "position": {
               "x": 0,
               "y": 0,
-              "z": 0
+              "z": 20
             },
             "scale": {
               "x": 1,
@@ -628,20 +628,20 @@
         "540": {
           "json": {
             "position": {
-              "x": 2.75,
+              "x": 14.75,
               "y": 0,
-              "z": 18.5
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
+              "z": 16.75
             },
             "rotation": {
               "x": 0,
               "y": 0,
               "z": 0,
               "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
             },
             "parent": 535
           }
@@ -670,9 +670,9 @@
         "542": {
           "json": {
             "position": {
-              "x": 27.252538681030273,
+              "x": 27.25,
               "y": 0,
-              "z": -56.53010177612305
+              "z": -54.25
             },
             "scale": {
               "x": 1.2000000476837158,
@@ -712,9 +712,9 @@
         "544": {
           "json": {
             "position": {
-              "x": 7,
+              "x": 0,
               "y": 0,
-              "z": -76
+              "z": 0
             },
             "scale": {
               "x": 1,
@@ -723,11 +723,11 @@
             },
             "rotation": {
               "x": 0,
-              "y": 0.5,
+              "y": 0,
               "z": 0,
-              "w": 0.8660253882408142
+              "w": 1
             },
-            "parent": 514
+            "parent": 601
           }
         },
         "545": {
@@ -1115,16 +1115,16 @@
               "y": 0,
               "z": -22.75
             },
+            "scale": {
+              "x": 3,
+              "y": 3,
+              "z": 3
+            },
             "rotation": {
               "x": 0,
               "y": 0,
               "z": 0,
               "w": 1
-            },
-            "scale": {
-              "x": 3,
-              "y": 3,
-              "z": 3
             },
             "parent": 0
           }
@@ -1279,22 +1279,22 @@
         "572": {
           "json": {
             "position": {
-              "x": 20.5,
+              "x": -4.5,
               "y": 0,
-              "z": -14.75
+              "z": 37.75
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
             },
-            "rotation": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "parent": 535
+            "parent": 544
           }
         },
         "573": {
@@ -1489,43 +1489,43 @@
         "582": {
           "json": {
             "position": {
-              "x": 14.25,
-              "y": 5.75,
-              "z": -57
-            },
-            "scale": {
-              "x": 0.800000011920929,
-              "y": 0.800000011920929,
-              "z": 0.800000011920929
+              "x": -0.6250003576278687,
+              "y": 4.791666507720947,
+              "z": 10.833333015441895
             },
             "rotation": {
               "x": 0,
-              "y": 0.6925689578056335,
+              "y": 0.02035243809223175,
               "z": 0,
-              "w": -0.7213516235351562
+              "w": 0.9997928738594055
             },
-            "parent": 0
+            "scale": {
+              "x": 0.6666666269302368,
+              "y": 0.6666666269302368,
+              "z": 0.6666666269302368
+            },
+            "parent": 542
           }
         },
         "583": {
           "json": {
             "position": {
-              "x": -22.414546966552734,
-              "y": 5.75,
-              "z": -49.905128479003906
-            },
-            "scale": {
-              "x": 0.800000011920929,
-              "y": 0.800000011920929,
-              "z": 0.800000011920929
+              "x": -0.41666629910469055,
+              "y": 4.791666507720947,
+              "z": 10.833333015441895
             },
             "rotation": {
               "x": 0,
-              "y": 0.7071067690849304,
+              "y": 0.00967406202107668,
               "z": 0,
-              "w": 0.7071067690849304
+              "w": 0.9999532103538513
             },
-            "parent": 0
+            "scale": {
+              "x": 0.6666666865348816,
+              "y": 0.6666666269302368,
+              "z": 0.6666666865348816
+            },
+            "parent": 550
           }
         },
         "584": {
@@ -1848,7 +1848,7 @@
             "position": {
               "x": 0,
               "y": 0,
-              "z": 0
+              "z": 22.75
             },
             "scale": {
               "x": 1,
@@ -1932,7 +1932,7 @@
             "position": {
               "x": 6.25,
               "y": 0,
-              "z": 48.25
+              "z": 76.75
             },
             "scale": {
               "x": 1,
@@ -1951,9 +1951,9 @@
         "604": {
           "json": {
             "position": {
-              "x": 18.806995391845703,
+              "x": 77,
               "y": 0,
-              "z": 76.33473205566406
+              "z": 21.25
             },
             "scale": {
               "x": 1,
@@ -2203,9 +2203,9 @@
         "616": {
           "json": {
             "position": {
-              "x": 6.306995391845703,
+              "x": 64.5,
               "y": 0,
-              "z": 55.58473205566406
+              "z": 0.5
             },
             "scale": {
               "x": 1,
@@ -2245,9 +2245,9 @@
         "618": {
           "json": {
             "position": {
-              "x": -18.693004608154297,
+              "x": 39.5,
               "y": 0,
-              "z": 76.33473205566406
+              "z": 21.25
             },
             "scale": {
               "x": 1,
@@ -2266,9 +2266,9 @@
         "619": {
           "json": {
             "position": {
-              "x": 6.306995391845703,
+              "x": 64.5,
               "y": 0,
-              "z": 76.33473205566406
+              "z": 21.25
             },
             "scale": {
               "x": 1,
@@ -2604,7 +2604,7 @@
             "position": {
               "x": 18.75,
               "y": 0,
-              "z": 48.25
+              "z": 76.75
             },
             "scale": {
               "x": 1,
@@ -2644,9 +2644,9 @@
         "637": {
           "json": {
             "position": {
-              "x": -6.193004608154297,
+              "x": 52,
               "y": 0,
-              "z": 55.58473205566406
+              "z": 0.5
             },
             "scale": {
               "x": 1,
@@ -2667,7 +2667,7 @@
             "position": {
               "x": 6.25,
               "y": 0,
-              "z": 27.5
+              "z": 56
             },
             "scale": {
               "x": 1,
@@ -2688,7 +2688,7 @@
             "position": {
               "x": -6.25,
               "y": 0,
-              "z": 48.25
+              "z": 76.75
             },
             "scale": {
               "x": 1,
@@ -2707,9 +2707,9 @@
         "640": {
           "json": {
             "position": {
-              "x": -18.693004608154297,
+              "x": 39.5,
               "y": 0,
-              "z": 55.58473205566406
+              "z": 0.5
             },
             "scale": {
               "x": 1,
@@ -2730,7 +2730,7 @@
             "position": {
               "x": -6.25,
               "y": 0,
-              "z": 27.5
+              "z": 56
             },
             "scale": {
               "x": 1,
@@ -2751,7 +2751,7 @@
             "position": {
               "x": -18.75,
               "y": 0,
-              "z": 48.25
+              "z": 76.75
             },
             "scale": {
               "x": 1,
@@ -2793,7 +2793,7 @@
             "position": {
               "x": -18.75,
               "y": 0,
-              "z": 27.5
+              "z": 56
             },
             "scale": {
               "x": 1,
@@ -2814,7 +2814,7 @@
             "position": {
               "x": 18.75,
               "y": 0,
-              "z": 27.5
+              "z": 56
             },
             "scale": {
               "x": 1,
@@ -2875,9 +2875,9 @@
         "648": {
           "json": {
             "position": {
-              "x": 18.806995391845703,
+              "x": 77,
               "y": 0,
-              "z": 55.58473205566406
+              "z": 0.5
             },
             "scale": {
               "x": 1,
@@ -2896,9 +2896,9 @@
         "649": {
           "json": {
             "position": {
-              "x": -6.193004608154297,
+              "x": 52,
               "y": 0,
-              "z": 76.33473205566406
+              "z": 21.25
             },
             "scale": {
               "x": 1,
@@ -4912,64 +4912,64 @@
         "745": {
           "json": {
             "position": {
-              "x": 89.21676635742188,
+              "x": -4.5,
               "y": 0,
-              "z": 55.58473205566406
+              "z": 51.5
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
             },
-            "rotation": {
-              "x": 0,
-              "y": 1,
-              "z": 0,
-              "w": 0
-            },
-            "parent": 599
+            "parent": 544
           }
         },
         "746": {
           "json": {
             "position": {
-              "x": 89.18360900878906,
+              "x": -4.5,
               "y": 0,
-              "z": 48.25
+              "z": 65
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
             },
-            "rotation": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "parent": 599
+            "parent": 544
           }
         },
         "747": {
           "json": {
             "position": {
-              "x": -88.05122375488281,
+              "x": -21.5,
               "y": 0,
-              "z": 48.25
+              "z": 37.75
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
             },
             "scale": {
               "x": 1,
               "y": 1,
               "z": 1
             },
-            "rotation": {
-              "x": 0,
-              "y": 0,
-              "z": 0,
-              "w": 1
-            },
-            "parent": 599
+            "parent": 544
           }
         },
         "748": {
@@ -5308,6 +5308,300 @@
             "parent": 516
           }
         },
+        "764": {
+          "json": {
+            "position": {
+              "x": -21.5,
+              "y": 0,
+              "z": 51
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
+          }
+        },
+        "765": {
+          "json": {
+            "position": {
+              "x": -21.5,
+              "y": 0,
+              "z": 64.75
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
+          }
+        },
+        "766": {
+          "json": {
+            "position": {
+              "x": -36,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 599
+          }
+        },
+        "767": {
+          "json": {
+            "position": {
+              "x": -48.5,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 599
+          }
+        },
+        "768": {
+          "json": {
+            "position": {
+              "x": -12.75,
+              "y": 0,
+              "z": 21.5
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
+          }
+        },
+        "769": {
+          "json": {
+            "position": {
+              "x": 21.5,
+              "y": 0,
+              "z": 37.75
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "770": {
+          "json": {
+            "position": {
+              "x": 12.75,
+              "y": 0,
+              "z": 21.5
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 6.123234262925839e-17
+            },
+            "parent": 544
+          }
+        },
+        "771": {
+          "json": {
+            "position": {
+              "x": 4.5,
+              "y": 0,
+              "z": 37.75
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "772": {
+          "json": {
+            "position": {
+              "x": 4.5,
+              "y": 0,
+              "z": 51
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "773": {
+          "json": {
+            "position": {
+              "x": 4.5,
+              "y": 0,
+              "z": 64.75
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": -0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "774": {
+          "json": {
+            "position": {
+              "x": 21.5,
+              "y": 0,
+              "z": 51.5
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "775": {
+          "json": {
+            "position": {
+              "x": 21.5,
+              "y": 0,
+              "z": 65
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0.7071067690849304,
+              "z": 0,
+              "w": 0.7071067690849304
+            },
+            "parent": 544
+          }
+        },
+        "776": {
+          "json": {
+            "position": {
+              "x": -61,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 599
+          }
+        },
+        "777": {
+          "json": {
+            "position": {
+              "x": -73.5,
+              "y": 0,
+              "z": 0
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 599
+          }
+        },
         "1558": {
           "json": {
             "position": {
@@ -5596,13 +5890,6 @@
             "invisibleMeshesCollisionMask": 3
           }
         },
-        "544": {
-          "json": {
-            "src": "assets/models/cart_big_closed.gltf",
-            "visibleMeshesCollisionMask": 0,
-            "invisibleMeshesCollisionMask": 3
-          }
-        },
         "545": {
           "json": {
             "src": "assets/models/bank.glb",
@@ -5690,13 +5977,6 @@
         "569": {
           "json": {
             "src": "assets/models/cart_small_2.gltf",
-            "visibleMeshesCollisionMask": 0,
-            "invisibleMeshesCollisionMask": 3
-          }
-        },
-        "572": {
-          "json": {
-            "src": "assets/models/cactus_4.gltf",
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }
@@ -6283,7 +6563,7 @@
         },
         "544": {
           "json": {
-            "value": "Carreta_4"
+            "value": "Luxury_Ranches"
           }
         },
         "545": {
@@ -6423,7 +6703,7 @@
         },
         "572": {
           "json": {
-            "value": "Cactus 4_12"
+            "value": "LuxRanch_Placeholder_9"
           }
         },
         "573": {
@@ -7288,17 +7568,17 @@
         },
         "745": {
           "json": {
-            "value": "Ranch_53"
+            "value": "LuxRanch_Placeholder_2"
           }
         },
         "746": {
           "json": {
-            "value": "Ranch_54"
+            "value": "LuxRanch_Placeholder_3"
           }
         },
         "747": {
           "json": {
-            "value": "Ranch_55"
+            "value": "LuxRanch_Placeholder_4"
           }
         },
         "748": {
@@ -7379,6 +7659,76 @@
         "763": {
           "json": {
             "value": "billboard.glb_5"
+          }
+        },
+        "764": {
+          "json": {
+            "value": "LuxRanch_Placeholder_5"
+          }
+        },
+        "765": {
+          "json": {
+            "value": "LuxRanch_Placeholder_6"
+          }
+        },
+        "766": {
+          "json": {
+            "value": "Ranch_53"
+          }
+        },
+        "767": {
+          "json": {
+            "value": "Ranch_54"
+          }
+        },
+        "768": {
+          "json": {
+            "value": "LuxRanch_Placeholder_0"
+          }
+        },
+        "769": {
+          "json": {
+            "value": "LuxRanch_Placeholder_8"
+          }
+        },
+        "770": {
+          "json": {
+            "value": "LuxRanch_Placeholder_1"
+          }
+        },
+        "771": {
+          "json": {
+            "value": "LuxRanch_Placeholder_10"
+          }
+        },
+        "772": {
+          "json": {
+            "value": "LuxRanch_Placeholder_11"
+          }
+        },
+        "773": {
+          "json": {
+            "value": "LuxRanch_Placeholder_12"
+          }
+        },
+        "774": {
+          "json": {
+            "value": "LuxRanch_Placeholder_13"
+          }
+        },
+        "775": {
+          "json": {
+            "value": "LuxRanch_Placeholder_14"
+          }
+        },
+        "776": {
+          "json": {
+            "value": "Ranch_55"
+          }
+        },
+        "777": {
+          "json": {
+            "value": "Ranch_56"
           }
         },
         "1558": {
@@ -7518,8 +7868,6 @@
                   568,
                   569,
                   581,
-                  582,
-                  583,
                   592,
                   598
                 ]
@@ -7624,7 +7972,6 @@
                   526,
                   529,
                   532,
-                  572,
                   573,
                   574,
                   575,
@@ -7660,7 +8007,8 @@
                 "entity": 550,
                 "open": true,
                 "children": [
-                  531
+                  531,
+                  583
                 ]
               },
               {
@@ -7734,7 +8082,6 @@
                   547,
                   548,
                   546,
-                  544,
                   549,
                   524,
                   1558,
@@ -7805,15 +8152,12 @@
                 "entity": 542,
                 "open": true,
                 "children": [
-                  520
+                  520,
+                  582
                 ]
               },
               {
                 "entity": 543,
-                "children": []
-              },
-              {
-                "entity": 544,
                 "children": []
               },
               {
@@ -7854,10 +8198,6 @@
               },
               {
                 "entity": 569,
-                "children": []
-              },
-              {
-                "entity": 572,
                 "children": []
               },
               {
@@ -8010,20 +8350,21 @@
                   610,
                   611,
                   612,
-                  746,
                   613,
                   621,
                   626,
                   627,
+                  766,
+                  767,
+                  776,
+                  777,
                   628,
-                  747,
                   561,
                   570,
                   571,
                   577,
                   632,
                   633,
-                  745,
                   634,
                   650
                 ]
@@ -8090,7 +8431,8 @@
                 "children": [
                   600,
                   602,
-                  599
+                  599,
+                  544
                 ]
               },
               {
@@ -8750,18 +9092,6 @@
                 "children": []
               },
               {
-                "entity": 745,
-                "children": []
-              },
-              {
-                "entity": 746,
-                "children": []
-              },
-              {
-                "entity": 747,
-                "children": []
-              },
-              {
                 "entity": 749,
                 "children": []
               },
@@ -8830,6 +9160,98 @@
               {
                 "entity": 762,
                 "children": []
+              },
+              {
+                "entity": 544,
+                "open": true,
+                "children": [
+                  572,
+                  768,
+                  747,
+                  764,
+                  765,
+                  745,
+                  746,
+                  769,
+                  770,
+                  771,
+                  772,
+                  773,
+                  774,
+                  775
+                ]
+              },
+              {
+                "entity": 572,
+                "children": []
+              },
+              {
+                "entity": 745,
+                "children": []
+              },
+              {
+                "entity": 746,
+                "children": []
+              },
+              {
+                "entity": 747,
+                "children": []
+              },
+              {
+                "entity": 764,
+                "children": []
+              },
+              {
+                "entity": 765,
+                "children": []
+              },
+              {
+                "entity": 768,
+                "children": []
+              },
+              {
+                "entity": 769,
+                "children": []
+              },
+              {
+                "entity": 770,
+                "children": []
+              },
+              {
+                "entity": 771,
+                "children": []
+              },
+              {
+                "entity": 772,
+                "children": []
+              },
+              {
+                "entity": 773,
+                "children": []
+              },
+              {
+                "entity": 774,
+                "children": []
+              },
+              {
+                "entity": 775,
+                "children": []
+              },
+              {
+                "entity": 766,
+                "children": []
+              },
+              {
+                "entity": 767,
+                "children": []
+              },
+              {
+                "entity": 776,
+                "children": []
+              },
+              {
+                "entity": 777,
+                "children": []
               }
             ]
           }
@@ -8853,6 +9275,30 @@
         "serializationType": "map"
       },
       "data": {
+        "514": {
+          "json": {}
+        },
+        "522": {
+          "json": {}
+        },
+        "530": {
+          "json": {}
+        },
+        "535": {
+          "json": {}
+        },
+        "540": {
+          "json": {}
+        },
+        "542": {
+          "json": {}
+        },
+        "544": {
+          "json": {}
+        },
+        "550": {
+          "json": {}
+        },
         "552": {
           "json": {}
         },
@@ -8877,6 +9323,9 @@
         "569": {
           "json": {}
         },
+        "572": {
+          "json": {}
+        },
         "581": {
           "json": {}
         },
@@ -8893,6 +9342,78 @@
           "json": {}
         },
         "598": {
+          "json": {}
+        },
+        "599": {
+          "json": {}
+        },
+        "601": {
+          "json": {}
+        },
+        "614": {
+          "json": {}
+        },
+        "618": {
+          "json": {}
+        },
+        "620": {
+          "json": {}
+        },
+        "627": {
+          "json": {}
+        },
+        "642": {
+          "json": {}
+        },
+        "692": {
+          "json": {}
+        },
+        "698": {
+          "json": {}
+        },
+        "745": {
+          "json": {}
+        },
+        "746": {
+          "json": {}
+        },
+        "747": {
+          "json": {}
+        },
+        "764": {
+          "json": {}
+        },
+        "765": {
+          "json": {}
+        },
+        "766": {
+          "json": {}
+        },
+        "768": {
+          "json": {}
+        },
+        "769": {
+          "json": {}
+        },
+        "770": {
+          "json": {}
+        },
+        "771": {
+          "json": {}
+        },
+        "772": {
+          "json": {}
+        },
+        "773": {
+          "json": {}
+        },
+        "774": {
+          "json": {}
+        },
+        "775": {
+          "json": {}
+        },
+        "777": {
           "json": {}
         }
       }
@@ -10770,6 +11291,11 @@
             "src": "assets/models/ranch.glb"
           }
         },
+        "572": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
         "577": {
           "json": {
             "src": "assets/models/ranch.glb"
@@ -11492,17 +12018,17 @@
         },
         "745": {
           "json": {
-            "src": "assets/models/ranch.glb"
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
           }
         },
         "746": {
           "json": {
-            "src": "assets/models/ranch.glb"
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
           }
         },
         "747": {
           "json": {
-            "src": "assets/models/ranch.glb"
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
           }
         },
         "749": {
@@ -11563,6 +12089,76 @@
         "761": {
           "json": {
             "src": "assets/models/house.gltf"
+          }
+        },
+        "764": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "765": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "766": {
+          "json": {
+            "src": "assets/models/ranch.glb"
+          }
+        },
+        "767": {
+          "json": {
+            "src": "assets/models/ranch.glb"
+          }
+        },
+        "768": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "769": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "770": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "771": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "772": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "773": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "774": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "775": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "776": {
+          "json": {
+            "src": "assets/models/ranch.glb"
+          }
+        },
+        "777": {
+          "json": {
+            "src": "assets/models/ranch.glb"
           }
         }
       }

@@ -3,7 +3,7 @@ import { Quaternion, Vector3 } from '@dcl/sdk/math'
 
 import { createProximityZone, ProximityZone } from '../world/proximity-zone'
 import { getHitsPerRock, sendClaimPick } from '../net/economy-link'
-import { placeTutorialRock } from '../mining/rocks'
+import { placeTutorialRock, worldTransform } from '../mining/rocks'
 import { TUTORIAL_ROCK_SEQS } from '../shared/net/rock-sync'
 import { playSubtitles } from '../world/subtitles'
 import { sfxVolume } from '../world/volume'
@@ -77,10 +77,9 @@ function showPracticeRock(dt: number): void {
   if (practiceTimer >= 0) return
 
   const mayor = engine.getEntityOrNullByName(MAYOR_ENTITY_NAME)
-  const at = mayor === null ? null : Transform.getOrNull(mayor)
-  if (at === null) return
-
-  // He stands at the scene root, so his transform is already world space.
+  if (mayor === null || !Transform.has(mayor)) return
+  // In world space: he stands under the scene's offset parent, which need not sit at the origin.
+  const at = worldTransform(mayor)
   if (homeRotation === null) homeRotation = Quaternion.create(at.rotation.x, at.rotation.y, at.rotation.z, at.rotation.w)
   const right = Vector3.rotate(Vector3.Right(), homeRotation)
   const [firstSeq, secondSeq, thirdSeq, fourthSeq] = TUTORIAL_ROCK_SEQS

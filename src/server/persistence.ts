@@ -137,7 +137,8 @@ export type CasinoDay = { spins: number; wagered: number; paid: number; jackpots
 /** `won` is what the casino has won in all, the headline figure. `days` are by game day (turning over at 10:00 UTC), as YYYY-MM-DD. */
 export type StoredCasinoStats = { won: number; days: Record<string, CasinoDay> }
 
-export type StoredLot = { kind: string; lot: number; address: string; name: string }
+/** `area` is the scene area `lot` counts in; lots saved before it existed have none. */
+export type StoredLot = { kind: string; lot: number; address: string; name: string; area?: string }
 
 export type StoredMule = { slot: number; address: string; name: string; level: number }
 

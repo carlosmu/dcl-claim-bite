@@ -45,7 +45,7 @@ const TOWN_BOARD_ENTITY_NAME = 'town-board'
 const PREV_ARROW_ENTITY_NAME = 'town-board-prev'
 const NEXT_ARROW_ENTITY_NAME = 'town-board-next'
 /** Where the board stands, in the scene, while there is no TOWN_BOARD_ENTITY_NAME entity. */
-const FALLBACK_POSITION = Vector3.create(6, 0, -44)
+const FALLBACK_POSITION = Vector3.create(6, 0, -64)
 const FALLBACK_YAW_DEGREES = 0
 
 /** The board the lettering is laid out on (no plane of its own), its bottom edge this high off the ground at FALLBACK_POSITION. Metres. */
