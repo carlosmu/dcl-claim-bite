@@ -91,7 +91,7 @@ export const CATALOGUE: ShopItem[] = [
   { id: 'cabin', label: 'Cabin', line: 'housing', price: 300, requires: 'wagon', benefit: 'Your first real home' },
   { id: 'house', label: 'House', line: 'housing', price: 1000, requires: 'cabin', benefit: 'A house in town' },
   { id: 'ranch', label: 'Ranch', line: 'housing', price: 3000, requires: 'house', benefit: 'Plenty of land to call your own' },
-  { id: 'luxury-ranch', label: 'Luxury Ranch', line: 'housing', price: 10000, requires: 'ranch', benefit: 'The finest claim in town' }
+  { id: 'luxury-ranch', label: 'Luxury Ranch', line: 'housing', price: 5000, requires: 'ranch', benefit: 'The finest claim in town' }
 ]
 
 /**
