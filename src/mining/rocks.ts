@@ -1,4 +1,5 @@
 import {
+  AvatarEquippedData,
   Entity,
   engine,
   GltfContainer,
@@ -13,7 +14,7 @@ import {
   Tween
 } from '@dcl/sdk/ecs'
 import { Color3, Quaternion, Vector3 } from '@dcl/sdk/math'
-import { movePlayerTo } from '~system/RestrictedActions'
+import { movePlayerTo, stopEmote, triggerEmote } from '~system/RestrictedActions'
 
 import { MINE_REACH_METERS, ORE_PER_ROCK, SWING_SECONDS } from '../shared/economy/constants'
 import { getCarryCapacity, getHitsPerRock, sendRockDone, sendSwing } from '../net/economy-link'
@@ -378,6 +379,194 @@ function makeRockClickable(rock: Rock): void {
   )
 }
 
+// --- Auto-mining -----------------------------------------------------------------------------
+//
+// Admin-only (ui.tsx, AUTO-MINING in the bug-report menu). While on and the player stands inside
+// the mining area, a player at no rock is run to the nearest unfinished one, the same run a click
+// on it does; from there the swings start on their own as usual. Any movement key takes over: the
+// chase waits until they stand still again. The modes differ only in the pauses:
+//   x3      the short pause after each rock, so the break's feedback plays first;
+//   x1      a longer pause between rocks;
+//   random  x1's pauses, and after 5 to 10 rocks an emote and a rest before mining again.
+
+export type AutoMineMode = 'off' | 'x1' | 'x3' | 'random'
+const AUTO_MINE_MODES: readonly AutoMineMode[] = ['off', 'x1', 'x3', 'random']
+
+let autoMineMode: AutoMineMode = 'off'
+/** Seconds still to wait before the next chase. */
+let autoMineWait = 0
+/** How long the player must stand still, after moving themselves, before the chase resumes. */
+const AUTO_MINE_SETTLE_SECONDS = 0.5
+/** The pause after a rock breaks before running to the next, in x3. */
+const AUTO_MINE_PAUSE_SECONDS = 0.6
+/** The same pause in x1 and random. */
+const AUTO_MINE_SLOW_PAUSE_SECONDS = 4
+
+/** Random: how many rocks a batch has, both ends included, before the emote and the rest. */
+const AUTO_MINE_BATCH_MIN = 5
+const AUTO_MINE_BATCH_MAX = 10
+/** Random: the rest after the emote, before the next batch. */
+const AUTO_MINE_REST_SECONDS = 20
+/**
+ * Random: each batch ends with one of the emotes the player has equipped (the 0-9 slots of the
+ * backpack, AvatarEquippedData), at random. These built-in ones stand in when none can be read.
+ */
+const AUTO_MINE_EMOTES = ['wave', 'fistpump', 'clap', 'handsair', 'shrug', 'disco', 'robot', 'raiseHand']
+
+/** Random: rocks broken in this batch, and how many it takes. */
+let autoMineBatchDone = 0
+let autoMineBatchSize = 0
+/** Random: the batch is done and its emote plays once the short pause after the rock is over. */
+let autoMineEmotePending = false
+/** Random: whether autoMineWait is the rest after an emote, for the button's countdown. */
+let autoMineResting = false
+/**
+ * Whether a rock already in reach waits out autoMineWait too, rather than being mined on the spot
+ * as walking up to it would. Cleared by any movement key: then the player is mining by hand.
+ */
+let autoMineHold = false
+
+function newBatchSize(): number {
+  return AUTO_MINE_BATCH_MIN + Math.floor(Math.random() * (AUTO_MINE_BATCH_MAX - AUTO_MINE_BATCH_MIN + 1))
+}
+
+export function getAutoMineMode(): AutoMineMode {
+  return autoMineMode
+}
+
+/** Random only: whole seconds left of the rest after an emote; 0 while not resting. */
+export function getAutoMineRestSeconds(): number {
+  return autoMineMode === 'random' && autoMineResting ? Math.ceil(autoMineWait) : 0
+}
+
+/** Off, x1, x3, random, off again. */
+export function cycleAutoMining(): void {
+  autoMineMode = AUTO_MINE_MODES[(AUTO_MINE_MODES.indexOf(autoMineMode) + 1) % AUTO_MINE_MODES.length]
+  autoMineWait = 0
+  autoMineBatchDone = 0
+  autoMineBatchSize = newBatchSize()
+  autoMineEmotePending = false
+  autoMineResting = false
+  autoMineHold = false
+  console.log(`[mine] auto-mining ${autoMineMode}`)
+}
+
+/** Called when a rock breaks: sets the pause before the next chase, and in random counts the batch. */
+function onAutoMineRockDone(): void {
+  if (autoMineMode === 'off') return
+  autoMineHold = true
+  if (autoMineMode === 'x3') {
+    autoMineWait = AUTO_MINE_PAUSE_SECONDS
+    return
+  }
+  autoMineWait = AUTO_MINE_SLOW_PAUSE_SECONDS
+  if (autoMineMode !== 'random') return
+  autoMineBatchDone += 1
+  if (autoMineBatchDone < autoMineBatchSize) return
+  // The emote waits out the short pause, so it does not fight the swing being stopped.
+  autoMineWait = AUTO_MINE_PAUSE_SECONDS
+  autoMineEmotePending = true
+}
+
+/** The player's equipped emotes, empty slots left out; the built-in list if there are none. */
+function autoMineEmoteChoices(): readonly string[] {
+  const equipped = (AvatarEquippedData.getOrNull(engine.PlayerEntity)?.emoteUrns ?? []).filter((urn) => urn !== '')
+  return equipped.length > 0 ? equipped : AUTO_MINE_EMOTES
+}
+
+function playAutoMineEmote(): void {
+  const choices = autoMineEmoteChoices()
+  const emote = choices[Math.floor(Math.random() * choices.length)]
+  console.log(`[mine] auto-mining batch of ${autoMineBatchDone} done: ${emote}, resting ${AUTO_MINE_REST_SECONDS}s`)
+  try {
+    triggerEmote({ predefinedEmote: emote }).catch((error) => {
+      console.error(`[mine] could not play the auto-mining emote: ${error}`)
+    })
+  } catch (error) {
+    console.error(`[mine] could not play the auto-mining emote: ${error}`)
+  }
+}
+
+/** Ends the rest's emote, if it is still playing. The mobile explorer has no stopEmote. */
+function endAutoMineEmote(): void {
+  if (typeof stopEmote !== 'function') return
+  try {
+    stopEmote({}).catch((error) => {
+      console.error(`[mine] could not stop the auto-mining emote: ${error}`)
+    })
+  } catch (error) {
+    console.error(`[mine] could not stop the auto-mining emote: ${error}`)
+  }
+}
+
+/** Whether `point` lies over the mining area, ignoring height. */
+function insideArea(point: Vector3): boolean {
+  if (area === null) return false
+  const a = area
+  const inverse = Quaternion.create(-a.rotation.x, -a.rotation.y, -a.rotation.z, a.rotation.w)
+  const local = Vector3.rotate(Vector3.subtract(point, a.position), inverse)
+  const x = local.x / (a.scale.x || 1e-6)
+  const across = a.isPlane ? local.y / (a.scale.y || 1e-6) : local.z / (a.scale.z || 1e-6)
+  return Math.abs(x) <= 0.5 && Math.abs(across) <= 0.5
+}
+
+/** The nearest unfinished rock, at any distance, flat; null if none. */
+function nearestUnfinishedRock(): Rock | null {
+  const player = Transform.getOrNull(engine.PlayerEntity)
+  if (player === null) return null
+  let best: Rock | null = null
+  let bestDistance = Infinity
+  for (const rock of allRocks()) {
+    if (rock.finished) continue
+    const distance = Math.hypot(rock.spot.x - player.position.x, rock.spot.z - player.position.z)
+    if (distance < bestDistance) {
+      best = rock
+      bestDistance = distance
+    }
+  }
+  return best
+}
+
+/** Each frame: counts the pause down, and lets a movement key end the hold on rocks in reach. */
+function tickAutoMine(dt: number): void {
+  autoMineWait = Math.max(0, autoMineWait - dt)
+  if (movementKeyHeld()) autoMineHold = false
+  if (autoMineMode === 'off' || autoMineWait > 0) return
+  // A looping emote (a dance) holds until stopped, and the run to the next rock may not end it.
+  // Not if the player took over meanwhile: that would stop their own swing or emote instead.
+  if (autoMineResting && autoMineHold) endAutoMineEmote()
+  autoMineResting = false
+  // Here rather than in the chase: the emote is due even with a rock standing in reach.
+  if (autoMineEmotePending) {
+    autoMineEmotePending = false
+    playAutoMineEmote()
+    autoMineBatchDone = 0
+    autoMineBatchSize = newBatchSize()
+    autoMineWait = AUTO_MINE_REST_SECONDS
+    autoMineResting = true
+    autoMineHold = true
+  }
+}
+
+/** Whether a rock in reach must not be mined yet: auto-mining is pausing and the player has not taken over. */
+function autoMineHolding(): boolean {
+  return autoMineMode !== 'off' && autoMineHold && (autoMineWait > 0 || autoMineEmotePending)
+}
+
+/** Called while at no rock: runs the player to the next one if auto-mining is on and nothing stops it. */
+function chaseNextRock(): void {
+  if (autoMineMode === 'off' || autoMineWait > 0 || movingIn) return
+  if (movementKeyHeld() || stillSeconds < AUTO_MINE_SETTLE_SECONDS) return
+  const player = Transform.getOrNull(engine.PlayerEntity)
+  if (player === null || !insideArea(player.position)) return
+  // Nothing to run to if the rock could not be mined on arrival.
+  if (getHitsPerRock() <= 0) return
+  const capacity = getCarryCapacity()
+  if (capacity > 0 && getOre() >= capacity) return
+  const rock = nearestUnfinishedRock()
+  if (rock !== null) moveIntoSwingDistance(rock, true)
+}
+
 /** Ends the swing loop and forgets the swing in flight. The hits already on the rock stay. */
 function stopSwinging(): void {
   swingTimer = -1
@@ -428,6 +617,7 @@ function trackStanding(dt: number): void {
 
 function update(dt: number): void {
   trackStanding(dt)
+  tickAutoMine(dt)
   if (rocks.length === 0) return
   followSharedRocks(dt)
 
@@ -440,9 +630,17 @@ function update(dt: number): void {
   if (mining < 0) {
     status = null
     settlingAfterMoveIn = false
+    chaseNextRock()
     return
   }
   const rock = allRocks()[mining]
+
+  // Auto-mining's pause or rest covers a rock that happens to stand in reach too.
+  if (autoMineHolding()) {
+    stopSwinging()
+    status = null
+    return
+  }
 
   const needed = getHitsPerRock()
   if (needed <= 0) {
@@ -520,6 +718,7 @@ function update(dt: number): void {
       console.log(`[mine] rock done after ${finishedAfter} hits`)
       // Hidden until the server moves the rock, for everybody at once (done above).
       stopSwinging()
+      onAutoMineRockDone()
       return
     }
   }

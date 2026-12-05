@@ -116,7 +116,7 @@ import { TitleId } from './shared/titles'
 import { getDurability, getEquipped, getOwned } from './shared/state/inventory'
 import { getServerTick, isServerOnline } from './net/server-link'
 import { getDeployStamp, getDeployStampFailure, getDeployStampUtc } from './net/deploy-stamp'
-import { getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
+import { cycleAutoMining, getAutoMineMode, getAutoMineRestSeconds, getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
 import { setupRollingCounters, shownCoins, shownOre } from './ui/rolling-counter'
 import { getOrePopup, setupOrePopup } from './ui/ore-popup'
 import { getPickBrokenPopup, setupPickBrokenPopup } from './ui/pick-broken-popup'
@@ -1259,6 +1259,41 @@ const adminMaintenanceRow = () => {
             }}
         >
             <BitmapText value={armed ? 'TAP AGAIN' : 'MAINTENANCE'} fontSize={22} color={Color4.White()} />
+        </UiEntity>
+    )
+}
+
+// --- Auto-mining (mining/rocks.ts) ----------------------------------------------------------
+//
+// Under MAINTENANCE, for one wallet only. Each tap moves to the next mode: off, x1, x3, random.
+// While on, standing in the mining area runs the player from rock to rock and mines each.
+
+const AUTO_MINE_ADDRESS = '0x4b538e1e044922aec2f428ec7e17a99f44205ff9'
+
+const autoMiningRow = () => {
+    if (myAddressForAdmin === '') myAddressForAdmin = (getPlayer()?.userId ?? '').toLowerCase()
+    if (myAddressForAdmin !== AUTO_MINE_ADDRESS) return null
+    const mode = getAutoMineMode()
+    const on = mode !== 'off'
+    const rest = getAutoMineRestSeconds()
+    const label = `G.O.D.: ${mode.toUpperCase()}${rest > 0 ? ` (${rest}s)` : ''}`
+    return (
+        <UiEntity
+            key="auto-mining"
+            uiTransform={{
+                width: '100%',
+                height: FEEDBACK_MENU_ROW_HEIGHT,
+                margin: { top: FEEDBACK_MENU_GAP },
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderRadius: 8,
+                borderWidth: 2,
+                borderColor: BANK_TRIM
+            }}
+            uiBackground={{ color: on ? BANK_GOLD : STEP_BUTTON_COLOR }}
+            onMouseDown={cycleAutoMining}
+        >
+            <BitmapText value={label} fontSize={22} color={on ? BANK_INK : Color4.White()} />
         </UiEntity>
     )
 }
@@ -5255,6 +5290,7 @@ const feedbackMenu = () => (
         {feedbackMenuRow(t('feedback.give'), true, giveFeedback)}
         {feedbackMenuRow(t('feedback.reportBug'), false, reportBug)}
         {adminMaintenanceRow()}
+        {autoMiningRow()}
         {adminCampaignRow()}
         {feedbackMenuBuild()}
     </UiEntity>
