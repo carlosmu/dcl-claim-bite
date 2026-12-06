@@ -29,6 +29,17 @@ export const ROCKS_AT_ONCE = 10
 const MIN_GAP = 0.25
 const SPOT_TRIES = 30
 
+/**
+ * The distance along one side as if the area's opposite edges touched. Measured plainly, a spot
+ * by an edge has fewer rocks around it, so edges and corners drew about twice the rocks the
+ * middle did; wrapped, every spot has the same room around it and the odds are even everywhere.
+ * Rocks still stand inside the area; only the gap check wraps.
+ */
+function wrapped(delta: number): number {
+  const d = Math.abs(delta)
+  return Math.min(d, 1 - d)
+}
+
 /** A random spot in the area, 0..1 on each side, as far as it can get from `taken`. */
 export function pickRockSpot(taken: readonly { u: number; v: number }[]): { u: number; v: number } {
   let best = { u: Math.random(), v: Math.random() }
@@ -36,7 +47,7 @@ export function pickRockSpot(taken: readonly { u: number; v: number }[]): { u: n
   for (let i = 0; i < SPOT_TRIES; i++) {
     const spot = { u: Math.random(), v: Math.random() }
     let gap = Infinity
-    for (const other of taken) gap = Math.min(gap, Math.hypot(spot.u - other.u, spot.v - other.v))
+    for (const other of taken) gap = Math.min(gap, Math.hypot(wrapped(spot.u - other.u), wrapped(spot.v - other.v)))
     if (gap >= MIN_GAP) return spot
     if (gap > bestGap) {
       best = spot
