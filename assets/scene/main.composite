@@ -5878,7 +5878,7 @@
         "6610": {
           "json": {
             "position": {
-              "x": 40.5,
+              "x": 41.25,
               "y": 0,
               "z": 94
             },
@@ -5899,7 +5899,7 @@
         "6611": {
           "json": {
             "position": {
-              "x": 53.5,
+              "x": 55.25,
               "y": 0,
               "z": 94
             },
@@ -5915,69 +5915,6 @@
               "z": 1
             },
             "parent": 544
-          }
-        },
-        "6612": {
-          "json": {
-            "position": {
-              "x": -80,
-              "y": 0,
-              "z": 71
-            },
-            "rotation": {
-              "x": 0,
-              "y": 1,
-              "z": 0,
-              "w": 0
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "parent": 599
-          }
-        },
-        "6613": {
-          "json": {
-            "position": {
-              "x": -67.5,
-              "y": 0,
-              "z": 71
-            },
-            "rotation": {
-              "x": 0,
-              "y": 1,
-              "z": 0,
-              "w": 0
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "parent": 599
-          }
-        },
-        "6614": {
-          "json": {
-            "position": {
-              "x": 68,
-              "y": 0,
-              "z": 71.5
-            },
-            "rotation": {
-              "x": 0,
-              "y": 1,
-              "z": 0,
-              "w": 0
-            },
-            "scale": {
-              "x": 1,
-              "y": 1,
-              "z": 1
-            },
-            "parent": 599
           }
         },
         "6615": {
@@ -6062,6 +5999,69 @@
               "z": 1
             },
             "parent": 602
+          }
+        },
+        "6812": {
+          "json": {
+            "position": {
+              "x": 69,
+              "y": 0,
+              "z": 94
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
+          }
+        },
+        "6813": {
+          "json": {
+            "position": {
+              "x": -80,
+              "y": 0,
+              "z": 94
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
+          }
+        },
+        "6814": {
+          "json": {
+            "position": {
+              "x": -66.5,
+              "y": 0,
+              "z": 94
+            },
+            "rotation": {
+              "x": 0,
+              "y": 1,
+              "z": 0,
+              "w": 0
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 544
           }
         },
         "66048": {
@@ -8240,21 +8240,6 @@
             "value": "LuxRanch_Placeholder_27"
           }
         },
-        "6612": {
-          "json": {
-            "value": "Ranch_49"
-          }
-        },
-        "6613": {
-          "json": {
-            "value": "Ranch_50"
-          }
-        },
-        "6614": {
-          "json": {
-            "value": "Ranch_51"
-          }
-        },
         "6615": {
           "json": {
             "value": "Cabin_69"
@@ -8273,6 +8258,21 @@
         "6618": {
           "json": {
             "value": "Cabin_72"
+          }
+        },
+        "6812": {
+          "json": {
+            "value": "LuxRanch_Placeholder_28"
+          }
+        },
+        "6813": {
+          "json": {
+            "value": "LuxRanch_Placeholder_29"
+          }
+        },
+        "6814": {
+          "json": {
+            "value": "LuxRanch_Placeholder_30"
           }
         },
         "66048": {
@@ -8365,24 +8365,9 @@
         "serializationType": "map"
       },
       "data": {
-        "6615": {
+        "544": {
           "json": {
             "gizmo": 1
-          }
-        },
-        "6616": {
-          "json": {
-            "gizmo": 0
-          }
-        },
-        "6617": {
-          "json": {
-            "gizmo": 0
-          }
-        },
-        "6618": {
-          "json": {
-            "gizmo": 0
           }
         }
       }
@@ -8894,7 +8879,6 @@
                   629,
                   630,
                   631,
-                  6614,
                   635,
                   647,
                   648,
@@ -8904,8 +8888,6 @@
                   639,
                   640,
                   641,
-                  6612,
-                  6613,
                   642,
                   643,
                   644,
@@ -9730,8 +9712,11 @@
                   6609,
                   6610,
                   6611,
+                  6812,
                   6600,
                   6601,
+                  6813,
+                  6814,
                   6602,
                   747,
                   764,
@@ -9904,18 +9889,6 @@
                 "children": []
               },
               {
-                "entity": 6612,
-                "children": []
-              },
-              {
-                "entity": 6613,
-                "children": []
-              },
-              {
-                "entity": 6614,
-                "children": []
-              },
-              {
                 "entity": 6615,
                 "children": []
               },
@@ -9929,6 +9902,18 @@
               },
               {
                 "entity": 6618,
+                "children": []
+              },
+              {
+                "entity": 6812,
+                "children": []
+              },
+              {
+                "entity": 6813,
+                "children": []
+              },
+              {
+                "entity": 6814,
                 "children": []
               }
             ]
@@ -10214,13 +10199,16 @@
         "6611": {
           "json": {}
         },
-        "6612": {
-          "json": {}
-        },
-        "6614": {
-          "json": {}
-        },
         "6615": {
+          "json": {}
+        },
+        "6812": {
+          "json": {}
+        },
+        "6813": {
+          "json": {}
+        },
+        "6814": {
           "json": {}
         }
       }
@@ -13019,21 +13007,6 @@
             "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
           }
         },
-        "6612": {
-          "json": {
-            "src": "assets/models/ranch.glb"
-          }
-        },
-        "6613": {
-          "json": {
-            "src": "assets/models/ranch.glb"
-          }
-        },
-        "6614": {
-          "json": {
-            "src": "assets/models/ranch.glb"
-          }
-        },
         "6615": {
           "json": {
             "src": "assets/models/cabin.glb"
@@ -13052,6 +13025,21 @@
         "6618": {
           "json": {
             "src": "assets/models/cabin.glb"
+          }
+        },
+        "6812": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "6813": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+          }
+        },
+        "6814": {
+          "json": {
+            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
           }
         }
       }
