@@ -517,6 +517,11 @@ export const de: Strings = {
     'town.statOut': 'Ausgegebene Münzen',
     'town.statNet': 'Münzen in der Stadt, Veränderung',
     'town.statCirculation': 'Münzen im Umlauf',
+    'town.myStats': 'MEINE STATS',
+    'town.myHours': 'Arbeitsstunden',
+    'town.myRocks': 'Zerbrochene Felsen',
+    'town.myStreak': 'Tage in Folge',
+    'town.myStatsNote': 'Gezählt seit 06. Dez. 2026',
 
     // Slot machine
     'slots.title': 'SPIELAUTOMAT',

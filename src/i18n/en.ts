@@ -518,6 +518,11 @@ export const en = {
     'town.statOut': 'Coins spent',
     'town.statNet': 'Coins in town, change',
     'town.statCirculation': 'Coins in circulation',
+    'town.myStats': 'MY STATS',
+    'town.myHours': 'Hours worked',
+    'town.myRocks': 'Rocks broken',
+    'town.myStreak': 'Day streak',
+    'town.myStatsNote': 'Counted since Dec 06, 2026',
 
     // Slot machine
     'slots.title': 'SLOT MACHINE',

@@ -516,6 +516,11 @@ export const nl: Strings = {
     'town.statOut': 'Munten uitgegeven',
     'town.statNet': 'Munten in de stad, verschil',
     'town.statCirculation': 'Munten in omloop',
+    'town.myStats': 'MIJN STATS',
+    'town.myHours': 'Gewerkte uren',
+    'town.myRocks': 'Gebroken rotsen',
+    'town.myStreak': 'Dagen op rij',
+    'town.myStatsNote': 'Geteld sinds 06 dec 2026',
 
     // Slot machine
     'slots.title': 'GOKKAST',

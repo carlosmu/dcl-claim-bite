@@ -519,6 +519,11 @@ export const ja: Strings = {
     'town.statOut': '使われたコイン',
     'town.statNet': '町のコインの増減',
     'town.statCirculation': '流通しているコイン',
+    'town.myStats': 'マイ統計',
+    'town.myHours': '労働時間',
+    'town.myRocks': '砕いた岩',
+    'town.myStreak': '連続日数',
+    'town.myStatsNote': '2026 年 12 月 06 日から集計',
 
     // Slot machine
     'slots.title': 'スロットマシン',

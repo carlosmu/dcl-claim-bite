@@ -14,6 +14,7 @@ import { signedFetch } from '~system/SignedFetch'
 
 import { Note } from '../shared/notes'
 import { NewOwner, TownDay } from '../shared/titles'
+import type { StoredStats } from './player-stats'
 
 /**
  * Appended to every key that holds player progress. Bump it to start everyone from scratch: the
@@ -179,6 +180,8 @@ export type StoredPurse = {
   compensations?: string[]
   /** The news already told to this player (catalogue.ts, SELL_HOME_NEWS…). Missing means none. */
   news?: string[]
+  /** The MY STATS figures (server/player-stats.ts). Missing means a purse from before they existed. */
+  stats?: StoredStats
   /** Read only: the one reward from before there were several. Folded into `rewards` on load, never written. */
   gift?: StoredGift
 }

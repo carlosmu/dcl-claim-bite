@@ -516,6 +516,11 @@ export const it: Strings = {
     'town.statOut': 'Monete spese',
     'town.statNet': 'Variazione monete in città',
     'town.statCirculation': 'Monete in circolazione',
+    'town.myStats': 'LE MIE STATISTICHE',
+    'town.myHours': 'Ore lavorate',
+    'town.myRocks': 'Rocce rotte',
+    'town.myStreak': 'Giorni di fila',
+    'town.myStatsNote': 'Contato dal 06 dic 2026',
 
     // Slot machine
     'slots.title': 'SLOT MACHINE',

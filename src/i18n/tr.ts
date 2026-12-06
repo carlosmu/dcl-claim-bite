@@ -518,6 +518,11 @@ export const tr: Strings = {
     'town.statOut': 'Harcanan jeton',
     'town.statNet': 'Kasabadaki jeton değişimi',
     'town.statCirculation': 'Dolaşımdaki jetonlar',
+    'town.myStats': 'İSTATİSTİKLERİM',
+    'town.myHours': 'Çalışma saati',
+    'town.myRocks': 'Kırılan kaya',
+    'town.myStreak': 'Günlük seri',
+    'town.myStatsNote': '06 Ara 2026’dan beri sayılıyor',
 
     // Slot machine
     'slots.title': 'SLOT MAKİNESİ',

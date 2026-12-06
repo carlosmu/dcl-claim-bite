@@ -82,6 +82,7 @@ import { sendPrefs, setLanguagePref, setSoundPrefs } from './prefs'
 import { noteBalance, saveCoinLedgerNow, setupCoinLedger } from './coin-ledger'
 import { releaseStock, reserveStock, saveRewardStockNow, setupRewardStock } from './reward-stock'
 import { noteCoins, noteMined, noteNewOwner, noteSpentOnPurchase, noteSale, noteSlotWin, saveTitlesNow, setupTitles } from './titles'
+import { noteVisitDay, PlayerStats, restoreStats } from './player-stats'
 import { isCasinoReady, saveJackpotNow, setupCasino, spin } from './casino'
 import { saveCasinoStatsNow } from './casino-stats'
 import { SLOT_BETS, SLOT_MIN_SECONDS_BETWEEN_SPINS } from '../shared/economy/slots'
@@ -119,6 +120,8 @@ type Purse = {
   news: string[]
   /** Ore the rigs put in storage since it was last reported to the titles. Not saved. */
   rigOreTally: number
+  /** The MY STATS figures (player-stats.ts). */
+  stats: PlayerStats
   /** Storage had no purse for this player when it was read: a first visit. Not saved. */
   fresh: boolean
 }
@@ -265,9 +268,12 @@ function beginLoad(address: string): void {
         compensations: stored?.compensations ?? [],
         news: stored?.news ?? [],
         rigOreTally: 0,
+        stats: restoreStats(stored?.stats),
         fresh: stored === null
       }
       grantStartingItems(purse)
+      if (noteVisitDay(purse.stats, Date.now())) dirty.add(address)
+      sentStats.delete(address)
       const owned = (id: ShopItemId) => purse.owned[id] ?? 0
 
       // A rig bought before fuel existed has never been filled. It gets the day every new
@@ -320,6 +326,34 @@ function settleArrival(address: string, purse: Purse): void {
 function sendMuleAway(address: string): void {
   const ore = muleAwayOre.get(address) ?? 0
   if (ore > 0) room.send('muleAway', { ore }, { to: [address] })
+}
+
+/** The MY STATS figures last sent to each player, so they are only sent again once they change. */
+const sentStats = new Map<string, string>()
+
+/** How often changed MY STATS figures are sent to the players who are here. */
+const STATS_SEND_SECONDS = 5
+
+/** Time in the scene marks the purse for saving no more than this often: idling writes nothing more. */
+const STATS_TIME_SAVE_SECONDS = 60
+
+let sinceStatsSend = 0
+
+/** Sends each present player their MY STATS figures, when they changed since last sent. */
+function sendStats(dt: number): void {
+  sinceStatsSend += dt
+  if (sinceStatsSend < STATS_SEND_SECONDS) return
+  sinceStatsSend = 0
+  for (const address of present) {
+    const purse = purses.get(address)
+    if (purse === undefined) continue
+    const { handOre, rigOre, seconds, rocks, streak } = purse.stats
+    const message = { handOre: Math.floor(handOre), rigOre: Math.floor(rigOre), seconds: Math.floor(seconds), rocks, streak, address: address.toLowerCase() }
+    const key = JSON.stringify(message)
+    if (sentStats.get(address) === key) continue
+    sentStats.set(address, key)
+    room.send('myStats', message, { to: [address] })
+  }
 }
 
 /** Gives the purse what every player owns from the start, if it lacks it — old saves included. */
@@ -701,6 +735,10 @@ function handleRockDone(address: string, seq: number): void {
   const paid = Math.min(ORE_PER_ROCK + bonus, space)
   purse.ore += paid
   if (!tutorial) noteMined(address, displayNameOf(address), paid, 0)
+  if (!tutorial) {
+    purse.stats.handOre += paid
+    purse.stats.rocks += 1
+  }
   // The Marketplace Credits campaign counts shared rocks only, whatever they paid.
   if (!tutorial) noteCampaignRock(address, displayNameOf(address))
 
@@ -1015,6 +1053,8 @@ function handleDebugReset(address: string): void {
   // DEBUG only: a claimed reward stays claimed, the Rewards campaign would not give it twice anyway.
   for (const id of Object.keys(purse.rewards)) purse.rewards[id] = { steps: {}, claimed: purse.rewards[id].claimed, count: purse.rewards[id].count }
   purse.rigOreTally = 0
+  purse.stats = restoreStats(undefined)
+  noteVisitDay(purse.stats, Date.now())
   lastRockAt.delete(address)
   lastSwing.delete(address)
   lastMinedAt.delete(address)
@@ -1042,7 +1082,20 @@ let sinceLastPresenceCheck = 0
 function checkPresence(dt: number) {
   sinceLastPresenceCheck += dt
   if (sinceLastPresenceCheck < PRESENCE_CHECK_PERIOD_SECONDS) return
+  const elapsed = sinceLastPresenceCheck
   sinceLastPresenceCheck = 0
+
+  // MY STATS for whoever was here since the last look: time in the scene, and a new day for the
+  // streak at midnight.
+  const now = Date.now()
+  for (const address of present) {
+    const purse = purses.get(address)
+    if (purse === undefined) continue
+    const before = Math.floor(purse.stats.seconds / STATS_TIME_SAVE_SECONDS)
+    purse.stats.seconds += elapsed
+    if (Math.floor(purse.stats.seconds / STATS_TIME_SAVE_SECONDS) !== before) dirty.add(address)
+    if (noteVisitDay(purse.stats, now)) dirty.add(address)
+  }
 
   const here = new Set<string>()
   for (const [, identity] of engine.getEntitiesWith(PlayerIdentityData)) {
@@ -1056,6 +1109,7 @@ function checkPresence(dt: number) {
       continue
     }
     present.add(address)
+    sentStats.delete(address)
     // The wallet message is sent by the load itself, once there is something true to send.
     beginLoad(address)
     campaignArrive(address)
@@ -1109,7 +1163,8 @@ function flushPurse(address: string): void {
     feedbackPurchases: purse.purchases,
     rewards: purse.rewards,
     compensations: purse.compensations,
-    news: purse.news
+    news: purse.news,
+    stats: purse.stats
   })
   // A failed write puts the purse back in the queue for the next flush rather than losing it.
   saved
@@ -1916,6 +1971,8 @@ export function setupEconomy(): void {
       // The arrival's copy may have gone out before this client was listening.
       sendMuleAway(context.from)
       muleAwayOre.delete(context.from)
+      // Sent again at the next beat: the last copy may have gone out before this client listened.
+      sentStats.delete(context.from)
     }
     // Whatever was left at their door while they were away.
     sendNotes(context.from)
@@ -2065,6 +2122,7 @@ export function setupEconomy(): void {
   engine.addSystem(publishHeldPicks, undefined, 'server:held-picks')
   engine.addSystem(publishSocial, undefined, 'server:social-mining')
   engine.addSystem(reportRigOre, undefined, 'server:rig-ore-report')
+  engine.addSystem(sendStats, undefined, 'server:my-stats')
   engine.addSystem(moveSpentRocks, undefined, 'server:rock-move')
   setupNotes()
   setupTitles()

@@ -20,8 +20,10 @@ import {
     sendSeenNews,
     sendSellHome,
     hasSeenNews,
-    hasWallet
+    hasWallet,
+    getMyStats
 } from './net/economy-link'
+import { wholeHours } from './world/town-board-3d'
 import { canSpinSlot, closeCasinoPanel, getSlotBet, getSlotMessage, getSlotReels, getSlotTagline, isCasinoPanelOpen, isSlotInfoOpen, isSlotSpinning, setSlotBet, spinSlot, toggleSlotInfo } from './casino/casino'
 import { SLOT_BETS, SLOT_MAX_BET, SLOT_SYMBOLS, threeBellsPay, TWO_HORSESHOES_PAY } from './shared/economy/slots'
 import { getJackpot } from './shared/net/casino-sync'
@@ -5679,6 +5681,8 @@ const TOWN_BOARD_WIDTH = 680
 const TOWN_CARD_HEIGHT = 330
 const TOWN_ARROW_SIZE = 64
 const TOWN_TITLE_PHOTO_SIZE = 170
+/** The player's own picture on the MY STATS card: smaller than a title holder's, to leave room for the figures. */
+const TOWN_MY_STATS_PHOTO_SIZE = 80
 const TOWN_OWNER_PHOTO_SIZE = 110
 const TOWN_OWNER_WIDTH = 150
 /** The Active Users card: rows of three names, as many as fit the card; the rest are counted. */
@@ -5807,10 +5811,38 @@ const townActiveUsersCard = () => {
     )
 }
 
+/** This player's own figures, a dash each until the server has sent them. */
+const townMyStatsCard = () => {
+    const stats = getMyStats()
+    const figure = (value: string) => (stats === null ? '—' : value)
+    // Label flush left, figure flush right.
+    const line = (label: string, value: string) => (
+        <UiEntity uiTransform={{ width: '85%', height: 26, flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Label value={label} fontSize={18} color={BANK_CREAM} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: '100%' }} />
+            <Label value={figure(value)} fontSize={18} color={BANK_GOLD_LIGHT} textAlign="middle-right" textWrap="nowrap" uiTransform={{ height: '100%' }} />
+        </UiEntity>
+    )
+    const address = (getPlayer()?.userId ?? '').toLowerCase()
+    return (
+        <UiEntity key="my-stats" uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+            <BitmapText value={t('town.myStats')} fontSize={34} color={BANK_GOLD_LIGHT} align="center" uiTransform={{ width: '100%', margin: { bottom: 8 } }} />
+            {address !== '' ? townPhoto(address, TOWN_MY_STATS_PHOTO_SIZE) : null}
+            <UiEntity uiTransform={{ width: '100%', height: 6 }} />
+            {line(t('town.statHand'), withCommas(stats?.handOre ?? 0))}
+            {line(t('town.statRig'), withCommas(stats?.rigOre ?? 0))}
+            {line(t('town.myHours'), wholeHours(stats?.seconds ?? 0))}
+            {line(t('town.myRocks'), withCommas(stats?.rocks ?? 0))}
+            {line(t('town.myStreak'), withCommas(stats?.streak ?? 0))}
+            {townCardLine(t('town.myStatsNote'), 12, BANK_CAPTION)}
+        </UiEntity>
+    )
+}
+
 /** Only what has someone to show: a title nobody holds gets no card at all. */
 function townBoardCards(): ReactEcs.JSX.Element[] {
     const board = getTownTitles()
-    const cards: ReactEcs.JSX.Element[] = []
+    // First, and always there: this player's own figures.
+    const cards: ReactEcs.JSX.Element[] = [townMyStatsCard()]
     for (const entry of TOWN_TITLES) {
         const holder = board?.titles.find((title) => title.id === entry.id)
         if (holder !== undefined) cards.push(townTitleCard(entry.title, holder.address, holder.name, `${entry.feat}: ${entry.value(holder.value)}`, holder.previous))

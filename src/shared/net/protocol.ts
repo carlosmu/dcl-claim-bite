@@ -118,6 +118,20 @@ export const Messages = {
     server: Schemas.String
   }),
 
+  // Server -> one client: their own figures for the Town Board's MY STATS page (server/player-stats.ts).
+  // Sent when they change, every few seconds at most, and again after an arrival or a hello.
+  myStats: Schemas.Map({
+    handOre: Schemas.Number,
+    rigOre: Schemas.Number,
+    // Time in the scene.
+    seconds: Schemas.Number,
+    rocks: Schemas.Number,
+    // Days in a row with a visit, today included.
+    streak: Schemas.Number,
+    // Whose figures these are, lower case: the client drops any that are not its own, as with the wallet.
+    address: Schemas.String
+  }),
+
   // Server -> one client: the ore the rigs put in storage while the player was away, worked out
   // on arrival. Sent on arrival and again on `hello`, since the first can land before the client
   // listens; the client treats a repeat as the same news, not more ore.

@@ -34,6 +34,8 @@ export type MuleState = {
   muleFuel: number
   /** Ore the rigs put in storage and the M.U.L.E. Baron title has not heard about yet. */
   rigOreTally: number
+  /** The player's own figures: every ore moved into storage counts in `rigOre`. */
+  stats: { rigOre: number }
 }
 
 /** Moves whole ore from the rigs into storage, as much as fits. */
@@ -42,6 +44,7 @@ function unload(state: MuleState, capacity: number): void {
   state.ore += moved
   state.muleOre -= moved
   state.rigOreTally += moved
+  state.stats.rigOre += moved
 }
 
 /**

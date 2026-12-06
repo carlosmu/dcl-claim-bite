@@ -516,6 +516,11 @@ export const pt: Strings = {
     'town.statOut': 'Moedas gastas',
     'town.statNet': 'Variação de moedas na cidade',
     'town.statCirculation': 'Moedas em circulação',
+    'town.myStats': 'MINHAS ESTATÍSTICAS',
+    'town.myHours': 'Horas trabalhadas',
+    'town.myRocks': 'Rochas quebradas',
+    'town.myStreak': 'Dias seguidos',
+    'town.myStatsNote': 'Contado desde 06 dez 2026',
 
     // Slot machine
     'slots.title': 'CAÇA-NÍQUEL',

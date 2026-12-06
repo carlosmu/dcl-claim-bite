@@ -518,6 +518,11 @@ export const vi: Strings = {
     'town.statOut': 'Xu đã tiêu',
     'town.statNet': 'Thay đổi xu trong thị trấn',
     'town.statCirculation': 'Xu đang lưu hành',
+    'town.myStats': 'THỐNG KÊ CỦA TÔI',
+    'town.myHours': 'Giờ làm việc',
+    'town.myRocks': 'Đá đã đập',
+    'town.myStreak': 'Chuỗi ngày',
+    'town.myStatsNote': 'Tính từ 06/12/2026',
 
     // Slot machine
     'slots.title': 'MÁY ĐÁNH BẠC',

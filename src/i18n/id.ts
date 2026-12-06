@@ -517,6 +517,11 @@ export const id: Strings = {
     'town.statOut': 'Koin dibelanjakan',
     'town.statNet': 'Perubahan koin di kota',
     'town.statCirculation': 'Koin yang beredar',
+    'town.myStats': 'STATISTIK SAYA',
+    'town.myHours': 'Jam kerja',
+    'town.myRocks': 'Batu dihancurkan',
+    'town.myStreak': 'Hari beruntun',
+    'town.myStatsNote': 'Dihitung sejak 06 Des 2026',
 
     // Slot machine
     'slots.title': 'MESIN SLOT',

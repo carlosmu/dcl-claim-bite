@@ -520,6 +520,11 @@ export const ru: Strings = {
     'town.statOut': 'Монет потрачено',
     'town.statNet': 'Изменение монет в городе',
     'town.statCirculation': 'Монеты в обращении',
+    'town.myStats': 'МОЯ СТАТИСТИКА',
+    'town.myHours': 'Часы работы',
+    'town.myRocks': 'Разбито камней',
+    'town.myStreak': 'Дней подряд',
+    'town.myStatsNote': 'Подсчёт с 06 дек. 2026',
 
     // Slot machine
     'slots.title': 'ИГРОВОЙ АВТОМАТ',

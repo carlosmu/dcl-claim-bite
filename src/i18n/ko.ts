@@ -519,6 +519,11 @@ export const ko: Strings = {
     'town.statOut': '쓴 코인',
     'town.statNet': '마을 코인 증감',
     'town.statCirculation': '유통 중인 코인',
+    'town.myStats': '내 통계',
+    'town.myHours': '작업 시간',
+    'town.myRocks': '깬 바위',
+    'town.myStreak': '연속 접속일',
+    'town.myStatsNote': '2026년 12월 06일부터 집계',
 
     // Slot machine
     'slots.title': '슬롯머신',

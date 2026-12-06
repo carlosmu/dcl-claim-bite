@@ -104,6 +104,16 @@ export function releaseHeldCoins(): void {
 
 /** The town's rate as the server last published it, in ore per coin. */
 /** The last pick that broke this visit, with a count that goes up each time one does. */
+/** This player's figures for the Town Board's MY STATS page, as the server last sent them. */
+export type MyStats = { handOre: number; rigOre: number; seconds: number; rocks: number; streak: number }
+
+let myStats: MyStats | null = null
+
+/** Null until the server has sent them. */
+export function getMyStats(): MyStats | null {
+  return myStats
+}
+
 export function getBrokenPick(): { id: string; count: number } {
   return { id: brokenPick, count: brokenPickCount }
 }
@@ -378,6 +388,13 @@ export function setupEconomyLink(): void {
 
   // The server may send the same arrival twice (on arrival and on hello): the same figure is
   // the same news, so it is not shown again.
+  room.onMessage('myStats', (data) => {
+    // Only this player's own, like the wallet.
+    const me = (getPlayer()?.userId ?? '').toLowerCase()
+    if (me === '' || data.address !== me) return
+    myStats = { handOre: data.handOre, rigOre: data.rigOre, seconds: data.seconds, rocks: data.rocks, streak: data.streak }
+  })
+
   room.onMessage('muleAway', (data) => {
     if (data.ore === muleAwayOre) return
     muleAwayOre = data.ore

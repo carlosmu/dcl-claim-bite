@@ -518,6 +518,11 @@ export const zh: Strings = {
     'town.statOut': '花掉的金币',
     'town.statNet': '镇上金币变化',
     'town.statCirculation': '流通中的金币',
+    'town.myStats': '我的统计',
+    'town.myHours': '工作时长',
+    'town.myRocks': '敲碎的岩石',
+    'town.myStreak': '连续天数',
+    'town.myStatsNote': '自 2026 年 12 月 06 日起统计',
 
     // Slot machine
     'slots.title': '老虎机',

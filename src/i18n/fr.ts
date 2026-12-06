@@ -518,6 +518,11 @@ export const fr: Strings = {
     'town.statOut': 'Pièces dépensées',
     'town.statNet': 'Pièces en ville, variation',
     'town.statCirculation': 'Pièces en circulation',
+    'town.myStats': 'MES STATS',
+    'town.myHours': 'Heures travaillées',
+    'town.myRocks': 'Roches cassées',
+    'town.myStreak': 'Jours d’affilée',
+    'town.myStatsNote': 'Compté depuis le 06 déc. 2026',
 
     // Slot machine
     'slots.title': 'MACHINE À SOUS',

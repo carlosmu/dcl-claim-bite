@@ -194,7 +194,6 @@ export enum EntityNames {
   LuxRanch_Placeholder_29 = "LuxRanch_Placeholder_29",
   LuxRanch_Placeholder_3 = "LuxRanch_Placeholder_3",
   LuxRanch_Placeholder_30 = "LuxRanch_Placeholder_30",
-  LuxRanch_Placeholder_31 = "LuxRanch_Placeholder_31",
   LuxRanch_Placeholder_4 = "LuxRanch_Placeholder_4",
   LuxRanch_Placeholder_5 = "LuxRanch_Placeholder_5",
   LuxRanch_Placeholder_6 = "LuxRanch_Placeholder_6",

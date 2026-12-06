@@ -13,10 +13,12 @@ import {
   Transform
 } from '@dcl/sdk/ecs'
 import { Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
+import { getPlayer } from '@dcl/sdk/players'
 
 import { hoverText, itemName, t, upper } from '../i18n'
 import { ownerHasFace, worldPosition } from '../land-office/properties'
 import { findItem, ShopItemId } from '../shared/economy/catalogue'
+import { getMyStats } from '../net/economy-link'
 import { getTownTitles } from '../shared/net/town-titles-sync'
 import { NEW_OWNERS_SHOWN, TitleId } from '../shared/titles'
 import { BitmapLine, setBitmapText3d } from './bitmap-text-3d'
@@ -26,8 +28,8 @@ import { BitmapLine, setBitmapText3d } from './bitmap-text-3d'
 // Lettering on the town's billboard, one page at a time like the Town Board panel: a page for each
 // title (its holder's picture, or a dash while nobody holds it), one for each of the town's figures
 // (ore mined by hand and dug by rigs over the last seven days, the coins every player holds now,
-// coins spent on purchases over the last seven days), the newest property owners, and whoever is
-// in the scene now. Arrows either side turn the
+// coins spent on purchases over the last seven days), the newest property owners, whoever is
+// in the scene now, and MY STATS: the looking player's own figures, which only they see. Arrows either side turn the
 // page, for this player only. Whatever had nothing this week shows last week's, and says so. The
 // server works it all out (server/titles.ts) and syncs it in TownTitles; this only draws what it
 // last said, in the player's language.
@@ -84,6 +86,12 @@ const PAGE_TITLE_SIZE = 0.22
 const HOLDER_SIZE = 0.18
 /** A figure that has a page to itself (ore by hand, ore by rigs): how big the number reads. */
 const FIGURE_SIZE = 0.45
+/** The MY STATS page: its lines, one figure each, the player's picture above them, and the small note under them. */
+const MY_STATS_ROW_SIZE = 0.15
+const MY_STATS_PHOTO_SIZE = 0.55
+const MY_STATS_NOTE_SIZE = 0.08
+/** How wide the two columns of figures run, label edge to figure edge. Metres. */
+const MY_STATS_COLUMNS_WIDTH = 2.4
 
 /** The holder's profile picture, between the title and their name: its size, the gold frame round it, and the room left above and below. Metres. */
 const PHOTO_SIZE = 0.9
@@ -189,6 +197,37 @@ function activeUsers(): { name: string; address: string }[] {
   return users.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
 }
 
+/** The MY STATS page: this player's picture and figures, a dash each until the server has sent them. */
+function myStatsPage(): Page {
+  const stats = getMyStats()
+  const figure = (value: string): string => (stats === null ? '—' : value)
+  // Label flush left, figure flush right.
+  const line = (label: string, value: string): BitmapLine => ({ value: label, right: value, size: MY_STATS_ROW_SIZE, maxWidth: MY_STATS_COLUMNS_WIDTH })
+  const address = (getPlayer()?.userId ?? '').toLowerCase()
+  return {
+    previous: false,
+    notWeekly: true,
+    photos: address === '' ? [] : [{ address, caption: [] }],
+    photoSize: MY_STATS_PHOTO_SIZE,
+    lines: [
+      pageTitle(t('town.myStats')),
+      address === '' ? gap() : photoRoom(MY_STATS_PHOTO_SIZE, 0),
+      line(t('town.statHand'), figure(withCommas(stats?.handOre ?? 0))),
+      line(t('town.statRig'), figure(withCommas(stats?.rigOre ?? 0))),
+      line(t('town.myHours'), figure(wholeHours(stats?.seconds ?? 0))),
+      line(t('town.myRocks'), figure(withCommas(stats?.rocks ?? 0))),
+      line(t('town.myStreak'), figure(withCommas(stats?.streak ?? 0))),
+      gap(),
+      { value: t('town.myStatsNote'), size: MY_STATS_NOTE_SIZE, maxWidth: PAGE_MAX_WIDTH }
+    ]
+  }
+}
+
+/** Seconds as whole hours, "1,234": the label already says they are hours. */
+export function wholeHours(seconds: number): string {
+  return withCommas(Math.floor(seconds / 3600))
+}
+
 /** The board's pages: every title (held or not), the economy, the new owners if there are any, and whoever is here now. */
 function pages(): Page[] {
   const board = getTownTitles()
@@ -246,6 +285,9 @@ function pages(): Page[] {
       lines: [pageTitle(t('town.newOwners')), photoRoom(OWNER_PHOTO_SIZE, ROW_SIZE * 2)]
     })
   }
+
+  // Right after the opening page: this player's own figures, theirs alone on a board everybody looks at.
+  list.unshift(myStatsPage())
 
   // Always there, and first, the page the board opens on: whoever is in the scene right now, a picture each.
   // Pages wrap around, so it still sits with the other pages that are not of the week (just before it, at the end).

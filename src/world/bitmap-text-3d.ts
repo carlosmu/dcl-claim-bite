@@ -22,6 +22,11 @@ export type BitmapLine = {
   size: number
   /** The line shrinks to fit this wide, in metres, when it would run wider. */
   maxWidth?: number
+  /**
+   * A second column: `value` then stands flush left and this flush right, across `maxWidth`
+   * (which a line with columns needs), both centred on the middle like any other line.
+   */
+  right?: string
 }
 
 /** Draws the lines as children of `root`, replacing whatever it drew there before. */
@@ -31,19 +36,31 @@ export function setBitmapText3d(root: Entity, lines: BitmapLine[], color: Color4
 
   let top = 0
   for (const line of lines) {
-    const natural = line.value.length * AVERAGE_ADVANCE_EM * line.size
+    // Two columns keep at least a couple of ems between them.
+    const columns = line.right !== undefined && line.maxWidth !== undefined
+    const chars = columns ? line.value.length + (line.right ?? '').length + 2 : line.value.length
+    const natural = chars * AVERAGE_ADVANCE_EM * line.size
     const size = line.maxWidth !== undefined && natural > line.maxWidth ? (line.size * line.maxWidth) / natural : line.size
-    const entity = engine.addEntity()
-    Transform.create(entity, { parent: root, position: Vector3.create(0, top - size / 2, 0) })
-    TextShape.create(entity, {
-      text: line.value,
-      fontSize: size * FONT_SIZE_PER_METRE,
-      fontSrc: gameFontSrc(),
-      font: Font.F_SERIF,
-      textColor: color,
-      textAlign: TextAlignMode.TAM_MIDDLE_CENTER
-    })
-    entities.push(entity)
+    const half = columns ? (line.maxWidth ?? 0) / 2 : 0
+    const cells: { text: string; x: number; align: TextAlignMode }[] = columns
+      ? [
+          { text: line.value, x: -half, align: TextAlignMode.TAM_MIDDLE_LEFT },
+          { text: line.right ?? '', x: half, align: TextAlignMode.TAM_MIDDLE_RIGHT }
+        ]
+      : [{ text: line.value, x: 0, align: TextAlignMode.TAM_MIDDLE_CENTER }]
+    for (const cell of cells) {
+      const entity = engine.addEntity()
+      Transform.create(entity, { parent: root, position: Vector3.create(cell.x, top - size / 2, 0) })
+      TextShape.create(entity, {
+        text: cell.text,
+        fontSize: size * FONT_SIZE_PER_METRE,
+        fontSrc: gameFontSrc(),
+        font: Font.F_SERIF,
+        textColor: color,
+        textAlign: cell.align
+      })
+      entities.push(entity)
+    }
     top -= size
   }
   drawn.set(root, entities)
