@@ -73,10 +73,19 @@ function inboxOf(address: string): Promise<Note[]> {
   return read
 }
 
+/**
+ * The `notes` message's list as JSON in plain ASCII: every other character goes as a `\uXXXX`
+ * escape, which JSON.parse turns back. An emoji sent as is could cut the message short, the
+ * client's parse failed, and the owner saw an empty mailbox that was really full.
+ */
+function notesJson(notes: Note[]): string {
+  return JSON.stringify(notes).replace(/[^\x00-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+}
+
 /** Sends a player every note at their door. A failed read sends nothing; they get them next visit. */
 export function sendNotes(address: string): void {
   inboxOf(address)
-    .then((notes) => room.send('notes', { json: JSON.stringify(notes) }, { to: [address] }))
+    .then((notes) => room.send('notes', { json: notesJson(notes) }, { to: [address] }))
     .catch((error) => console.log(`[Server] could not read notes for ${address}: ${error}`))
 }
 
@@ -162,7 +171,7 @@ export function deleteNote(address: string, at: number, from: string): void {
       if (index < 0) return
       notes.splice(index, 1)
       dirty.add(doorKey(address))
-      room.send('notes', { json: JSON.stringify(notes) }, { to: [address] })
+      room.send('notes', { json: notesJson(notes) }, { to: [address] })
     })
     .catch((error) => console.log(`[Server] could not read notes for ${address}: ${error}`))
 }

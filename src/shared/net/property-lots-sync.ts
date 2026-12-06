@@ -43,8 +43,8 @@ export const PROPERTY_AREAS: Record<PropertyKind, PropertyArea> = {
   house: { areaName: 'Houses_Places', placeholderPrefix: 'House_', spacingX: 8, spacingZ: 10, maxLots: 52 },
   // One placeholder per lot under Ranches_Places (48 Ranch_<n>); spacing unused.
   ranch: { areaName: 'Ranches_Places', placeholderPrefix: 'Ranch_', spacingX: 16, spacingZ: 16, maxLots: 48 },
-  // One placeholder per lot under Luxury_Ranches (27 LuxRanch_Placeholder_<n>); spacing unused.
-  'luxury-ranch': { areaName: 'Luxury_Ranches', placeholderPrefix: 'LuxRanch_Placeholder_', spacingX: 16, spacingZ: 16, maxLots: 27 }
+  // One placeholder per lot under Luxury_Ranches (30 LuxRanch_Placeholder_<n>); spacing unused.
+  'luxury-ranch': { areaName: 'Luxury_Ranches', placeholderPrefix: 'LuxRanch_Placeholder_', spacingX: 16, spacingZ: 16, maxLots: 30 }
 }
 
 export const PROPERTY_KINDS = Object.keys(PROPERTY_AREAS) as PropertyKind[]

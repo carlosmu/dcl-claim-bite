@@ -1657,6 +1657,9 @@ function handleOwnerCard(asker: string, owner: string): void {
   if (serverClock - (lastCardAt.get(asker) ?? -Infinity) < OWNER_CARD_COOLDOWN_SECONDS) return
   lastCardAt.set(asker, serverClock)
 
+  // At their own door, the owner gets their notes again: the copy sent on arrival may never have reached them.
+  if (asker.toLowerCase() === owner.toLowerCase()) sendNotes(asker)
+
   const lot = standingLots.get(owner)
   if (lot === undefined) {
     sendOwnerCard(asker, owner, undefined, null, '')
