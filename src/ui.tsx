@@ -5732,14 +5732,13 @@ const townCardLine = (value: string, fontSize: number, color: Color4) => (
     <Label value={value} fontSize={fontSize} color={color} textAlign="middle-center" textWrap="nowrap" uiTransform={{ width: '100%', height: fontSize + 8 }} />
 )
 
-const townTitleCard = (title: string, address: string, name: string, description: string, previous: boolean) => (
+const townTitleCard = (title: string, address: string, name: string, description: string) => (
     <UiEntity key={title} uiTransform={{ width: '100%', flexDirection: 'column', alignItems: 'center' }}>
         <BitmapText value={title} fontSize={34} color={BANK_GOLD_LIGHT} align="center" uiTransform={{ width: '100%', margin: { bottom: 10 } }} />
         {townPhoto(address, TOWN_TITLE_PHOTO_SIZE)}
         <UiEntity uiTransform={{ width: '100%', height: 8 }} />
         {townCardLine(name, 22, BANK_CREAM)}
         {townCardLine(description, 16, BANK_CAPTION)}
-        {previous ? townCardLine(t('town.previousWeek'), 14, BANK_GOLD_LIGHT) : null}
     </UiEntity>
 )
 
@@ -5838,18 +5837,28 @@ const townMyStatsCard = () => {
     )
 }
 
+/**
+ * A card and the period it covers, shown under the board's title like the plaza board does: 'week' for the
+ * last seven days, 'previous' for last week's, null for a card that is not of any week (left blank).
+ */
+type TownCard = { element: ReactEcs.JSX.Element; period: 'week' | 'previous' | null }
+
 /** Only what has someone to show: a title nobody holds gets no card at all. */
-function townBoardCards(): ReactEcs.JSX.Element[] {
+function townBoardCards(): TownCard[] {
     const board = getTownTitles()
     // First, and always there: this player's own figures.
-    const cards: ReactEcs.JSX.Element[] = [townMyStatsCard()]
+    const cards: TownCard[] = [{ element: townMyStatsCard(), period: null }]
     for (const entry of TOWN_TITLES) {
         const holder = board?.titles.find((title) => title.id === entry.id)
-        if (holder !== undefined) cards.push(townTitleCard(entry.title, holder.address, holder.name, `${entry.feat}: ${entry.value(holder.value)}`, holder.previous))
+        if (holder !== undefined)
+            cards.push({
+                element: townTitleCard(entry.title, holder.address, holder.name, `${entry.feat}: ${entry.value(holder.value)}`),
+                period: holder.previous ? 'previous' : 'week'
+            })
     }
-    if (board !== null && board.owners.length > 0) cards.push(townOwnersCard(board.owners))
+    if (board !== null && board.owners.length > 0) cards.push({ element: townOwnersCard(board.owners), period: null })
     // Always last, and always there: whoever is in the scene right now.
-    cards.push(townActiveUsersCard())
+    cards.push({ element: townActiveUsersCard(), period: null })
     return cards
 }
 
@@ -5860,6 +5869,9 @@ const townBoardPanel = () => {
     const step = (by: number) => {
         townBoardPage = (page + by + cards.length) % cards.length
     }
+    const period = cards.length > 0 ? cards[page].period : null
+    // Left blank rather than dropped, so the card below stays where it is.
+    const subtitle = period === 'week' ? t('town.last7Days') : period === 'previous' ? t('town.previousWeek') : ' '
     return (
         <UiEntity
             uiTransform={{
@@ -5874,7 +5886,7 @@ const townBoardPanel = () => {
             uiBackground={{ color: BANK_WOOD_DARK }}
         >
             <BitmapText value={t('town.title')} fontSize={40} color={BANK_GOLD_LIGHT} align="center" uiTransform={{ width: '100%' }} />
-            {townCardLine(t('town.last7Days'), 16, BANK_CAPTION)}
+            {townCardLine(subtitle, 16, BANK_CAPTION)}
             <Button
                 value="X"
                 fontSize={30}
@@ -5902,7 +5914,7 @@ const townBoardPanel = () => {
                     }}
                     uiBackground={{ color: BANK_WOOD }}
                 >
-                    {cards.length > 0 ? cards[page] : townCardLine(t('town.empty'), 16, BANK_CAPTION)}
+                    {cards.length > 0 ? cards[page].element : townCardLine(t('town.empty'), 16, BANK_CAPTION)}
                 </UiEntity>
                 {cards.length > 1 ? townArrow('>', () => step(1)) : <UiEntity uiTransform={{ width: TOWN_ARROW_SIZE, flexShrink: 0 }} />}
             </UiEntity>
