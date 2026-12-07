@@ -402,6 +402,10 @@ const AUTO_MINE_LABELS: Record<AutoMineMode, string> = {
 }
 
 let autoMineMode: AutoMineMode = 'off'
+/** Auto-mining turns itself off this long after it was turned on, so it never runs unattended for long. */
+const AUTO_MINE_LIMIT_SECONDS = 15 * 60
+/** Seconds left before auto-mining turns itself off. */
+let autoMineSecondsLeft = 0
 /** Seconds still to wait before the next chase. */
 let autoMineWait = 0
 /** How long the player must stand still, after moving themselves, before the chase resumes. */
@@ -455,9 +459,19 @@ export function getAutoMineRestSeconds(): number {
   return autoMineMode === 'random' && autoMineResting ? Math.ceil(autoMineWait) : 0
 }
 
-/** Off, 10s, 5s, x3, random, off again. */
+/** Whole minutes left before auto-mining turns itself off; 0 while off. */
+export function getAutoMineMinutesLeft(): number {
+  return autoMineMode === 'off' ? 0 : Math.ceil(autoMineSecondsLeft / 60)
+}
+
+/** Off, 10s, 5s, x3, random, off again. Each tap restarts the time limit. */
 export function cycleAutoMining(): void {
-  autoMineMode = AUTO_MINE_MODES[(AUTO_MINE_MODES.indexOf(autoMineMode) + 1) % AUTO_MINE_MODES.length]
+  setAutoMineMode(AUTO_MINE_MODES[(AUTO_MINE_MODES.indexOf(autoMineMode) + 1) % AUTO_MINE_MODES.length])
+}
+
+function setAutoMineMode(mode: AutoMineMode): void {
+  autoMineMode = mode
+  autoMineSecondsLeft = mode === 'off' ? 0 : AUTO_MINE_LIMIT_SECONDS
   autoMineWait = 0
   autoMineBatchDone = 0
   autoMineBatchSize = newBatchSize()
@@ -551,6 +565,14 @@ function nearestUnfinishedRock(): Rock | null {
 function tickAutoMine(dt: number): void {
   autoMineWait = Math.max(0, autoMineWait - dt)
   if (movementKeyHeld()) autoMineHold = false
+  if (autoMineMode !== 'off') {
+    autoMineSecondsLeft -= dt
+    if (autoMineSecondsLeft <= 0) {
+      console.log(`[mine] auto-mining time limit reached`)
+      if (autoMineResting && autoMineHold) endAutoMineEmote()
+      setAutoMineMode('off')
+    }
+  }
   if (autoMineMode === 'off' || autoMineWait > 0) return
   // A looping emote (a dance) holds until stopped, and the run to the next rock may not end it.
   // Not if the player took over meanwhile: that would stop their own swing or emote instead.

@@ -118,7 +118,7 @@ import { TitleId } from './shared/titles'
 import { getDurability, getEquipped, getOwned } from './shared/state/inventory'
 import { getServerTick, isServerOnline } from './net/server-link'
 import { getDeployStamp, getDeployStampFailure, getDeployStampUtc } from './net/deploy-stamp'
-import { cycleAutoMining, getAutoMineLabel, getAutoMineMode, getAutoMineRestSeconds, getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
+import { cycleAutoMining, getAutoMineLabel, getAutoMineMinutesLeft, getAutoMineMode, getAutoMineRestSeconds, getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
 import { setupRollingCounters, shownCoins, shownOre } from './ui/rolling-counter'
 import { getOrePopup, setupOrePopup } from './ui/ore-popup'
 import { getPickBrokenPopup, setupPickBrokenPopup } from './ui/pick-broken-popup'
@@ -1278,7 +1278,8 @@ const autoMiningRow = () => {
     const mode = getAutoMineMode()
     const on = mode !== 'off'
     const rest = getAutoMineRestSeconds()
-    const label = `G.O.D.: ${getAutoMineLabel()}${rest > 0 ? ` (${rest}s)` : ''}`
+    const minutesLeft = getAutoMineMinutesLeft()
+    const label = `G.O.D.: ${getAutoMineLabel()}${rest > 0 ? ` (${rest}s)` : ''}${minutesLeft > 0 ? ` · ${minutesLeft}m` : ''}`
     return (
         <UiEntity
             key="auto-mining"
