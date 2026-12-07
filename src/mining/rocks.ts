@@ -385,12 +385,21 @@ function makeRockClickable(rock: Rock): void {
 // the mining area, a player at no rock is run to the nearest unfinished one, the same run a click
 // on it does; from there the swings start on their own as usual. Any movement key takes over: the
 // chase waits until they stand still again. The modes differ only in the pauses:
+//   10s     a 10 second pause between rocks;
+//   5s      a 5 second pause between rocks;
 //   x3      the short pause after each rock, so the break's feedback plays first;
-//   x1      a longer pause between rocks;
-//   random  x1's pauses, and after 5 to 10 rocks an emote and a rest before mining again.
+//   random  10s's pauses, and after 20 to 40 rocks an emote and a rest before mining again.
+//           Shown as "10s emote20/40".
 
-export type AutoMineMode = 'off' | 'x1' | 'x3' | 'random'
-const AUTO_MINE_MODES: readonly AutoMineMode[] = ['off', 'x1', 'x3', 'random']
+export type AutoMineMode = 'off' | '10s' | '5s' | 'x3' | 'random'
+const AUTO_MINE_MODES: readonly AutoMineMode[] = ['off', '10s', '5s', 'x3', 'random']
+const AUTO_MINE_LABELS: Record<AutoMineMode, string> = {
+  off: 'OFF',
+  '10s': '10s',
+  '5s': '5s',
+  x3: 'X3',
+  random: '10s emote20/40'
+}
 
 let autoMineMode: AutoMineMode = 'off'
 /** Seconds still to wait before the next chase. */
@@ -399,12 +408,14 @@ let autoMineWait = 0
 const AUTO_MINE_SETTLE_SECONDS = 0.5
 /** The pause after a rock breaks before running to the next, in x3. */
 const AUTO_MINE_PAUSE_SECONDS = 0.6
-/** The same pause in x1 and random. */
-const AUTO_MINE_SLOW_PAUSE_SECONDS = 4
+/** The same pause in 10s and random. */
+const AUTO_MINE_SLOW_PAUSE_SECONDS = 10
+/** The same pause in 5s. */
+const AUTO_MINE_MEDIUM_PAUSE_SECONDS = 5
 
 /** Random: how many rocks a batch has, both ends included, before the emote and the rest. */
-const AUTO_MINE_BATCH_MIN = 5
-const AUTO_MINE_BATCH_MAX = 10
+const AUTO_MINE_BATCH_MIN = 20
+const AUTO_MINE_BATCH_MAX = 40
 /** Random: the rest after the emote, before the next batch. */
 const AUTO_MINE_REST_SECONDS = 20
 /**
@@ -434,12 +445,17 @@ export function getAutoMineMode(): AutoMineMode {
   return autoMineMode
 }
 
+/** The mode as the admin button shows it. */
+export function getAutoMineLabel(): string {
+  return AUTO_MINE_LABELS[autoMineMode]
+}
+
 /** Random only: whole seconds left of the rest after an emote; 0 while not resting. */
 export function getAutoMineRestSeconds(): number {
   return autoMineMode === 'random' && autoMineResting ? Math.ceil(autoMineWait) : 0
 }
 
-/** Off, x1, x3, random, off again. */
+/** Off, 10s, 5s, x3, random, off again. */
 export function cycleAutoMining(): void {
   autoMineMode = AUTO_MINE_MODES[(AUTO_MINE_MODES.indexOf(autoMineMode) + 1) % AUTO_MINE_MODES.length]
   autoMineWait = 0
@@ -457,6 +473,10 @@ function onAutoMineRockDone(): void {
   autoMineHold = true
   if (autoMineMode === 'x3') {
     autoMineWait = AUTO_MINE_PAUSE_SECONDS
+    return
+  }
+  if (autoMineMode === '5s') {
+    autoMineWait = AUTO_MINE_MEDIUM_PAUSE_SECONDS
     return
   }
   autoMineWait = AUTO_MINE_SLOW_PAUSE_SECONDS

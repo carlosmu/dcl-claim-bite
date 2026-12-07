@@ -118,7 +118,7 @@ import { TitleId } from './shared/titles'
 import { getDurability, getEquipped, getOwned } from './shared/state/inventory'
 import { getServerTick, isServerOnline } from './net/server-link'
 import { getDeployStamp, getDeployStampFailure, getDeployStampUtc } from './net/deploy-stamp'
-import { cycleAutoMining, getAutoMineMode, getAutoMineRestSeconds, getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
+import { cycleAutoMining, getAutoMineLabel, getAutoMineMode, getAutoMineRestSeconds, getMiningStatus, getRingPulse, showMoveCloserHint } from './mining/rocks'
 import { setupRollingCounters, shownCoins, shownOre } from './ui/rolling-counter'
 import { getOrePopup, setupOrePopup } from './ui/ore-popup'
 import { getPickBrokenPopup, setupPickBrokenPopup } from './ui/pick-broken-popup'
@@ -1267,7 +1267,7 @@ const adminMaintenanceRow = () => {
 
 // --- Auto-mining (mining/rocks.ts) ----------------------------------------------------------
 //
-// Under MAINTENANCE, for one wallet only. Each tap moves to the next mode: off, x1, x3, random.
+// Under MAINTENANCE, for one wallet only. Each tap moves to the next mode: off, 10s, 5s, x3, 10s emote20/40.
 // While on, standing in the mining area runs the player from rock to rock and mines each.
 
 const AUTO_MINE_ADDRESS = '0x4b538e1e044922aec2f428ec7e17a99f44205ff9'
@@ -1278,7 +1278,7 @@ const autoMiningRow = () => {
     const mode = getAutoMineMode()
     const on = mode !== 'off'
     const rest = getAutoMineRestSeconds()
-    const label = `G.O.D.: ${mode.toUpperCase()}${rest > 0 ? ` (${rest}s)` : ''}`
+    const label = `G.O.D.: ${getAutoMineLabel()}${rest > 0 ? ` (${rest}s)` : ''}`
     return (
         <UiEntity
             key="auto-mining"
