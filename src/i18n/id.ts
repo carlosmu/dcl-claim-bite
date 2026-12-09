@@ -63,6 +63,8 @@ export const id: Strings = {
     'comp.bankHeading': 'KOINMU SUDAH KEMBALI!',
     'comp.casinoApology': 'Pada {date}, mesin slot macet di tengah putaranmu. Maaf ya! Ini {coins} koin sebagai gantinya.',
     'comp.bankApology': 'Kami tahu kamu kehilangan koin pada {date} karena kesalahan di pembukuan bank. Maaf ya! Ini {coins} koin sebagai gantinya.',
+    'comp.homeSaleHeading': 'BANTUAN DARI BANK!',
+    'comp.homeSaleApology': 'Kami tahu kamu menjual rumahmu ke bank pada {date} lalu menyesal. Ini {coins} koin untuk membantumu mendapatkannya kembali.',
 
     // Update / reconnect screens
     'update.step1': '1. Tutup Decentraland sepenuhnya.',
@@ -244,6 +246,12 @@ export const id: Strings = {
     'land.warningCancel': 'BATAL',
     'land.warningSell': 'JUAL',
     'land.step': 'LANGKAH {step} DARI 2',
+    'land.undoTitle': 'Berubah pikiran?',
+    'land.undoExplain': 'Kembalikan {coins} koin yang dibayar bank, dan {home} milikmu kembali jadi milikmu.',
+    'land.undoGetBack': 'Kamu dapat kembali',
+    'land.undoPayBack': 'Kamu kembalikan',
+    'land.undoButton': 'AMBIL KEMBALI {home}',
+    'land.undoShort': 'Kurang {coins} koin lagi',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Sudah diambil',

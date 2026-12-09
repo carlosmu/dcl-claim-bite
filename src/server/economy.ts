@@ -44,6 +44,7 @@ import {
   StoredMule,
   StoredPurse,
   StoredReward,
+  StoredSale,
   recordAlert,
   setWritesPaused
 } from './persistence'
@@ -120,6 +121,8 @@ type Purse = {
   compensations: string[]
   /** The news already told to this player (catalogue.ts): each is told once. */
   news: string[]
+  /** The last home sold to the bank, undoable while the player can pay its coins back (handleUndoSellHome). */
+  lastSale: StoredSale | null
   /** Ore the rigs put in storage since it was last reported to the titles. Not saved. */
   rigOreTally: number
   /** The MY STATS figures (player-stats.ts). */
@@ -269,6 +272,7 @@ function beginLoad(address: string): void {
         rewards: restoreRewards(stored),
         compensations: stored?.compensations ?? [],
         news: stored?.news ?? [],
+        lastSale: stored?.lastSale ?? null,
         rigOreTally: 0,
         stats: restoreStats(stored?.stats),
         fresh: stored === null
@@ -674,6 +678,7 @@ function sendWallet(address: string): void {
       address: address.toLowerCase(),
       fresh: purse.fresh,
       news: purse.news.join(','),
+      lastSale: undoableSale(purse) === null ? '' : `${purse.lastSale!.item}:${purse.lastSale!.coins}`,
       server: getGenerationId()
     },
     { to: [address] }
@@ -851,6 +856,8 @@ function handleBuy(address: string, itemId: string): void {
   // A pick just bought goes straight into the hand; the inventory can swap it back.
   if (item.hitsPerRock !== undefined) purse.equipped = item.id
   if (item.line === 'housing') noteNewOwner(address, displayNameOf(address), item.id)
+  // A home bought is a new start: the last sale can no longer be undone.
+  if (item.line === 'housing') purse.lastSale = null
   dirty.add(address)
 
   sendWallet(address)
@@ -1047,6 +1054,7 @@ function handleDebugReset(address: string): void {
   purse.ore = 0
   purse.coins = 0
   purse.owned = {}
+  purse.lastSale = null
   grantStartingItems(purse)
   purse.muleOre = 0
   purse.muleAt = 0
@@ -1171,6 +1179,7 @@ function flushPurse(address: string): void {
     rewards: purse.rewards,
     compensations: purse.compensations,
     news: purse.news,
+    lastSale: purse.lastSale ?? undefined,
     stats: purse.stats
   })
   // A failed write puts the purse back in the queue for the next flush rather than losing it.
@@ -1556,12 +1565,62 @@ function handleSellHome(address: string, itemId: string): void {
   // Off this lot and onto a free one of the tier below; with none free, the presence check retries.
   // A tier below on the same lots (sharesLotsOf) keeps the lot it has.
   const keepsLot = lotsKindOf(offer.item.id) === lotsKindOf(offer.item.requires ?? '')
+  const soldLot = standingLots.get(address)
+  // Kept so the sale can be undone (handleUndoSellHome), back onto this same lot if it is still free.
+  purse.lastSale = { item: offer.item.id, coins: offer.coins, lot: !keepsLot && soldLot !== undefined ? soldLot.lot : -1 }
   if (!keepsLot && standingLots.delete(address)) lotsDirty = true
   settleLot(address)
 
   sendWallet(address)
   sendResult(address, 'sellHome', true, `${offer.item.id}:${offer.coins}`)
   console.log(`[Server] ${address} sold ${offer.item.label} to the bank for ${offer.coins} · balance ${purse.coins}`)
+}
+
+/**
+ * The last sale, if it can still be undone: the player still lives in the tier it dropped them to.
+ * Coins are not checked here, so the client can show the undo and say how many coins are missing.
+ */
+function undoableSale(purse: Purse): StoredSale | null {
+  const sale = purse.lastSale
+  if (sale === null) return null
+  const item = findItem(sale.item as ShopItemId)
+  if (item === null || item.line !== 'housing' || (purse.owned[item.id] ?? 0) > 0) return null
+  const top = ownedTier('housing', (id) => purse.owned[id] ?? 0)
+  if ((top?.id ?? '') !== (item.requires ?? '')) return null
+  return sale
+}
+
+/**
+ * Undoes the last sale to the bank: the player pays back exactly what the bank paid and gets the
+ * home again, on its old lot when that one is still free. Allowed whenever they have the coins.
+ * `itemId` is the home the client offered to get back, so an undo never lands on another sale.
+ */
+function handleUndoSellHome(address: string, itemId: string): void {
+  const purse = purseOf(address)
+  if (purse === null || !lotsLoaded) {
+    sendResult(address, 'undoSellHome', false, 'still loading')
+    return
+  }
+  const sale = undoableSale(purse)
+  if (sale === null || sale.item !== itemId) {
+    sendResult(address, 'undoSellHome', false, 'nothing to undo')
+    return
+  }
+  if (purse.coins < sale.coins) {
+    sendResult(address, 'undoSellHome', false, `needs ${sale.coins - purse.coins} more coins`)
+    return
+  }
+
+  purse.coins -= sale.coins
+  noteCoins(0, sale.coins)
+  purse.owned[sale.item] = 1
+  purse.lastSale = null
+  dirty.add(address)
+  settleLot(address, sale.lot)
+
+  sendWallet(address)
+  sendResult(address, 'undoSellHome', true, `${sale.item}:${sale.coins}`)
+  console.log(`[Server] ${address} undid the sale of ${sale.item}, paid back ${sale.coins} · balance ${purse.coins}`)
 }
 
 /** How many homes of this tier stand in town: what its price follows. */
@@ -1571,6 +1630,13 @@ function standingCount(id: ShopItemId): number {
   return count
 }
 
+/** Whether this lot exists for this kind and no home stands on it. */
+function isLotFree(kind: PropertyKind, lot: number): boolean {
+  if (lot < 0 || lot >= PROPERTY_AREAS[kind].maxLots) return false
+  for (const standing of standingLots.values()) if (lotsKindOf(standing.kind) === lotsKindOf(kind) && standing.lot === lot) return false
+  return true
+}
+
 function freeLot(kind: PropertyKind): number {
   const taken = new Set<number>()
   for (const standing of standingLots.values()) if (lotsKindOf(standing.kind) === lotsKindOf(kind)) taken.add(standing.lot)
@@ -1578,8 +1644,11 @@ function freeLot(kind: PropertyKind): number {
   return -1
 }
 
-/** Brings a present owner's lot in line with their purse. */
-function settleLot(address: string): void {
+/**
+ * Brings a present owner's lot in line with their purse. `preferredLot`: the lot to stand on when
+ * a new one is needed and it is free (an undone sale going back to its old lot).
+ */
+function settleLot(address: string, preferredLot = -1): void {
   const purse = purses.get(address)
   if (purse === undefined) return
   const standing = standingLots.get(address)
@@ -1606,7 +1675,7 @@ function settleLot(address: string): void {
 
   // Upgraded on the spot when both kinds stand on the same lots.
   const sameLot = standing !== undefined && lotsKindOf(standing.kind) === lotsKindOf(kind)
-  const lot = sameLot ? standing.lot : freeLot(kind)
+  const lot = sameLot ? standing.lot : isLotFree(kind, preferredLot) ? preferredLot : freeLot(kind)
   if (lot < 0) return
   standingLots.set(address, { kind, lot, address, name: name !== '' ? name : displayNameOf(address), area: PROPERTY_AREAS[kind].areaName })
   lotsDirty = true
@@ -2095,6 +2164,11 @@ export function setupEconomy(): void {
   room.onMessage('sellHome', (data, context) => {
     if (!context || inMaintenance()) return
     handleSellHome(context.from, data.itemId)
+  })
+
+  room.onMessage('undoSellHome', (data, context) => {
+    if (!context || inMaintenance()) return
+    handleUndoSellHome(context.from, data.itemId)
   })
 
   room.onMessage('slotSpin', (data, context) => {

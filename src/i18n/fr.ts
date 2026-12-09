@@ -64,6 +64,8 @@ export const fr: Strings = {
     'comp.bankHeading': 'TES PIÈCES SONT DE RETOUR !',
     'comp.casinoApology': 'Le {date}, la machine à sous s’est bloquée en plein tirage. Désolé ! Voici {coins} pièces pour compenser.',
     'comp.bankApology': 'Nous savons que tu as perdu des pièces le {date} à cause d’une erreur dans les comptes de la banque. Désolé ! Voici {coins} pièces pour compenser.',
+    'comp.homeSaleHeading': 'UN COUP DE POUCE DE LA BANQUE !',
+    'comp.homeSaleApology': 'Nous savons que tu as vendu ton bien à la banque le {date} et que tu l’as regretté. Voici {coins} pièces pour t’aider à le récupérer.',
 
     // Update / reconnect screens
     'update.step1': '1. Ferme complètement Decentraland.',
@@ -245,6 +247,12 @@ export const fr: Strings = {
     'land.warningCancel': 'ANNULER',
     'land.warningSell': 'VENDRE',
     'land.step': 'ÉTAPE {step} SUR 2',
+    'land.undoTitle': 'Tu as changé d’avis ?',
+    'land.undoExplain': 'Rends à la banque les {coins} pièces qu’elle t’a payées et ton bien ({home}) redevient à toi.',
+    'land.undoGetBack': 'Tu récupères',
+    'land.undoPayBack': 'Tu rends',
+    'land.undoButton': 'RÉCUPÉRER : {home}',
+    'land.undoShort': 'Il te manque {coins} pièces',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Récupéré',

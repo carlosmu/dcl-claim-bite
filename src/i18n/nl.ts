@@ -62,6 +62,8 @@ export const nl: Strings = {
     'comp.bankHeading': 'JE MUNTEN ZIJN TERUG!',
     'comp.casinoApology': 'Op {date} liep de gokkast vast midden in je draai. Sorry daarvoor! Hier zijn {coins} munten om het goed te maken.',
     'comp.bankApology': 'We weten dat je op {date} munten bent kwijtgeraakt door een fout in de boeken van de bank. Sorry daarvoor! Hier zijn {coins} munten om het goed te maken.',
+    'comp.homeSaleHeading': 'EEN STEUNTJE VAN DE BANK!',
+    'comp.homeSaleApology': 'We weten dat je op {date} je woning aan de bank hebt verkocht en er spijt van kreeg. Hier zijn {coins} munten om hem terug te krijgen.',
 
     // Update / reconnect screens
     'update.step1': '1. Sluit Decentraland helemaal af.',
@@ -243,6 +245,12 @@ export const nl: Strings = {
     'land.warningCancel': 'ANNULEREN',
     'land.warningSell': 'VERKOPEN',
     'land.step': 'STAP {step} VAN 2',
+    'land.undoTitle': 'Van gedachten veranderd?',
+    'land.undoExplain': 'Geef de bank de {coins} munten terug die ze je betaalde en je woning ({home}) is weer van jou.',
+    'land.undoGetBack': 'Je krijgt terug',
+    'land.undoPayBack': 'Je betaalt terug',
+    'land.undoButton': 'TERUGHALEN: {home}',
+    'land.undoShort': 'Je mist nog {coins} munten',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Opgehaald',

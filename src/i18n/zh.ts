@@ -64,6 +64,8 @@ export const zh: Strings = {
     'comp.bankHeading': '你的金币回来了！',
     'comp.casinoApology': '{date}，老虎机在你转动途中卡住了。非常抱歉！这里有 {coins} 金币作为补偿。',
     'comp.bankApology': '我们知道你在 {date} 因银行账目错误损失了金币。非常抱歉！这里有 {coins} 金币作为补偿。',
+    'comp.homeSaleHeading': '银行送来的帮助！',
+    'comp.homeSaleApology': '我们知道你在 {date} 把你的家卖给了银行，之后后悔了。这里有 {coins} 金币，帮你把它买回来。',
 
     // Update / reconnect screens
     'update.step1': '1. 完全关闭 Decentraland。',
@@ -245,6 +247,12 @@ export const zh: Strings = {
     'land.warningCancel': '取消',
     'land.warningSell': '出售',
     'land.step': '第 {step} 步，共 2 步',
+    'land.undoTitle': '改变主意了？',
+    'land.undoExplain': '把银行付给你的 {coins} 金币还回去，你的{home}就重新归你了。',
+    'land.undoGetBack': '你取回',
+    'land.undoPayBack': '你退还',
+    'land.undoButton': '取回{home}',
+    'land.undoShort': '还差 {coins} 金币',
 
     // Claim Office and Tailor Shop
     'status.claimed': '已领取',

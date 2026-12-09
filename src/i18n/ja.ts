@@ -65,6 +65,8 @@ export const ja: Strings = {
     'comp.bankHeading': 'コインが戻ってきました！',
     'comp.casinoApology': '{date}、スロットマシンが回転中に詰まってしまいました。ごめんなさい！お詫びに {coins} コインをどうぞ。',
     'comp.bankApology': '{date}、銀行の帳簿の手違いでコインを失ったことを把握しています。ごめんなさい！お詫びに {coins} コインをどうぞ。',
+    'comp.homeSaleHeading': '銀行からの手助け！',
+    'comp.homeSaleApology': '{date}に家を銀行に売って後悔したことを知っています。取り戻すための {coins} コインをどうぞ。',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland を完全に終了する。',
@@ -246,6 +248,12 @@ export const ja: Strings = {
     'land.warningCancel': 'キャンセル',
     'land.warningSell': '売却',
     'land.step': 'ステップ {step}/2',
+    'land.undoTitle': '気が変わりましたか？',
+    'land.undoExplain': '銀行から受け取った {coins} コインを返せば、{home}はまたあなたのものです。',
+    'land.undoGetBack': '取り戻すもの',
+    'land.undoPayBack': '返すコイン',
+    'land.undoButton': '{home}を取り戻す',
+    'land.undoShort': 'あと {coins} コイン足りません',
 
     // Claim Office and Tailor Shop
     'status.claimed': '受け取り済み',

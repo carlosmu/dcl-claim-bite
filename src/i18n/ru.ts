@@ -67,6 +67,8 @@ export const ru: Strings = {
     'comp.bankHeading': 'ТВОИ МОНЕТЫ ВЕРНУЛИСЬ!',
     'comp.casinoApology': '{date} игровой автомат застрял посреди твоей игры. Извини! Вот {coins} монет в качестве компенсации.',
     'comp.bankApology': 'Мы знаем, что {date} ты потерял монеты из-за ошибки в банковских книгах. Извини! Вот {coins} монет в качестве компенсации.',
+    'comp.homeSaleHeading': 'ПОМОЩЬ ОТ БАНКА!',
+    'comp.homeSaleApology': 'Мы знаем, что {date} вы продали своё жильё банку и пожалели об этом. Вот {coins} монет, чтобы помочь вам вернуть его.',
 
     // Update / reconnect screens
     'update.step1': '1. Полностью закрой Decentraland.',
@@ -248,6 +250,12 @@ export const ru: Strings = {
     'land.warningCancel': 'ОТМЕНА',
     'land.warningSell': 'ПРОДАТЬ',
     'land.step': 'ШАГ {step} ИЗ 2',
+    'land.undoTitle': 'Передумали?',
+    'land.undoExplain': 'Верните банку {coins} монет, которые он заплатил, и ваше жильё ({home}) снова ваше.',
+    'land.undoGetBack': 'Вы получаете',
+    'land.undoPayBack': 'Вы возвращаете',
+    'land.undoButton': 'ВЕРНУТЬ: {home}',
+    'land.undoShort': 'Не хватает {coins} монет',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Получено',

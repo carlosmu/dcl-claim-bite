@@ -19,6 +19,8 @@ import {
     sendEquip,
     sendSeenNews,
     sendSellHome,
+    sendUndoSellHome,
+    getUndoableSale,
     hasSeenNews,
     hasWallet,
     getMyStats
@@ -1023,10 +1025,12 @@ const compensationPanel = (offer: CompensationOffer) => {
     const casino = offer.kind === 'casino'
     const sender = casino
         ? { icon: SLOT_SYMBOL_ICONS.bell, title: t('slots.title'), caption: t('comp.casinoCaption'), heading: t('comp.casinoHeading') }
-        : { icon: ICON_BANK, title: t('bank.title'), caption: t('comp.bankCaption'), heading: t('comp.bankHeading') }
+        : { icon: ICON_BANK, title: t('bank.title'), caption: t('comp.bankCaption'), heading: offer.kind === 'homeSale' ? t('comp.homeSaleHeading') : t('comp.bankHeading') }
     const apology = casino
         ? t('comp.casinoApology', { date: offer.date, coins: offer.coins })
-        : t('comp.bankApology', { date: offer.date, coins: offer.coins })
+        : offer.kind === 'homeSale'
+          ? t('comp.homeSaleApology', { date: offer.date, coins: offer.coins })
+          : t('comp.bankApology', { date: offer.date, coins: offer.coins })
 
     return (
         <UiEntity
@@ -2142,6 +2146,9 @@ const warningBullets = (lines: { text: string; alert?: boolean }[]) => (
  */
 function sellHomeDetail(): Detail {
     const offer = homeBuyback()
+    // A sale that can still be undone comes first, until step 2 of selling the home below is open.
+    const sale = getUndoableSale()
+    if (sale !== null && sellConfirmFor === null) return undoSaleDetail(sale, offer)
     if (offer === null) {
         sellConfirmFor = null
         return {
@@ -2205,6 +2212,40 @@ function sellHomeDetail(): Detail {
             </UiEntity>
         ],
         footnote: t('land.step', { step: 2 })
+    }
+}
+
+/**
+ * The SELL tab after a sale: get the home back by paying the bank exactly what it paid, whenever
+ * the coins are there. Selling the home below is still offered under it, straight to step 2.
+ */
+function undoSaleDetail(sale: { item: ShopItemId; coins: number }, offer: { item: ShopItem; coins: number } | null): Detail {
+    const soldItem = findItem(sale.item)!
+    const home = itemName(soldItem)
+    const short = sale.coins - getCoins()
+    const actions: ReactEcs.JSX.Element[] = [
+        storeActionButton({
+            label: t('land.undoButton', { home: home.toUpperCase() }),
+            kind: short > 0 ? 'off' : 'buy',
+            onClick: short > 0 ? undefined : () => sendUndoSellHome(sale.item)
+        })
+    ]
+    if (offer !== null) {
+        actions.push(storeActionButton({ label: t('land.sellMy', { home: itemName(offer.item).toUpperCase() }), kind: 'danger', onClick: () => (sellConfirmFor = offer.item.id) }))
+    }
+    return {
+        title: t('land.undoTitle'),
+        description: t('land.undoExplain', { coins: withCommas(sale.coins), home }),
+        icon: PROPERTY_ICONS[sale.item] ?? ICON_WAGON,
+        stats: statGrid([
+            detailStat(t('land.undoGetBack'), home.toUpperCase(), BANK_CREAM),
+            <UiEntity key="payback" uiTransform={{ flexDirection: 'column', margin: { bottom: 10 } }}>
+                <Label value={t('land.undoPayBack')} fontSize={DETAIL_CAPTION_SIZE} color={BANK_CAPTION} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: 26 }} />
+                {coinAmount(sale.coins, short > 0 ? STORAGE_FULL_COLOR : BANK_CREAM, 28)}
+            </UiEntity>
+        ]),
+        notes: short > 0 ? [detailNote(t('land.undoShort', { coins: withCommas(short) }), SHORT_COLOR)] : [],
+        actions
     }
 }
 

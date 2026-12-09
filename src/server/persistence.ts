@@ -186,6 +186,8 @@ export type StoredPurse = {
   compensations?: string[]
   /** The news already told to this player (catalogue.ts, SELL_HOME_NEWS…). Missing means none. */
   news?: string[]
+  /** The last home sold to the bank, which the player may still undo (server/economy.ts). Missing means none. */
+  lastSale?: StoredSale
   /** The MY STATS figures (server/player-stats.ts). Missing means a purse from before they existed. */
   stats?: StoredStats
   /** Read only: the one reward from before there were several. Folded into `rewards` on load, never written. */
@@ -195,7 +197,10 @@ export type StoredPurse = {
 /** `count`: copies handed over, for a sold item that can be bought again. Missing: 1 if claimed, else 0. */
 export type StoredReward = { steps: Record<string, boolean>; claimed: boolean; count?: number }
 
-export type StoredGift = { sold: boolean; bought: boolean; surveyed: boolean; claimed: boolean }
+/** A home sold to the bank: the home, the coins it paid, and the lot it stood on (-1 when the tier below kept it). */
+export type StoredSale = { item: string; coins: number; lot: number }
+
+export type StoredGift ={ sold: boolean; bought: boolean; surveyed: boolean; claimed: boolean }
 
 /**
  * Reads one stored value: null ONLY when the service confirms the key does not exist.

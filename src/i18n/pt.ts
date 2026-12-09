@@ -62,6 +62,8 @@ export const pt: Strings = {
     'comp.bankHeading': 'SUAS MOEDAS VOLTARAM!',
     'comp.casinoApology': 'Em {date} o caça-níquel travou no meio da sua jogada. Desculpe! Aqui estão {coins} moedas para compensar.',
     'comp.bankApology': 'Sabemos que você perdeu moedas em {date} por um erro nos livros do banco. Desculpe! Aqui estão {coins} moedas para compensar.',
+    'comp.homeSaleHeading': 'UMA AJUDA DO BANCO!',
+    'comp.homeSaleApology': 'Sabemos que em {date} você vendeu seu lar ao banco e se arrependeu. Aqui estão {coins} moedas para ajudar você a recuperá-lo.',
 
     // Update / reconnect screens
     'update.step1': '1. Feche o Decentraland por completo.',
@@ -243,6 +245,12 @@ export const pt: Strings = {
     'land.warningCancel': 'CANCELAR',
     'land.warningSell': 'VENDER',
     'land.step': 'PASSO {step} DE 2',
+    'land.undoTitle': 'Mudou de ideia?',
+    'land.undoExplain': 'Devolva ao banco as {coins} moedas que ele te pagou e recupere seu lar ({home}).',
+    'land.undoGetBack': 'Você recupera',
+    'land.undoPayBack': 'Você devolve',
+    'land.undoButton': 'RECUPERAR: {home}',
+    'land.undoShort': 'Faltam {coins} moedas',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Resgatado',

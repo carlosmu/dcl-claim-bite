@@ -64,6 +64,8 @@ export const en = {
     'comp.bankHeading': 'YOUR COINS ARE BACK!',
     'comp.casinoApology': 'On {date} the slot machine jammed in the middle of your spin. Sorry about that! Here are {coins} coins to make up for it.',
     'comp.bankApology': "We know you lost coins on {date} because of a mix-up in the bank's ledger. Sorry about that! Here are {coins} coins to make up for it.",
+    'comp.homeSaleHeading': 'A HAND FROM THE BANK!',
+    'comp.homeSaleApology': 'We know you sold your home to the bank on {date} and regretted it. Here are {coins} coins to help you get it back.',
 
     // Update / reconnect screens
     'update.step1': '1. Close Decentraland completely.',
@@ -245,6 +247,12 @@ export const en = {
     'land.warningCancel': 'CANCEL',
     'land.warningSell': 'SELL',
     'land.step': 'STEP {step} OF 2',
+    'land.undoTitle': 'Changed your mind?',
+    'land.undoExplain': 'Give the bank back the {coins} coins it paid you and your {home} is yours again.',
+    'land.undoGetBack': 'You get back',
+    'land.undoPayBack': 'You give back',
+    'land.undoButton': 'GET MY {home} BACK',
+    'land.undoShort': 'You need {coins} more coins',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Claimed',

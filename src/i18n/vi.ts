@@ -64,6 +64,8 @@ export const vi: Strings = {
     'comp.bankHeading': 'XU CỦA BẠN ĐÃ VỀ!',
     'comp.casinoApology': 'Ngày {date}, máy đánh bạc bị kẹt giữa lượt quay của bạn. Xin lỗi nhé! Đây là {coins} xu để bù lại.',
     'comp.bankApology': 'Chúng tôi biết bạn đã mất xu vào ngày {date} vì một lỗi trong sổ sách ngân hàng. Xin lỗi nhé! Đây là {coins} xu để bù lại.',
+    'comp.homeSaleHeading': 'MỘT CHÚT HỖ TRỢ TỪ NGÂN HÀNG!',
+    'comp.homeSaleApology': 'Chúng tôi biết bạn đã bán nhà cho ngân hàng vào {date} rồi hối tiếc. Đây là {coins} xu để giúp bạn lấy lại.',
 
     // Update / reconnect screens
     'update.step1': '1. Thoát hẳn Decentraland.',
@@ -245,6 +247,12 @@ export const vi: Strings = {
     'land.warningCancel': 'HỦY',
     'land.warningSell': 'BÁN',
     'land.step': 'BƯỚC {step}/2',
+    'land.undoTitle': 'Đổi ý rồi à?',
+    'land.undoExplain': 'Trả lại ngân hàng {coins} xu đã nhận và {home} lại là của bạn.',
+    'land.undoGetBack': 'Bạn lấy lại',
+    'land.undoPayBack': 'Bạn trả lại',
+    'land.undoButton': 'LẤY LẠI {home}',
+    'land.undoShort': 'Còn thiếu {coins} xu',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Đã nhận',

@@ -16,11 +16,11 @@ export type Compensation = {
   coins: number
   /** The day it happened, as the screen says it. */
   date: string
-  /** Who apologises on screen, and for what: the bank's ledger (the default) or a jammed slot machine. */
+  /** Who apologises on screen, and for what: the bank's ledger (the default), a jammed slot machine, or a home sold and regretted. */
   kind?: CompensationKind
 }
 
-export type CompensationKind = 'bank' | 'casino'
+export type CompensationKind = 'bank' | 'casino' | 'homeSale'
 
 export const COMPENSATIONS: readonly Compensation[] = [
   // 2026-11-11: an old deploy's server kept running and wrote stale purses over the real ones.
@@ -53,7 +53,10 @@ export const COMPENSATIONS: readonly Compensation[] = [
   { id: 'gift-2026-11-25', address: '0x5f20a069011559f3433c269f50151fcbd5c304dd', coins: 1000, date: 'November 25' }, // Grafkaal
 
   // 2026-11-27: a gift from the owner, paid through the bank's screen.
-  { id: 'gift-2026-11-27', address: '0x60d2b7bc992c88351b00e03e624bbc900078946e', coins: 100, date: 'November 27' }
+  { id: 'gift-2026-11-27', address: '0x60d2b7bc992c88351b00e03e624bbc900078946e', coins: 100, date: 'November 27' },
+
+  // 2026-12-09: sold their Ranch to the bank (paid 1500) and regretted it, before selling could be undone. 2000 coins, as the bank.
+  { id: 'ranch-sale-2026-12-09', address: '0x57d1721f6223eb434e20f5b4a88e494008ea0542', coins: 2000, date: 'December 9', kind: 'homeSale' }
 ]
 
 /** The compensations meant for this wallet, in list order. */

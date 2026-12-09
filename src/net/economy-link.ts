@@ -62,6 +62,8 @@ let walletAddress = ''
 let walletFresh = false
 /** The news already told to this player, as the server keeps it plus what this client just marked. */
 const seenNews = new Set<string>()
+/** The last home sold to the bank that can still be undone, as the server last said. */
+let undoableSale: { item: ShopItemId; coins: number } | null = null
 let walletServer = ''
 /** Wallets received this visit, for the title card's status line. */
 let walletCount = 0
@@ -221,6 +223,17 @@ export function sendSellHome(itemId: string): void {
   room.send('sellHome', { itemId })
 }
 
+/** The last home sold to the bank, if the server still lets it be undone. Coins may still be short. */
+export function getUndoableSale(): { item: ShopItemId; coins: number } | null {
+  return undoableSale
+}
+
+/** Asks to undo the last sale: pay the bank back and get the home again. */
+export function sendUndoSellHome(itemId: string): void {
+  if (!isStateSyncronized()) return
+  room.send('undoSellHome', { itemId })
+}
+
 /** Asks to spin the slot machine for this bet. */
 export function sendSlotSpin(bet: number): void {
   if (!isStateSyncronized()) return
@@ -330,6 +343,9 @@ export function setupEconomyLink(): void {
     walletAddress = me
     walletFresh = data.fresh
     for (const id of data.news.split(',')) if (id !== '') seenNews.add(id)
+    const [saleItem, saleCoins] = data.lastSale.split(':')
+    const soldItem = saleItem !== undefined && saleItem !== '' ? findItem(saleItem as ShopItemId) : null
+    undoableSale = soldItem !== null && Number(saleCoins) > 0 ? { item: soldItem.id, coins: Number(saleCoins) } : null
     walletServer = data.server
     walletCount += 1
     capacity = data.capacity
@@ -379,7 +395,7 @@ export function setupEconomyLink(): void {
   // Paces the feedback asks; only a purchase that went through is counted.
   room.onMessage('purchaseCount', (data) => notePurchaseCount(data.count))
 
-  room.onMessage('compensation', (data) => applyCompensation({ id: data.id, coins: data.coins, date: data.date, kind: data.kind === 'casino' ? 'casino' : 'bank', claimed: data.claimed }))
+  room.onMessage('compensation', (data) => applyCompensation({ id: data.id, coins: data.coins, date: data.date, kind: data.kind === 'casino' || data.kind === 'homeSale' ? data.kind : 'bank', claimed: data.claimed }))
 
   room.onMessage('serverOutdated', (data) => noteServerOutdated(data.entity))
   room.onMessage('rejoinNeeded', () => noteRejoinNeeded())
@@ -450,7 +466,7 @@ export function setupEconomyLink(): void {
     }
 
     if (data.action === 'sell' || data.action === 'sellHome') playSfx(BANK_SOUND_CLIP, SOUND_VOLUME)
-    if (data.action === 'buy' || data.action === 'claimPick' || data.action === 'equip') playSfx(BUY_SOUND_CLIP, SOUND_VOLUME)
+    if (data.action === 'buy' || data.action === 'claimPick' || data.action === 'equip' || data.action === 'undoSellHome') playSfx(BUY_SOUND_CLIP, SOUND_VOLUME)
     if (data.action === 'claimPick') {
       celebratePick()
       onMayorPickGiven()

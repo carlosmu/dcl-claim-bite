@@ -65,6 +65,8 @@ export const ko: Strings = {
     'comp.bankHeading': '코인이 돌아왔어요!',
     'comp.casinoApology': '{date}에 슬롯머신이 돌아가는 도중 멈췄어요. 죄송해요! 보상으로 {coins} 코인을 드려요.',
     'comp.bankApology': '{date}에 은행 장부 실수로 코인을 잃으신 걸 알고 있어요. 죄송해요! 보상으로 {coins} 코인을 드려요.',
+    'comp.homeSaleHeading': '은행이 드리는 도움!',
+    'comp.homeSaleApology': '{date}에 집을 은행에 팔고 후회하신 걸 알아요. 다시 되찾을 수 있도록 {coins}코인을 드려요.',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland를 완전히 종료하세요.',
@@ -246,6 +248,12 @@ export const ko: Strings = {
     'land.warningCancel': '취소',
     'land.warningSell': '판매',
     'land.step': '{step}/2단계',
+    'land.undoTitle': '마음이 바뀌었나요?',
+    'land.undoExplain': '은행이 지불한 {coins}코인을 돌려주면 {home}이(가) 다시 당신 것이 돼요.',
+    'land.undoGetBack': '돌려받는 것',
+    'land.undoPayBack': '돌려주는 코인',
+    'land.undoButton': '{home} 되찾기',
+    'land.undoShort': '{coins}코인이 더 필요해요',
 
     // Claim Office and Tailor Shop
     'status.claimed': '받음',

@@ -27,6 +27,9 @@ export const Messages = {
   /** "Sell my home to the bank." The server pays half of today's price and drops it one tier. */
   sellHome: Schemas.Map({ itemId: Schemas.String }),
 
+  /** "Undo my last sale to the bank." The server takes back exactly what it paid and returns the home. */
+  undoSellHome: Schemas.Map({ itemId: Schemas.String }),
+
   /** "Use this pick." Only a pick the player already owns can be equipped. */
   equip: Schemas.Map({ itemId: Schemas.String }),
 
@@ -123,6 +126,8 @@ export const Messages = {
     fresh: Schemas.Boolean,
     // The news already told to this player, comma-separated ids (SELL_HOME_NEWS and the like).
     news: Schemas.String,
+    // The last home sold to the bank that can still be undone, as `id:coins`. Empty means none.
+    lastSale: Schemas.String,
     // The generation id of the server that sent it (server/generation.ts), for the title card's status line.
     server: Schemas.String
   }),

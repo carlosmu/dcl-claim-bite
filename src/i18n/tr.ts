@@ -64,6 +64,8 @@ export const tr: Strings = {
     'comp.bankHeading': 'PARALARIN GERİ GELDİ!',
     'comp.casinoApology': '{date} tarihinde slot makinesi çevirmenin ortasında takıldı. Özür dileriz! Telafi olarak işte {coins} madeni para.',
     'comp.bankApology': '{date} tarihinde bankanın defterlerindeki bir hata yüzünden para kaybettiğini biliyoruz. Özür dileriz! Telafi olarak işte {coins} madeni para.',
+    'comp.homeSaleHeading': 'BANKADAN BİR DESTEK!',
+    'comp.homeSaleApology': '{date} tarihinde evini bankaya sattığını ve pişman olduğunu biliyoruz. Geri alman için işte {coins} jeton.',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland’i tamamen kapat.',
@@ -245,6 +247,12 @@ export const tr: Strings = {
     'land.warningCancel': 'İPTAL',
     'land.warningSell': 'SAT',
     'land.step': 'ADIM {step}/2',
+    'land.undoTitle': 'Fikrini mi değiştirdin?',
+    'land.undoExplain': 'Bankanın sana ödediği {coins} jetonu geri ver, evin ({home}) yeniden senin olsun.',
+    'land.undoGetBack': 'Geri alırsın',
+    'land.undoPayBack': 'Geri ödersin',
+    'land.undoButton': 'GERİ AL: {home}',
+    'land.undoShort': '{coins} jeton daha gerekiyor',
 
     // Claim Office and Tailor Shop
     'status.claimed': 'Alındı',
