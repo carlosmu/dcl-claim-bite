@@ -229,6 +229,8 @@ export const ko: Strings = {
     'land.new': '신규!',
     'land.demandNote': '가격은 수요와 공급에 따라 바뀌어요',
     'land.highDemandNote': '수요가 많아 가격이 올랐어요',
+    'land.requiresMissing': '먼저 {item}을(를) 사세요',
+    'land.homeOrder': '구매 순서 (이전 단계 필요): {order}',
     'tailor.limitNote': '플레이어당 한도: 아이템마다 {max}개',
     'land.sellToBank': '은행에 판매',
     'land.tabBuy': '구매',

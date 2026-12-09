@@ -228,6 +228,8 @@ export const en = {
     'land.new': 'NEW!',
     'land.demandNote': 'Prices change with supply and demand',
     'land.highDemandNote': 'New price due to high demand',
+    'land.requiresMissing': 'First buy the {item}',
+    'land.homeOrder': 'Bought in order (the previous one is required): {order}',
     'tailor.limitNote': 'Limit per player: {max} of each item',
     'land.sellToBank': 'SELL TO THE BANK',
     'land.tabBuy': 'BUY',

@@ -226,6 +226,8 @@ export const nl: Strings = {
     'land.new': 'NIEUW!',
     'land.demandNote': 'Prijzen volgen vraag en aanbod',
     'land.highDemandNote': 'Nieuwe prijs door grote vraag',
+    'land.requiresMissing': 'Koop eerst {item}',
+    'land.homeOrder': 'Koop op volgorde (de vorige is verplicht): {order}',
     'tailor.limitNote': 'Limiet per speler: {max} van elk item',
     'land.sellToBank': 'VERKOPEN AAN DE BANK',
     'land.tabBuy': 'KOPEN',

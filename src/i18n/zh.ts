@@ -228,6 +228,8 @@ export const zh: Strings = {
     'land.new': '新！',
     'land.demandNote': '价格随供需变化',
     'land.highDemandNote': '因需求旺盛，价格已上调',
+    'land.requiresMissing': '请先购买{item}',
+    'land.homeOrder': '按顺序购买（需先拥有前一个）：{order}',
     'tailor.limitNote': '每位玩家上限：每件物品 {max} 个',
     'land.sellToBank': '卖给银行',
     'land.tabBuy': '购买',

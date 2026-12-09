@@ -227,6 +227,8 @@ export const id: Strings = {
     'land.new': 'BARU!',
     'land.demandNote': 'Harga berubah sesuai penawaran dan permintaan',
     'land.highDemandNote': 'Harga baru karena permintaan tinggi',
+    'land.requiresMissing': 'Beli {item} dulu',
+    'land.homeOrder': 'Dibeli berurutan (yang sebelumnya wajib): {order}',
     'tailor.limitNote': 'Batas per pemain: {max} untuk setiap item',
     'land.sellToBank': 'JUAL KE BANK',
     'land.tabBuy': 'BELI',

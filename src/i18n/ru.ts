@@ -231,6 +231,8 @@ export const ru: Strings = {
     'land.new': 'НОВОЕ!',
     'land.demandNote': 'Цены зависят от спроса и предложения',
     'land.highDemandNote': 'Новая цена из-за высокого спроса',
+    'land.requiresMissing': 'Сначала купи {item}',
+    'land.homeOrder': 'Покупка по порядку (нужно предыдущее): {order}',
     'tailor.limitNote': 'Лимит на игрока: {max} каждого предмета',
     'land.sellToBank': 'ПРОДАТЬ БАНКУ',
     'land.tabBuy': 'КУПИТЬ',

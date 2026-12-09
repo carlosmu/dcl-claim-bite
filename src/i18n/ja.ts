@@ -229,6 +229,8 @@ export const ja: Strings = {
     'land.new': '新着！',
     'land.demandNote': '価格は需要と供給で変わります',
     'land.highDemandNote': '需要が高いため新価格になりました',
+    'land.requiresMissing': '先に{item}を買ってください',
+    'land.homeOrder': '購入の順番（前の家が必要）：{order}',
     'tailor.limitNote': '1人あたりの上限：各アイテム{max}個',
     'land.sellToBank': '銀行に売る',
     'land.tabBuy': '購入',

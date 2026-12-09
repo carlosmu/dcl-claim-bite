@@ -226,6 +226,8 @@ export const it: Strings = {
     'land.new': 'NOVITÀ!',
     'land.demandNote': 'I prezzi variano con domanda e offerta',
     'land.highDemandNote': 'Nuovo prezzo per l’alta domanda',
+    'land.requiresMissing': 'Prima compra {item}',
+    'land.homeOrder': 'Si comprano in ordine (serve la precedente): {order}',
     'tailor.limitNote': 'Limite per giocatore: {max} per ogni oggetto',
     'land.sellToBank': 'VENDI ALLA BANCA',
     'land.tabBuy': 'COMPRA',

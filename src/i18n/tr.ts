@@ -228,6 +228,8 @@ export const tr: Strings = {
     'land.new': 'YENİ!',
     'land.demandNote': 'Fiyatlar arz ve talebe göre değişir',
     'land.highDemandNote': 'Yüksek talep nedeniyle yeni fiyat',
+    'land.requiresMissing': 'Önce {item} satın al',
+    'land.homeOrder': 'Sırayla alınır (öncekine sahip olmak gerekir): {order}',
     'tailor.limitNote': 'Oyuncu başına sınır: her üründen {max}',
     'land.sellToBank': 'BANKAYA SAT',
     'land.tabBuy': 'SATIN AL',

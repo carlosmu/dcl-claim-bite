@@ -228,6 +228,8 @@ export const vi: Strings = {
     'land.new': 'MỚI!',
     'land.demandNote': 'Giá thay đổi theo cung và cầu',
     'land.highDemandNote': 'Giá mới do nhu cầu cao',
+    'land.requiresMissing': 'Hãy mua {item} trước',
+    'land.homeOrder': 'Mua theo thứ tự (cần có cái trước): {order}',
     'tailor.limitNote': 'Giới hạn mỗi người chơi: {max} cho mỗi món',
     'land.sellToBank': 'BÁN CHO NGÂN HÀNG',
     'land.tabBuy': 'MUA',

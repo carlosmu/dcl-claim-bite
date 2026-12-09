@@ -2261,7 +2261,15 @@ function propertyDetail(item: ShopItem): Detail {
     const notes: ReactEcs.JSX.Element[] = []
     if (active) notes.push(detailNote(t('land.currentHome'), PRICE_GOOD_COLOR))
     else if (owned) notes.push(detailNote(t('land.movedUp'), BANK_CAPTION))
-    else if (item.requires !== undefined && getOwned(item.requires) <= 0) notes.push(detailNote(t('store.requires', { item: itemName(findItem(item.requires)) }), SHORT_COLOR))
+    // Every home after the Cabin says which one must be owned first, met or not: red until it is.
+    // The Cabin's is the Wagon, which everyone starts with, so it would only be noise.
+    // The ladder, always, so the rule reads before it bites (the Wagon is left out: everyone has it).
+    // In red under it, only when the home below is missing: what to buy first.
+    else if (item.requires !== undefined && findItem(item.requires)?.startsOwned !== true) {
+        const ladder = itemsOf('housing').filter((home) => home.startsOwned !== true)
+        notes.push(detailNote(t('land.homeOrder', { order: ladder.map((home) => itemName(home)).join(' > ') }), BANK_CAPTION))
+        if (getOwned(item.requires) <= 0) notes.push(detailNote(t('land.requiresMissing', { item: itemName(findItem(item.requires)) }), SHORT_COLOR))
+    }
     return {
         title: itemName(item),
         description: itemBenefit(item),
