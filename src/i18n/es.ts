@@ -572,6 +572,20 @@ export const es: Strings = {
     'hover.townPrev': 'Anterior',
     'hover.townNext': 'Siguiente',
     'hover.ownersPlace': 'Casa de {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Pedir un deseo de Navidad',
+    'hover.wishCard': 'Deseo de {name}',
+    'wish.treeTitle': 'ÁRBOL DE LOS DESEOS',
+    'wish.writeTitle': 'PIDE UN DESEO',
+    'wish.editTitle': 'EDITA TU DESEO',
+    'wish.wishOf': 'DESEO NAVIDEÑO DE',
+    'wish.placeholder': 'Escribe tu deseo de Navidad...',
+    'wish.ok': 'OK',
+    'wish.edit': 'EDITAR',
+    'wish.sending': 'Colgando tu deseo en el árbol...',
+    'wish.hung': '¡Tu deseo ya está en el árbol!',
+    'wish.notSent': 'No se colgó: {detail}',
+    'wish.tooSoon': 'Espera unos segundos antes de volver a escribir',
 
     // Mining messages
     'mining.standStill': 'Quédate quieto para minar',

@@ -574,6 +574,20 @@ export const tr: Strings = {
     'hover.townPrev': 'Önceki',
     'hover.townNext': 'Sonraki',
     'hover.ownersPlace': '{name} evi',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Bir Noel dileği tut',
+    'hover.wishCard': '{name} adlı oyuncunun dileği',
+    'wish.treeTitle': 'DİLEK AĞACI',
+    'wish.writeTitle': 'BİR DİLEK TUT',
+    'wish.editTitle': 'DİLEĞİNİ DÜZENLE',
+    'wish.wishOf': 'NOEL DİLEĞİ:',
+    'wish.placeholder': 'Noel dileğini yaz...',
+    'wish.ok': 'TAMAM',
+    'wish.edit': 'DÜZENLE',
+    'wish.sending': 'Dileğin ağaca asılıyor...',
+    'wish.hung': 'Dileğin ağaçta!',
+    'wish.notSent': 'Asılamadı: {detail}',
+    'wish.tooSoon': 'Tekrar yazmadan önce birkaç saniye bekle',
 
     // Mining messages
     'mining.standStill': 'Kazmak için kıpırdama',

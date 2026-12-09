@@ -24,6 +24,7 @@ import { playSfx } from '../world/sfx'
 import { equipPick, unequipPick } from '../player/held-pick'
 import { onMayorPickGiven } from '../mayor/mayor'
 import { onNoteResult } from '../land-office/owner-card'
+import { onWishResult } from '../world/wish-tree'
 import { onSlotRefused, onSlotResult } from '../casino/casino'
 import { notePurchaseCount } from '../playtest'
 import { applyRewardStatus, onRewardClaimResult } from '../claim-office/claim-office'
@@ -436,6 +437,7 @@ export function setupEconomyLink(): void {
   room.onMessage('actionResult', (data) => {
     // Refused or not, the card says what became of the note.
     if (data.action === 'leaveNote') onNoteResult(data.ok, data.detail)
+    if (data.action === 'postWish') onWishResult(data.ok, data.detail)
     if (data.action === 'slotSpin' && !data.ok) onSlotRefused(data.detail)
     if (data.action === 'claimReward') onRewardClaimResult(data.ok, data.detail)
     if (data.action === 'claimCompensation') {

@@ -572,6 +572,20 @@ export const pt: Strings = {
     'hover.townPrev': 'Anterior',
     'hover.townNext': 'Próximo',
     'hover.ownersPlace': 'Casa de {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Fazer um desejo de Natal',
+    'hover.wishCard': 'Desejo de {name}',
+    'wish.treeTitle': 'ÁRVORE DOS DESEJOS',
+    'wish.writeTitle': 'FAÇA UM DESEJO',
+    'wish.editTitle': 'EDITE SEU DESEJO',
+    'wish.wishOf': 'DESEJO DE NATAL DE',
+    'wish.placeholder': 'Escreva seu desejo de Natal...',
+    'wish.ok': 'OK',
+    'wish.edit': 'EDITAR',
+    'wish.sending': 'Pendurando seu desejo na árvore...',
+    'wish.hung': 'Seu desejo está na árvore!',
+    'wish.notSent': 'Não pendurado: {detail}',
+    'wish.tooSoon': 'Espere alguns segundos antes de escrever de novo',
 
     // Mining messages
     'mining.standStill': 'Fique parado para minerar',

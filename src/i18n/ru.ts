@@ -576,6 +576,20 @@ export const ru: Strings = {
     'hover.townPrev': 'Назад',
     'hover.townNext': 'Далее',
     'hover.ownersPlace': 'Участок: {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Загадать рождественское желание',
+    'hover.wishCard': 'Желание {name}',
+    'wish.treeTitle': 'ЁЛКА ЖЕЛАНИЙ',
+    'wish.writeTitle': 'ЗАГАДАЙ ЖЕЛАНИЕ',
+    'wish.editTitle': 'ИЗМЕНИТЬ ЖЕЛАНИЕ',
+    'wish.wishOf': 'РОЖДЕСТВЕНСКОЕ ЖЕЛАНИЕ',
+    'wish.placeholder': 'Напиши своё рождественское желание...',
+    'wish.ok': 'ОК',
+    'wish.edit': 'ИЗМЕНИТЬ',
+    'wish.sending': 'Вешаем твоё желание на ёлку...',
+    'wish.hung': 'Твоё желание на ёлке!',
+    'wish.notSent': 'Не повешено: {detail}',
+    'wish.tooSoon': 'Подожди несколько секунд, прежде чем писать снова',
 
     // Mining messages
     'mining.standStill': 'Стой на месте, чтобы копать',

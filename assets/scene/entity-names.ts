@@ -294,4 +294,5 @@ export enum EntityNames {
   store_officer = "store_officer",
   tailor_officer = "tailor_officer",
   town_board = "town-board",
+  xmas_tree_glb = "xmas_tree.glb",
 } 

@@ -573,6 +573,20 @@ export const id: Strings = {
     'hover.townPrev': 'Sebelumnya',
     'hover.townNext': 'Berikutnya',
     'hover.ownersPlace': 'Rumah {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Buat permohonan Natal',
+    'hover.wishCard': 'Permohonan {name}',
+    'wish.treeTitle': 'POHON PERMOHONAN',
+    'wish.writeTitle': 'BUAT PERMOHONAN',
+    'wish.editTitle': 'UBAH PERMOHONANMU',
+    'wish.wishOf': 'PERMOHONAN NATAL DARI',
+    'wish.placeholder': 'Tulis permohonan Natalmu...',
+    'wish.ok': 'OK',
+    'wish.edit': 'UBAH',
+    'wish.sending': 'Menggantung permohonanmu di pohon...',
+    'wish.hung': 'Permohonanmu sudah di pohon!',
+    'wish.notSent': 'Tidak tergantung: {detail}',
+    'wish.tooSoon': 'Tunggu beberapa detik sebelum menulis lagi',
 
     // Mining messages
     'mining.standStill': 'Diam di tempat untuk menambang',

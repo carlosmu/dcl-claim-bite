@@ -13,6 +13,7 @@ import './shared/net/tiers-sync'
 import './shared/net/town-titles-sync'
 import './shared/net/casino-sync'
 import './shared/net/reward-stock-sync'
+import './shared/net/wish-tree-sync'
 import './shared/net/protocol'
 // Scene Feedback starts on import, on both halves: the client asks, the server stores the CSV.
 import './scene-feedback'
@@ -51,6 +52,7 @@ import { skipTitleCard } from './ui/intro-screen'
 import { DEBUG_SKIP_INTRO } from './shared/debug-flags'
 import { setupLocalPreview } from './shared/local-preview'
 import { setupTownBoard3d } from './world/town-board-3d'
+import { setupWishTree } from './world/wish-tree'
 
 // One bundle, two runtimes. The server runs this same file headlessly, so everything that
 // draws, plays or listens has to sit behind the isServer() branch — on the server there is
@@ -90,6 +92,7 @@ export async function main() {
     setupProperties()
 
     setupTownBoard3d()
+    setupWishTree()
     setupOwnerCard()
     setupMule()
     setupMuleSmoke()

@@ -575,6 +575,20 @@ export const ja: Strings = {
     'hover.townPrev': '前へ',
     'hover.townNext': '次へ',
     'hover.ownersPlace': '{name}の家',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'クリスマスの願いごとをする',
+    'hover.wishCard': '{name}の願いごと',
+    'wish.treeTitle': 'クリスマスの願いの木',
+    'wish.writeTitle': '願いごとをしよう',
+    'wish.editTitle': '願いごとを編集',
+    'wish.wishOf': 'クリスマスの願いごと',
+    'wish.placeholder': 'クリスマスの願いごとを書いてね...',
+    'wish.ok': 'OK',
+    'wish.edit': '編集',
+    'wish.sending': '願いごとを木に飾っています...',
+    'wish.hung': '願いごとが木に飾られました！',
+    'wish.notSent': '飾れませんでした：{detail}',
+    'wish.tooSoon': 'もう一度書く前に数秒待ってね',
 
     // Mining messages
     'mining.standStill': '止まって採掘しよう',

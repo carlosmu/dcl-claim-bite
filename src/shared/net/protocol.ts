@@ -42,6 +42,9 @@ export const Messages = {
   /** "Leave this note at their door." Refused for one's own door, a door with no owner, or too soon after the last. */
   leaveNote: Schemas.Map({ owner: Schemas.String, text: Schemas.String }),
 
+  /** "Hang this wish on the Christmas tree", or rewrite mine: one per wallet. Refused when empty, too soon after the last, or the tree is full. */
+  postWish: Schemas.Map({ text: Schemas.String }),
+
   /** "Give me this Claim Office reward" (a campaign id from shared/rewards.ts). Granted once, to a player who has completed its quest. */
   claimReward: Schemas.Map({ id: Schemas.String }),
 

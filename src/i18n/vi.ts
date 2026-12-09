@@ -574,6 +574,20 @@ export const vi: Strings = {
     'hover.townPrev': 'Trước',
     'hover.townNext': 'Tiếp',
     'hover.ownersPlace': 'Nhà của {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Ước một điều Giáng sinh',
+    'hover.wishCard': 'Điều ước của {name}',
+    'wish.treeTitle': 'CÂY ĐIỀU ƯỚC',
+    'wish.writeTitle': 'HÃY ƯỚC ĐI',
+    'wish.editTitle': 'SỬA ĐIỀU ƯỚC',
+    'wish.wishOf': 'ĐIỀU ƯỚC GIÁNG SINH CỦA',
+    'wish.placeholder': 'Viết điều ước Giáng sinh của bạn...',
+    'wish.ok': 'OK',
+    'wish.edit': 'SỬA',
+    'wish.sending': 'Đang treo điều ước lên cây...',
+    'wish.hung': 'Điều ước của bạn đã ở trên cây!',
+    'wish.notSent': 'Chưa treo được: {detail}',
+    'wish.tooSoon': 'Hãy đợi vài giây trước khi viết lại',
 
     // Mining messages
     'mining.standStill': 'Đứng yên để đào',

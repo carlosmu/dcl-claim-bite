@@ -574,6 +574,20 @@ export const zh: Strings = {
     'hover.townPrev': '上一页',
     'hover.townNext': '下一页',
     'hover.ownersPlace': '{name} 的家',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': '许下圣诞愿望',
+    'hover.wishCard': '{name}的愿望',
+    'wish.treeTitle': '圣诞许愿树',
+    'wish.writeTitle': '许个愿吧',
+    'wish.editTitle': '修改你的愿望',
+    'wish.wishOf': '圣诞愿望来自',
+    'wish.placeholder': '写下你的圣诞愿望...',
+    'wish.ok': '确定',
+    'wish.edit': '编辑',
+    'wish.sending': '正在把你的愿望挂到树上...',
+    'wish.hung': '你的愿望已挂在树上！',
+    'wish.notSent': '未能挂上：{detail}',
+    'wish.tooSoon': '请稍等几秒再重新书写',
 
     // Mining messages
     'mining.standStill': '站稳才能挖矿',

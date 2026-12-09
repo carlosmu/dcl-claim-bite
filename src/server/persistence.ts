@@ -79,6 +79,12 @@ const ALERTS_KEY = 'alerts'
  */
 const GENERATION_KEY = 'server-generation'
 
+/**
+ * Scene-wide key: the wishes hung on the Christmas tree (wishes.ts). Not per season: the tree is
+ * this year's, whatever happens to progress; the year is in the key so next Christmas starts bare.
+ */
+const WISHES_KEY = 'xmas-wishes-2026'
+
 /** `deployedAt` is the entity's deploy timestamp (0 if unknown); missing in records written before it existed. */
 export type StoredGeneration = { id: string; entity: string; startedAt: number; deployedAt?: number }
 
@@ -305,6 +311,27 @@ export async function saveNotes(address: string, notes: Note[]): Promise<boolean
     return ok
   } catch (error) {
     console.log(`[Server] could not save notes for ${address}: ${error}`)
+    return false
+  }
+}
+
+/** One wish on the Christmas tree: whose, where, what it says, its colour, and when it was last written (wall-clock ms). */
+export type StoredWish = { slot: number; address: string; name: string; text: string; color: number; at: number }
+
+/** The tree's wishes, or null if none were ever hung. Throws if the read failed. */
+export function loadWishes(): Promise<StoredWish[] | null> {
+  return readValue<StoredWish[]>(`/values/${encodeURIComponent(WISHES_KEY)}`)
+}
+
+/** Resolves true once the write is confirmed, like savePurse. */
+export async function saveWishes(wishes: StoredWish[]): Promise<boolean> {
+  if (writesStopped) return true
+  try {
+    const ok = await Storage.set(WISHES_KEY, wishes)
+    if (!ok) console.log('[Server] could not save wishes')
+    return ok
+  } catch (error) {
+    console.log(`[Server] could not save wishes: ${error}`)
     return false
   }
 }

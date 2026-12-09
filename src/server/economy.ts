@@ -77,6 +77,7 @@ import {
 } from '../shared/economy/catalogue'
 import { addFuelGallons, fuelGallons, fuelHoursLeft, settleMule } from './mule'
 import { clearNotes, deleteNote, leaveBankNote, leaveNote, sendNotes, setupNotes } from './notes'
+import { postWish, saveWishesNow, setupWishes } from './wishes'
 import { SELL_HOME_NOTE_TEXT } from '../shared/notes'
 import { sendPrefs, setLanguagePref, setSoundPrefs } from './prefs'
 import { noteBalance, saveCoinLedgerNow, setupCoinLedger } from './coin-ledger'
@@ -1915,6 +1916,7 @@ function saveEverythingNow(): boolean {
   if (saveTitlesNow()) any = true
   if (saveCoinLedgerNow()) any = true
   if (saveRewardStockNow()) any = true
+  if (saveWishesNow()) any = true
   return any
 }
 
@@ -2027,6 +2029,12 @@ export function setupEconomy(): void {
     handleLeaveNote(context.from, data.owner, data.text)
   })
 
+  room.onMessage('postWish', (data, context) => {
+    if (!context || inMaintenance()) return
+    const refused = postWish(context.from, displayNameOf(context.from), data.text)
+    sendResult(context.from, 'postWish', refused === null, refused ?? 'wish hung')
+  })
+
   room.onMessage('clearNotes', (_data, context) => {
     if (!context || inMaintenance()) return
     clearNotes(context.from)
@@ -2134,6 +2142,7 @@ export function setupEconomy(): void {
   engine.addSystem(sendStats, undefined, 'server:my-stats')
   engine.addSystem(moveSpentRocks, undefined, 'server:rock-move')
   setupNotes()
+  setupWishes()
   setupTitles()
   setupCoinLedger()
   setupRewardStock()

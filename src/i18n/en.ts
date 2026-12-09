@@ -574,6 +574,20 @@ export const en = {
     'hover.townPrev': 'Previous',
     'hover.townNext': 'Next',
     'hover.ownersPlace': "{name}'s place",
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Make a Christmas wish',
+    'hover.wishCard': "{name}'s wish",
+    'wish.treeTitle': 'CHRISTMAS WISH TREE',
+    'wish.writeTitle': 'MAKE A WISH',
+    'wish.editTitle': 'EDIT YOUR WISH',
+    'wish.wishOf': 'CHRISTMAS WISH OF',
+    'wish.placeholder': 'Write your Christmas wish...',
+    'wish.ok': 'OK',
+    'wish.edit': 'EDIT',
+    'wish.sending': 'Hanging your wish on the tree...',
+    'wish.hung': 'Your wish is on the tree!',
+    'wish.notSent': 'Not hung: {detail}',
+    'wish.tooSoon': 'Wait a few seconds before writing again',
 
     // Mining messages
     'mining.standStill': 'Stand still to mine',

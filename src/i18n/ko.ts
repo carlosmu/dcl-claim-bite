@@ -575,6 +575,20 @@ export const ko: Strings = {
     'hover.townPrev': '이전',
     'hover.townNext': '다음',
     'hover.ownersPlace': '{name}님의 집',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': '크리스마스 소원 빌기',
+    'hover.wishCard': '{name}님의 소원',
+    'wish.treeTitle': '크리스마스 소원 나무',
+    'wish.writeTitle': '소원을 빌어요',
+    'wish.editTitle': '소원 수정하기',
+    'wish.wishOf': '크리스마스 소원',
+    'wish.placeholder': '크리스마스 소원을 적어 주세요...',
+    'wish.ok': '확인',
+    'wish.edit': '수정',
+    'wish.sending': '소원을 나무에 거는 중...',
+    'wish.hung': '소원이 나무에 걸렸어요!',
+    'wish.notSent': '걸지 못함: {detail}',
+    'wish.tooSoon': '다시 쓰기 전에 몇 초만 기다려 주세요',
 
     // Mining messages
     'mining.standStill': '가만히 서 있어야 캘 수 있어요',

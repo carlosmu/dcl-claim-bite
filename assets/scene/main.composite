@@ -6064,6 +6064,27 @@
             "parent": 544
           }
         },
+        "9637": {
+          "json": {
+            "position": {
+              "x": -4.5,
+              "y": 0,
+              "z": -47.25
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "parent": 0
+          }
+        },
         "66048": {
           "json": {
             "position": {
@@ -6577,6 +6598,13 @@
         "1558": {
           "json": {
             "src": "assets/animations/town-mayor.gltf",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "9637": {
+          "json": {
+            "src": "assets/models/xmas_tree.glb",
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }
@@ -8275,6 +8303,11 @@
             "value": "LuxRanch_Placeholder_30"
           }
         },
+        "9637": {
+          "json": {
+            "value": "xmas_tree.glb"
+          }
+        },
         "66048": {
           "json": {
             "value": "For_Code"
@@ -8365,9 +8398,9 @@
         "serializationType": "map"
       },
       "data": {
-        "0": {
+        "9637": {
           "json": {
-            "gizmo": 0
+            "gizmo": 1
           }
         }
       }
@@ -8427,7 +8460,8 @@
                   569,
                   581,
                   592,
-                  598
+                  598,
+                  9637
                 ]
               },
               {
@@ -9915,6 +9949,10 @@
               {
                 "entity": 6814,
                 "children": []
+              },
+              {
+                "entity": 9637,
+                "children": []
               }
             ]
           }
@@ -10209,6 +10247,9 @@
           "json": {}
         },
         "6814": {
+          "json": {}
+        },
+        "9637": {
           "json": {}
         }
       }

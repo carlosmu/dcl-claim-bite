@@ -86,6 +86,8 @@ import {
     visitLandOfficeToSell
 } from './land-office/owner-card'
 import { ownerHasFace } from './land-office/properties'
+import { canPostWish, closeWishPanel, getOpenWish, getWishDraft, getWishMode, getWishStatus, hasOwnWish, isOwnWish, isWishPanelOpen, postWishDraft, setWishDraft, startEditWish, wishColor } from './world/wish-tree'
+import { WISH_MAX_CHARS } from './shared/wishes'
 import { Note, NOTE_MAX_CHARS, NOTE_MAX_KEPT } from './shared/notes'
 import {
     activePick,
@@ -5211,6 +5213,139 @@ const ownerCardPanel = () => {
     )
 }
 
+// --- Christmas wish tree ------------------------------------------------------------------
+//
+// Clicking the tree: a card to write a wish on. Clicking a card on the tree: the wish, with its
+// writer's picture, and an Edit button when it is the player's own. Dressed like the owner card.
+
+const WISH_PANEL_WIDTH = 600
+const WISH_PHOTO_SIZE = 132
+const WISH_INPUT_HEIGHT = 48
+/** The coloured stripe along the top of a read card: the colour it has on the tree. */
+const WISH_STRIPE_HEIGHT = 10
+
+const wishWriteSection = () => {
+    const status = getWishStatus()
+    const draft = getWishDraft()
+    const ready = canPostWish()
+    return (
+        <UiEntity uiTransform={{ width: '100%', flexDirection: 'column' }}>
+            {/* A light field with dark ink, as on the owner card: the explorer's caret is dark. */}
+            <Input
+                placeholder={t('wish.placeholder')}
+                value={draft}
+                fontSize={18}
+                color={BANK_INK}
+                placeholderColor={OWNER_NOTE_PLACEHOLDER}
+                uiTransform={{ width: '100%', height: WISH_INPUT_HEIGHT, borderRadius: 8, borderWidth: 2, borderColor: BANK_TRIM }}
+                uiBackground={{ color: OWNER_NOTE_FIELD }}
+                onChange={setWishDraft}
+                onSubmit={(value) => {
+                    setWishDraft(value)
+                    postWishDraft()
+                }}
+            />
+            <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: { top: 8 } }}>
+                <Label
+                    value={status !== null ? status.text : `${draft.length}/${WISH_MAX_CHARS}`}
+                    fontSize={15}
+                    color={status === null ? BANK_CAPTION : status.ok ? PRICE_GOOD_COLOR : SHORT_COLOR}
+                    textAlign="middle-left"
+                    textWrap="nowrap"
+                    uiTransform={{ height: 44 }}
+                />
+                <UiEntity
+                    uiTransform={{ width: 140, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: BANK_TRIM }}
+                    uiBackground={{ color: ready ? BANK_GOLD : DISABLED_COLOR }}
+                    onMouseDown={postWishDraft}
+                >
+                    <BitmapText value={t('wish.ok')} fontSize={24} color={ready ? BANK_INK : MUTED_COLOR} />
+                </UiEntity>
+            </UiEntity>
+        </UiEntity>
+    )
+}
+
+const wishReadSection = () => {
+    const wish = getOpenWish()
+    const status = getWishStatus()
+    if (wish === null) {
+        // Just hung: on its way to the tree.
+        return <Label value={status?.text ?? t('wish.sending')} fontSize={18} color={BANK_CAPTION} textAlign="middle-center" uiTransform={{ width: '100%', height: 60 }} />
+    }
+    return (
+        <UiEntity uiTransform={{ width: '100%', flexDirection: 'column' }}>
+            <UiEntity uiTransform={{ width: '100%', height: WISH_STRIPE_HEIGHT, borderRadius: 4, margin: { bottom: 12 } }} uiBackground={{ color: wishColor(wish.color) }} />
+            <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'flex-start' }}>
+                <UiEntity
+                    uiTransform={{ width: WISH_PHOTO_SIZE, height: WISH_PHOTO_SIZE, margin: { right: 20 }, flexShrink: 0, borderRadius: 10, borderWidth: 3, borderColor: BANK_TRIM }}
+                    uiBackground={
+                        ownerHasFace(wish.address)
+                            ? { textureMode: 'stretch', avatarTexture: { userId: wish.address } }
+                            : { textureMode: 'stretch', texture: { src: OWNER_PICTURE_FALLBACK } }
+                    }
+                />
+                {/* Room for the longest wish there can be. */}
+                <Label value={wish.text} fontSize={20} color={BANK_CREAM} textAlign="top-left" textWrap="wrap" uiTransform={{ flexGrow: 1, flexShrink: 1, height: WISH_PHOTO_SIZE }} />
+            </UiEntity>
+            {isOwnWish() ? (
+                <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', margin: { top: 12 } }}>
+                    <Label
+                        value={status?.text ?? ''}
+                        fontSize={15}
+                        color={status === null || status.ok ? PRICE_GOOD_COLOR : SHORT_COLOR}
+                        textAlign="middle-left"
+                        textWrap="nowrap"
+                        uiTransform={{ height: 44 }}
+                    />
+                    <UiEntity
+                        uiTransform={{ width: 140, height: 44, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: BANK_TRIM }}
+                        uiBackground={{ color: BANK_GOLD }}
+                        onMouseDown={startEditWish}
+                    >
+                        <BitmapText value={t('wish.edit')} fontSize={24} color={BANK_INK} />
+                    </UiEntity>
+                </UiEntity>
+            ) : null}
+        </UiEntity>
+    )
+}
+
+const wishPanel = () => {
+    const reading = getWishMode() === 'read'
+    const wish = getOpenWish()
+    const caption = reading ? t('wish.wishOf') : hasOwnWish() ? t('wish.editTitle') : t('wish.writeTitle')
+    const title = reading ? upper(wish?.name ?? '') : t('wish.treeTitle')
+    return (
+        <UiEntity
+            uiTransform={{
+                width: WISH_PANEL_WIDTH,
+                flexDirection: 'column',
+                alignItems: 'center',
+                padding: BANK_PANEL_PADDING,
+                borderRadius: PANEL_RADIUS,
+                borderWidth: 3,
+                borderColor: BANK_TRIM
+            }}
+            uiBackground={{ color: BANK_WOOD_DARK }}
+        >
+            <BitmapText value={caption} fontSize={20} color={BANK_CAPTION} align="center" uiTransform={{ width: '100%' }} />
+            <BitmapText value={title} fontSize={40} color={BANK_GOLD_LIGHT} align="center" uiTransform={{ width: '100%', margin: { bottom: 12 } }} />
+            {/* Closed from the corner, like the other screens. */}
+            <Button
+                value="X"
+                fontSize={30}
+                color={Color4.White()}
+                uiTransform={{ positionType: 'absolute', position: { top: BANK_PANEL_PADDING, right: BANK_PANEL_PADDING }, width: 48, height: 48, borderRadius: PANEL_RADIUS }}
+                uiBackground={{ color: MAP_CLOSE_COLOR }}
+                onMouseDown={closeWishPanel}
+            />
+            <UiEntity uiTransform={{ width: '100%', height: 2, margin: { bottom: 12 } }} uiBackground={{ color: BANK_TRIM }} />
+            {reading ? wishReadSection() : wishWriteSection()}
+        </UiEntity>
+    )
+}
+
 // --- Notifications ------------------------------------------------------------------------
 //
 // A bell in the screen's top-right corner, level with the HUD, opens the tracker's last few messages
@@ -6407,6 +6542,7 @@ export const uiMenu = () => (
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isTailorShopPanelOpen() ? tailorShopPanel() : null}
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isMulePanelOpen() && getMuleCount() > 0 ? mulePanel() : null}
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isOwnerCardOpen() ? ownerCardPanel() : null}
+            {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isWishPanelOpen() ? wishPanel() : null}
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isCasinoPanelOpen() ? casinoPanel() : null}
             {dockDropdowns()}
             {/* Over every other panel: it waits for its button and nothing else. */}

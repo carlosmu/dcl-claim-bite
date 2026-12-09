@@ -572,6 +572,20 @@ export const nl: Strings = {
     'hover.townPrev': 'Vorige',
     'hover.townNext': 'Volgende',
     'hover.ownersPlace': 'Bij {name}',
+    // Christmas wish tree (world/wish-tree.ts)
+    'hover.wishTree': 'Doe een kerstwens',
+    'hover.wishCard': 'Wens van {name}',
+    'wish.treeTitle': 'WENSBOOM',
+    'wish.writeTitle': 'DOE EEN WENS',
+    'wish.editTitle': 'BEWERK JE WENS',
+    'wish.wishOf': 'KERSTWENS VAN',
+    'wish.placeholder': 'Schrijf je kerstwens...',
+    'wish.ok': 'OK',
+    'wish.edit': 'BEWERKEN',
+    'wish.sending': 'Je wens wordt in de boom gehangen...',
+    'wish.hung': 'Je wens hangt in de boom!',
+    'wish.notSent': 'Niet opgehangen: {detail}',
+    'wish.tooSoon': 'Wacht een paar seconden voordat je opnieuw schrijft',
 
     // Mining messages
     'mining.standStill': 'Sta stil om te hakken',
