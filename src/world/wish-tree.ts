@@ -4,10 +4,24 @@ import { getPlayer } from '@dcl/sdk/players'
 
 import { room } from '../shared/net/protocol'
 import { WishCard } from '../shared/net/wish-tree-sync'
-import { cleanWishText, WISH_COLORS, WISH_MAX_CHARS, WISH_SLOTS, WISH_TOO_SOON, WISH_TREE_BASE_RADIUS, WISH_TREE_HEIGHT } from '../shared/wishes'
+import {
+  cleanWishText,
+  WISH_CARD_HEIGHT,
+  WISH_CARD_WIDTH,
+  WISH_COLORS,
+  WISH_MAX_CHARS,
+  WISH_MAX_WISHES,
+  WISH_TOO_SOON,
+  WISH_TREE_BASE_RADIUS,
+  WISH_TREE_CONE_BOTTOM,
+  WISH_TREE_HEIGHT,
+  wishLayout,
+  WishSpot
+} from '../shared/wishes'
 import { ownerHasFace } from '../land-office/properties'
 import { focusPanel, registerPanel } from './panel-focus'
 import { hoverText, t } from '../i18n'
+import { DEBUG_FILL_WISH_TREE, DEBUG_WISH_TREE_CARDS } from '../shared/debug-flags'
 
 // The Christmas wish tree: clicking the tree opens a card to write a wish on; each wish hangs on
 // the tree as a coloured card with its writer's picture, and clicking a card reads it (or, on
@@ -17,14 +31,15 @@ import { hoverText, t } from '../i18n'
 const TREE_ENTITY_NAME = 'xmas_tree.glb'
 
 /** A card: the coloured plane, and the writer's picture on one side of it. */
-const CARD_WIDTH_METERS = 1.3
-const CARD_HEIGHT_METERS = 0.8
+/** At full size (shared/wishes.ts); the whole card shrinks as the tree fills (wishLayout). */
+const CARD_WIDTH_METERS = WISH_CARD_WIDTH
+const CARD_HEIGHT_METERS = WISH_CARD_HEIGHT
 const CARD_PHOTO_METERS = 0.62
 /** How far the picture sits in from the card's side edge, and in front of the card. */
 const CARD_PHOTO_INSET_METERS = 0.09
 const CARD_PHOTO_FRONT_METERS = 0.02
 /** How far out from the cone's surface the cards hang, so the tree's mesh never covers them. */
-const CARD_LIFT_METERS = 0.2
+const CARD_LIFT_METERS = 0.05
 
 /** How far away the tree and its cards take a click, and how far the player may walk before the panel closes. */
 const WISH_REACH_METERS = 25
@@ -35,10 +50,10 @@ const PHOTO_UVS = [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0]
 const PHOTO_FALLBACK = 'assets/images/fallback_profile_pic.png'
 
 /** The cone's slope, from the vertical: the cards lean back by this much to lie on it. */
-const CONE_TILT = Math.atan2(WISH_TREE_BASE_RADIUS, WISH_TREE_HEIGHT)
+const CONE_TILT = Math.atan2(WISH_TREE_BASE_RADIUS, WISH_TREE_HEIGHT - WISH_TREE_CONE_BOTTOM)
 
 /** `name` is null until the card's click (and its hover text, which carries the name) is set. */
-type CardVisual = { root: Entity; back: Entity; photo: Entity; address: string; name: string | null; color: number; face: boolean }
+type CardVisual = { root: Entity; back: Entity; photo: Entity; address: string; name: string | null; color: number; face: boolean; placed: string }
 
 /** Each slot's drawn card, by slot. */
 const visuals = new Map<number, CardVisual>()
@@ -68,10 +83,34 @@ export type Wish = { slot: number; address: string; name: string; text: string; 
 
 function wishOf(address: string): Wish | null {
   if (address === '') return null
-  for (const [, card] of engine.getEntitiesWith(WishCard)) {
-    if (card.address === address) return { slot: card.slot, address: card.address, name: card.name, text: card.text, color: card.color }
-  }
+  for (const card of allCards()) if (card.address === address) return card
   return null
+}
+
+/** Stand-ins' slots start here, after any real wish's. */
+const STAND_IN_SLOT_BASE = 1000000
+
+/** DEBUG_FILL_WISH_TREE's card number `index`: no wallet, so it shows the fallback picture. */
+function standInWish(index: number): Wish {
+  const slot = STAND_IN_SLOT_BASE + index
+  return {
+    slot,
+    address: `stand-in-${index}`,
+    name: `Stand-in ${index + 1}`,
+    text: 'Placeholder wish: a full tree to check how the cards fit. Merry Christmas to everyone in Claim Bite Town!',
+    color: index % WISH_COLORS.length
+  }
+}
+
+/** Every card on the tree in the order they came: the server's, then the stand-ins when DEBUG_FILL_WISH_TREE is on. */
+function allCards(): Wish[] {
+  const cards: Wish[] = []
+  for (const [, card] of engine.getEntitiesWith(WishCard)) {
+    cards.push({ slot: card.slot, address: card.address, name: card.name, text: card.text, color: card.color })
+  }
+  cards.sort((a, b) => a.slot - b.slot)
+  if (DEBUG_FILL_WISH_TREE) for (let index = 0; cards.length < Math.min(DEBUG_WISH_TREE_CARDS, WISH_MAX_WISHES); index++) cards.push(standInWish(index))
+  return cards
 }
 
 /** The card colour for a WISH_COLORS index. */
@@ -177,10 +216,9 @@ export function onWishResult(ok: boolean, detail: string): void {
 
 // --- The cards on the tree -----------------------------------------------------------------
 
-/** Where a slot's card hangs and how it is turned, relative to the tree. */
-function slotTransform(slot: number): { position: Vector3; rotation: Quaternion } {
-  const spot = WISH_SLOTS[slot]
-  const radius = WISH_TREE_BASE_RADIUS * (1 - spot.height / WISH_TREE_HEIGHT)
+/** Where a card on this spot hangs and how it is turned, relative to the tree. */
+function spotTransform(spot: WishSpot): { position: Vector3; rotation: Quaternion } {
+  const radius = (WISH_TREE_BASE_RADIUS * (WISH_TREE_HEIGHT - spot.height)) / (WISH_TREE_HEIGHT - WISH_TREE_CONE_BOTTOM)
   const outward = Vector3.create(Math.sin(spot.angle), 0, Math.cos(spot.angle))
   // The cone's outward normal: horizontal outward, leaning up by the slope.
   const normal = Vector3.create(outward.x * Math.cos(CONE_TILT), Math.sin(CONE_TILT), outward.z * Math.cos(CONE_TILT))
@@ -189,13 +227,27 @@ function slotTransform(slot: number): { position: Vector3; rotation: Quaternion 
   // Faced outward (local +Z along `outward`), then leaned back onto the slope.
   const yaw = Quaternion.fromEulerDegrees(0, (spot.angle * 180) / Math.PI, 0)
   const tilt = Quaternion.fromEulerDegrees((-CONE_TILT * 180) / Math.PI, 0, 0)
-  return { position, rotation: Quaternion.multiply(yaw, tilt) }
+  // And turned a little on itself, as if hung by hand.
+  const roll = Quaternion.fromEulerDegrees(0, 0, (spot.roll * 180) / Math.PI)
+  return { position, rotation: Quaternion.multiply(yaw, Quaternion.multiply(tilt, roll)) }
 }
 
-function buildCard(slot: number, address: string): CardVisual {
-  const { position, rotation } = slotTransform(slot)
+/** Hangs the card on its spot at this size; only when either changed. */
+function placeCard(visual: CardVisual, spot: WishSpot, scale: number): void {
+  const placed = `${spot.height}|${spot.angle}|${spot.roll}|${scale}`
+  if (visual.placed === placed) return
+  visual.placed = placed
+  const { position, rotation } = spotTransform(spot)
+  const transform = Transform.getMutable(visual.root)
+  transform.position = position
+  transform.rotation = rotation
+  transform.scale = Vector3.create(scale, scale, scale)
+}
+
+function buildCard(address: string): CardVisual {
   const root = engine.addEntity()
-  Transform.create(root, { parent: tree ?? undefined, position, rotation })
+  // Hung on its spot by placeCard.
+  Transform.create(root, { parent: tree ?? undefined })
 
   const back = engine.addEntity()
   Transform.create(back, { parent: root, scale: Vector3.create(CARD_WIDTH_METERS, CARD_HEIGHT_METERS, 1) })
@@ -211,7 +263,7 @@ function buildCard(slot: number, address: string): CardVisual {
   MeshRenderer.setPlane(photo, PHOTO_UVS)
 
   // The click comes with the name, in syncCards.
-  return { root, back, photo, address, name: null, color: -1, face: false }
+  return { root, back, photo, address, name: null, color: -1, face: false, placed: '' }
 }
 
 function setPhoto(visual: CardVisual): void {
@@ -230,15 +282,21 @@ function removeCard(slot: number, visual: CardVisual): void {
 /** Keeps the drawn cards in step with the server's. Cheap: only a changed card is touched. */
 function syncCards(): void {
   const seen = new Set<number>()
-  for (const [, card] of engine.getEntitiesWith(WishCard)) {
-    if (card.slot < 0 || card.slot >= WISH_SLOTS.length) continue
+  const cards = allCards()
+  // Where each hangs and how big, from how many there are: they spread out and shrink as the tree fills.
+  const layout = wishLayout(cards.length)
+  cards.forEach((card, index) => {
+    const spot = layout.spots[index]
+    // More than the tree holds: not drawn.
+    if (spot === undefined) return
     seen.add(card.slot)
     let visual = visuals.get(card.slot)
     if (visual === undefined) {
-      visual = buildCard(card.slot, card.address)
+      visual = buildCard(card.address)
       visuals.set(card.slot, visual)
       setPhoto(visual)
     }
+    placeCard(visual, spot, layout.scale)
     if (visual.address !== card.address) {
       visual.address = card.address
       setPhoto(visual)
@@ -262,7 +320,7 @@ function syncCards(): void {
         }
       )
     }
-  }
+  })
   for (const [slot, visual] of visuals) if (!seen.has(slot)) removeCard(slot, visual)
 }
 

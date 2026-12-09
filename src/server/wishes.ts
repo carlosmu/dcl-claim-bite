@@ -12,7 +12,7 @@ import { engine, Entity } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
 
 import { WISH_CARD_ENTITY_ENUM_BASE, WishCard } from '../shared/net/wish-tree-sync'
-import { cleanWishText, WISH_COLORS, WISH_SLOT_COUNT, WISH_TOO_SOON } from '../shared/wishes'
+import { cleanWishText, WISH_COLORS, WISH_MAX_WISHES, WISH_TOO_SOON } from '../shared/wishes'
 import { loadWishes, saveWishes, StoredWish } from './persistence'
 
 /** One wish (or rewrite) per wallet this often, so the tree cannot be spammed. */
@@ -63,8 +63,7 @@ function load(): void {
       loading = false
       loaded = true
       for (const wish of stored ?? []) {
-        // A record from a layout with more spots than today's would hang off the tree.
-        if (wish.slot < 0 || wish.slot >= WISH_SLOT_COUNT) continue
+        if (wish.slot < 0) continue
         const address = wish.address.toLowerCase()
         wishes.set(address, { ...wish, address })
         publish(wishes.get(address)!)
@@ -78,13 +77,14 @@ function load(): void {
     })
 }
 
-/** A free spot, picked at random so the first wishes spread over the tree; -1 when it is full. */
-function freeSlot(): number {
-  const taken = new Set<number>()
-  for (const wish of wishes.values()) taken.add(wish.slot)
-  const free: number[] = []
-  for (let slot = 0; slot < WISH_SLOT_COUNT; slot++) if (!taken.has(slot)) free.push(slot)
-  return free.length === 0 ? -1 : free[Math.floor(Math.random() * free.length)]
+/**
+ * The next wish's slot: one past the newest, so slots keep the order wishes came in. Where a card
+ * hangs is the client's to work out from that order and how many there are (shared/wishes.ts).
+ */
+function nextSlot(): number {
+  let newest = -1
+  for (const wish of wishes.values()) newest = Math.max(newest, wish.slot)
+  return newest + 1
 }
 
 /**
@@ -107,8 +107,8 @@ export function postWish(from: string, fromName: string, text: string): string |
     existing.at = now
     publish(existing)
   } else {
-    const slot = freeSlot()
-    if (slot < 0) return 'the tree is full'
+    if (wishes.size >= WISH_MAX_WISHES) return 'the tree is full'
+    const slot = nextSlot()
     const wish: StoredWish = { slot, address: from, name: fromName, text: clean, color: Math.floor(Math.random() * WISH_COLORS.length), at: now }
     wishes.set(from, wish)
     publish(wish)
