@@ -32,6 +32,21 @@ export type LoginStatus = {
 }
 
 let status: LoginStatus | null = null
+
+export type LoginAdmin = { open: boolean; enrolled: number; completed: number }
+
+/** The admin's figures, or null for everyone else (and until the server sends them). */
+let admin: LoginAdmin | null = null
+
+export function getLoginAdmin(): LoginAdmin | null {
+  return admin
+}
+
+/** ADMIN: asks for the winners; they land on the clipboard as CSV (net/campaign-link.ts copies them). */
+export function sendAdminLoginWinners(): void {
+  if (!isStateSyncronized()) return
+  room.send('adminLoginWinners', { ready: true })
+}
 /** Date.now() when the status arrived, to count today's seconds on from there. */
 let receivedAt = 0
 let sincePlatform = PLATFORM_EVERY_SECONDS
@@ -90,6 +105,10 @@ export function setupLoginCampaignLink(): void {
     }
     receivedAt = now
     if (milestone) onMilestone?.()
+  })
+
+  room.onMessage('loginCampaignAdmin', (data) => {
+    admin = { ...data }
   })
 
   engine.addSystem((dt) => {

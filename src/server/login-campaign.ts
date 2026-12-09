@@ -16,6 +16,7 @@
 import { engine } from '@dcl/sdk/ecs'
 
 import { room } from '../shared/net/protocol'
+import { isAdmin } from '../shared/admins'
 import { isLocalPreview } from '../shared/local-preview'
 import { DEBUG_LOGIN_CAMPAIGN, DEBUG_LOGIN_DAYS_DONE } from '../shared/debug-flags'
 import { readSceneEntityId } from '../shared/scene-entity'
@@ -306,6 +307,7 @@ function writeEntries(): void {
       }
       entries = { ...merged, ...entriesPending }
       for (const address of entriesRemoved) delete entries[address]
+      sendAdminsEverywhere()
       writeEntries()
     })
     .catch(() => {
@@ -344,12 +346,65 @@ function loadEntries(): void {
       entriesLoading = false
       entries = { ...(stored ?? {}), ...entriesPending }
       for (const address of entriesRemoved) delete entries[address]
+      sendAdminsEverywhere()
     })
     .catch((error) => {
       entriesLoading = false
       entriesRetryAt = clock + RETRY_SECONDS
       console.log(`[Server] ${LOGIN_CAMPAIGN_ID} entries load failed, retrying: ${error}`)
     })
+}
+
+// --- Admins -------------------------------------------------------------------------------
+
+/** The CSV goes in parts of at most this many characters, well under the 13 KB message cap. */
+const WINNERS_PART_CHARS = 8000
+
+function sendAdmin(address: string): void {
+  if (!isAdmin(address)) return
+  let enrolled = 0
+  let completed = 0
+  for (const entry of Object.values(entries ?? {})) {
+    enrolled += 1
+    if (entry.completedAt !== undefined) completed += 1
+  }
+  room.send(
+    'loginCampaignAdmin',
+    { open: isEnrolling(Date.now()), enrolled: entries === null ? -1 : enrolled, completed: entries === null ? -1 : completed },
+    { to: [address] }
+  )
+}
+
+function sendAdminsEverywhere(): void {
+  for (const address of present) sendAdmin(address)
+}
+
+function csvField(text: string): string {
+  // Quoted, and a leading formula character defused, so a name cannot run in a spreadsheet.
+  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text
+  return `"${safe.replace(/"/g, '""')}"`
+}
+
+/** The winners as CSV, in the same message as the first campaign's: the client copies it to the clipboard. */
+function sendWinners(address: string): void {
+  if (!isAdmin(address)) return
+  const rows = Object.entries(entries ?? {})
+    .filter(([, entry]) => entry.completedAt !== undefined)
+    .sort(([, a], [, b]) => (a.completedAt ?? '').localeCompare(b.completedAt ?? ''))
+    .map(([wallet, entry]) => [wallet, entry.name, entry.enrolledAt, entry.days.join(' '), entry.completedAt ?? ''].map(csvField).join(','))
+  const lines = ['address,name,enrolledAt,days,completedAt', ...rows]
+  const parts: string[] = []
+  let current = ''
+  for (const line of lines) {
+    if (current.length + line.length + 1 > WINNERS_PART_CHARS && current !== '') {
+      parts.push(current)
+      current = ''
+    }
+    current += `${line}\n`
+  }
+  parts.push(current)
+  parts.forEach((csv, part) => room.send('campaignWinners', { part, parts: parts.length, csv }, { to: [address] }))
+  console.log(`[Server] ${LOGIN_CAMPAIGN_ID}: sent ${rows.length} winners to admin ${address}`)
 }
 
 // --- Called by economy.ts -----------------------------------------------------------------
@@ -359,6 +414,7 @@ export function loginArrive(address: string, name: string): void {
   if (name !== '') names.set(address, name)
   if (progress.has(address)) sendStatus(address)
   else beginLoad(address)
+  sendAdmin(address)
 }
 
 export function loginLeave(address: string): void {
@@ -438,6 +494,16 @@ export function setupLoginCampaign(): void {
     if (!context) return
     mobile.set(context.from, data.mobile === true)
     sendStatus(context.from)
+    // Also the hello an admin's figures wait for: the arrival's copy may have gone out too early.
+    sendAdmin(context.from)
+  })
+  room.onMessage('adminLoginWinners', (_data, context) => {
+    if (!context) return
+    if (!isAdmin(context.from)) {
+      console.log(`[Server] ${context.from} asked for the login campaign winners and is not an admin`)
+      return
+    }
+    sendWinners(context.from)
   })
   engine.addSystem(update, undefined, 'server:login-campaign')
 }

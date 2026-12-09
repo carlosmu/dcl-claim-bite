@@ -60,6 +60,9 @@ export const Messages = {
   /** "My client is (or is not) a phone." Sent now and then: the "Play 3 Days" campaign (shared/login-campaign.ts) only counts mobile time. */
   loginCampaignPlatform: Schemas.Map({ mobile: Schemas.Boolean }),
 
+  /** ADMIN: "send me the 'Play 3 Days' campaign's winners." Answered with `campaignWinners`, like the first campaign's. Refused unless in shared/admins.ts. */
+  adminLoginWinners: Schemas.Map({ ready: Schemas.Boolean }),
+
   /** "I have seen this news" (CLIENT_NEWS): the announcement is not shown again. */
   seenNews: Schemas.Map({ id: Schemas.String }),
 
@@ -251,6 +254,9 @@ export const Messages = {
   // Server -> one client: where they stand in the "Play 3 Days" campaign (shared/login-campaign.ts).
   // Sent on each platform report, when a day is done and when the phase changes. `phase` is a
   // LoginPhase; `seconds` is today's time so far. The times are ms from the moment it was sent.
+  // Server -> admins only: the "Play 3 Days" campaign's figures for the admin row. -1 while the list is not read yet.
+  loginCampaignAdmin: Schemas.Map({ open: Schemas.Boolean, enrolled: Schemas.Number, completed: Schemas.Number }),
+
   loginCampaignStatus: Schemas.Map({
     phase: Schemas.String,
     days: Schemas.Number,

@@ -127,7 +127,7 @@ import { claimCompensation, closeCompensation, CompensationOffer, getCompensatio
 import { canEscapeMaintenance, closeServerOutdated, didRejoinFail, getRejoinReason, getUpdateScreen, isMaintenanceOn, isRejoining, rejoinWorld } from './ui/server-outdated'
 import { isAdmin } from './shared/admins'
 import { getCampaignAdmin, getCampaignStatus, getWinnersCopied, onCampaignMilestone, sendAdminCampaignWinners } from './net/campaign-link'
-import { formatLoginClock, getLoginStatus, LoginStatus, onLoginMilestone } from './net/login-campaign-link'
+import { formatLoginClock, getLoginAdmin, getLoginStatus, LoginStatus, onLoginMilestone, sendAdminLoginWinners } from './net/login-campaign-link'
 import { getPlayer } from '@dcl/sdk/players'
 import { isLocalPreview } from './shared/local-preview'
 import { isOwnStaffPlateHidden, toggleOwnStaffPlate } from './player/nametags'
@@ -1313,15 +1313,18 @@ const autoMiningRow = () => {
 /** How long the button says COPIED after the winners land on the clipboard. */
 const WINNERS_COPIED_MS = 3000
 
+/** The first campaign's admin row (figures and COPY WINNERS). Hidden for now: it is over. */
+const SHOW_CREDITS_ADMIN_ROW = false
+
 const adminCampaignRow = () => {
     const campaign = getCampaignAdmin()
-    if (!amAdmin() || campaign === null) return null
+    if (!SHOW_CREDITS_ADMIN_ROW || !amAdmin() || campaign === null) return null
     const known = campaign.reserved >= 0
     // Two lines, each its own label: the state, then the figures. One label with a line break ran its second line under the button.
     const state = `Credits ${campaign.open ? 'OPEN' : 'closed'}`
     const figures = known ? `${campaign.reserved} reserved · ${campaign.claimed}/${campaign.softCap} won` : 'reading...'
     const copied = getWinnersCopied()
-    const justCopied = Date.now() - copied.at < WINNERS_COPIED_MS
+    const justCopied = lastWinnersButton === 'credits' && Date.now() - copied.at < WINNERS_COPIED_MS
     return (
         <UiEntity key="campaign" uiTransform={{ width: '100%', flexDirection: 'column', margin: { top: FEEDBACK_MENU_GAP } }}>
             <Label value={state} fontSize={14} color={MUTED_COLOR} textAlign="middle-center" textWrap="nowrap" uiTransform={{ width: '100%', height: 20, flexShrink: 0 }} />
@@ -1338,10 +1341,53 @@ const adminCampaignRow = () => {
                     borderColor: BANK_TRIM
                 }}
                 uiBackground={{ color: STEP_BUTTON_COLOR }}
-                onMouseDown={() => sendAdminCampaignWinners()}
+                onMouseDown={() => {
+                    lastWinnersButton = 'credits'
+                    sendAdminCampaignWinners()
+                }}
             >
                 <UiEntity uiTransform={{ width: 28, height: 28, margin: { right: 8 }, flexShrink: 0 }} uiBackground={iconBackground(ICON_CREDITS)} />
                 <BitmapText value={justCopied ? `COPIED ${copied.count}` : 'COPY WINNERS'} fontSize={22} color={Color4.White()} />
+            </UiEntity>
+        </UiEntity>
+    )
+}
+
+// The "Play 3 Days" campaign (server/login-campaign.ts): its figures and its own COPY WINNERS. Both
+// buttons share the clipboard message, so COPIED shows on the one last pressed.
+let lastWinnersButton: 'credits' | 'login' = 'credits'
+
+const adminLoginRow = () => {
+    const login = getLoginAdmin()
+    if (!amAdmin() || login === null) return null
+    const known = login.enrolled >= 0
+    const state = `3 Days ${login.open ? 'OPEN' : 'closed'}`
+    const figures = known ? `${login.enrolled} enrolled · ${login.completed} won` : 'reading...'
+    const copied = getWinnersCopied()
+    const justCopied = lastWinnersButton === 'login' && Date.now() - copied.at < WINNERS_COPIED_MS
+    return (
+        <UiEntity key="login-campaign" uiTransform={{ width: '100%', flexDirection: 'column', margin: { top: FEEDBACK_MENU_GAP } }}>
+            <Label value={state} fontSize={14} color={MUTED_COLOR} textAlign="middle-center" textWrap="nowrap" uiTransform={{ width: '100%', height: 20, flexShrink: 0 }} />
+            <Label value={figures} fontSize={14} color={MUTED_COLOR} textAlign="middle-center" textWrap="nowrap" uiTransform={{ width: '100%', height: 20, flexShrink: 0, margin: { bottom: 6 } }} />
+            <UiEntity
+                uiTransform={{
+                    width: '100%',
+                    height: FEEDBACK_MENU_ROW_HEIGHT,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    borderRadius: 8,
+                    borderWidth: 2,
+                    borderColor: BANK_TRIM
+                }}
+                uiBackground={{ color: STEP_BUTTON_COLOR }}
+                onMouseDown={() => {
+                    lastWinnersButton = 'login'
+                    sendAdminLoginWinners()
+                }}
+            >
+                <UiEntity uiTransform={{ width: 28, height: 28, margin: { right: 8 }, flexShrink: 0 }} uiBackground={iconBackground(ICON_CREDITS)} />
+                <BitmapText value={justCopied ? `COPIED ${copied.count}` : 'MOBILE WINNERS'} fontSize={22} color={Color4.White()} />
             </UiEntity>
         </UiEntity>
     )
@@ -5376,6 +5422,7 @@ const feedbackMenu = () => (
         {adminMaintenanceRow()}
         {autoMiningRow()}
         {adminCampaignRow()}
+        {adminLoginRow()}
         {feedbackMenuBuild()}
     </UiEntity>
 )
