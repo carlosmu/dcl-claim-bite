@@ -8,7 +8,7 @@
 import { engine } from '@dcl/sdk/ecs'
 
 import { hasWallet } from '../net/economy-link'
-import { isServerOnline } from '../net/server-link'
+import { getSecondsSinceHeartbeat, getServerTick, isServerOnline } from '../net/server-link'
 import { noteConnectionLost } from './server-outdated'
 
 /**
@@ -26,6 +26,13 @@ function watchConnection(dt: number): void {
   offlineFor = isServerOnline() ? 0 : offlineFor + dt
   withoutWalletFor = hasWallet() ? 0 : withoutWalletFor + dt
   if (offlineFor >= OFFLINE_SECONDS || withoutWalletFor >= NO_WALLET_SECONDS) {
+    // What tripped it, for reading the explorer console after a player reports the screen.
+    const reason = offlineFor >= OFFLINE_SECONDS ? 'no heartbeat' : 'no wallet'
+    console.log(
+      `[ConnectionWatch] connection lost (${reason}) at ${new Date().toISOString()}: ` +
+        `offline ${offlineFor.toFixed(1)}s, no wallet ${withoutWalletFor.toFixed(1)}s, ` +
+        `last tick ${getServerTick()} ${getSecondsSinceHeartbeat().toFixed(1)}s ago, wallet ${hasWallet() ? 'yes' : 'no'}`
+    )
     offlineFor = 0
     withoutWalletFor = 0
     noteConnectionLost()

@@ -17,6 +17,11 @@ export function getServerTick(): number {
   return lastTick
 }
 
+/** Seconds since the tick last moved (or since the scene started, before the first one). */
+export function getSecondsSinceHeartbeat(): number {
+  return sinceLastChange
+}
+
 /** False until the first heartbeat lands, and again once one stops arriving. */
 export function isServerOnline(): boolean {
   return everSeen && sinceLastChange < HEARTBEAT_TIMEOUT_SECONDS
