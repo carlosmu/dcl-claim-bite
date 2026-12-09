@@ -55,8 +55,8 @@ export const COMPENSATIONS: readonly Compensation[] = [
   // 2026-11-27: a gift from the owner, paid through the bank's screen.
   { id: 'gift-2026-11-27', address: '0x60d2b7bc992c88351b00e03e624bbc900078946e', coins: 100, date: 'November 27' },
 
-  // 2026-12-09: sold their Ranch to the bank (paid 1500) and regretted it, before selling could be undone. 2000 coins, as the bank.
-  { id: 'ranch-sale-2026-12-09', address: '0x57d1721f6223eb434e20f5b4a88e494008ea0542', coins: 2000, date: 'December 9', kind: 'homeSale' }
+  // 2026-12-09: sold their Ranch to the bank (paid 1500) and regretted it, before selling could be undone. 1500 coins, as the bank.
+  { id: 'ranch-sale-2026-12-09', address: '0x57d1721f6223eb434e20f5b4a88e494008ea0542', coins: 1500, date: 'December 9', kind: 'homeSale' }
 ]
 
 /** The compensations meant for this wallet, in list order. */
