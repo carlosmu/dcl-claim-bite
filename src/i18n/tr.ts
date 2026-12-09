@@ -66,6 +66,9 @@ export const tr: Strings = {
     'comp.bankApology': '{date} tarihinde bankanın defterlerindeki bir hata yüzünden para kaybettiğini biliyoruz. Özür dileriz! Telafi olarak işte {coins} madeni para.',
     'comp.homeSaleHeading': 'BANKADAN BİR DESTEK!',
     'comp.homeSaleApology': '{date} tarihinde evini bankaya sattığını ve pişman olduğunu biliyoruz. Geri alman için işte {coins} jeton.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{day} {month}',
+    'date.months': 'Ocak,Şubat,Mart,Nisan,Mayıs,Haziran,Temmuz,Ağustos,Eylül,Ekim,Kasım,Aralık',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland’i tamamen kapat.',

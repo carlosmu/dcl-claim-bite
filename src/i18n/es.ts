@@ -64,6 +64,9 @@ export const es: Strings = {
     'comp.bankApology': 'Sabemos que perdiste monedas el {date} por un error en los libros del banco. ¡Lo sentimos! Aquí tienes {coins} monedas para compensarlo.',
     'comp.homeSaleHeading': '¡UNA AYUDA DEL BANCO!',
     'comp.homeSaleApology': 'Sabemos que el {date} le vendiste tu hogar al banco y te arrepentiste. Aquí tienes {coins} monedas para ayudarte a recuperarlo.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{day} de {month}',
+    'date.months': 'enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre',
 
     // Update / reconnect screens
     'update.step1': '1. Cierra Decentraland por completo.',

@@ -65,7 +65,10 @@ export const vi: Strings = {
     'comp.casinoApology': 'Ngày {date}, máy đánh bạc bị kẹt giữa lượt quay của bạn. Xin lỗi nhé! Đây là {coins} xu để bù lại.',
     'comp.bankApology': 'Chúng tôi biết bạn đã mất xu vào ngày {date} vì một lỗi trong sổ sách ngân hàng. Xin lỗi nhé! Đây là {coins} xu để bù lại.',
     'comp.homeSaleHeading': 'MỘT CHÚT HỖ TRỢ TỪ NGÂN HÀNG!',
-    'comp.homeSaleApology': 'Chúng tôi biết bạn đã bán nhà cho ngân hàng vào {date} rồi hối tiếc. Đây là {coins} xu để giúp bạn lấy lại.',
+    'comp.homeSaleApology': 'Chúng tôi biết bạn đã bán nhà cho ngân hàng vào ngày {date} rồi hối tiếc. Đây là {coins} xu để giúp bạn lấy lại.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{day} tháng {month}',
+    'date.months': '1,2,3,4,5,6,7,8,9,10,11,12',
 
     // Update / reconnect screens
     'update.step1': '1. Thoát hẳn Decentraland.',

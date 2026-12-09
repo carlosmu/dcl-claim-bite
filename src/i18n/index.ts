@@ -140,6 +140,18 @@ export function t(key: StringKey, vars?: Record<string, string | number>): strin
     return text
 }
 
+/**
+ * A day as the current language writes it ("December 9", "9 de diciembre", "12月9日"), from an
+ * ISO date (`2026-12-09`). Anything else is returned as it came, so old free-text dates still show.
+ */
+export function formatDate(iso: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+    if (match === null) return iso
+    const month = t('date.months').split(',')[Number(match[2]) - 1]
+    if (month === undefined) return iso
+    return t('date.dayMonth', { day: Number(match[3]), month })
+}
+
 // --- Hover texts ---------------------------------------------------------------------------
 //
 // A hover text is written once, into the entity's PointerEvents, when the click is registered:

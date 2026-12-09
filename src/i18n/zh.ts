@@ -66,6 +66,9 @@ export const zh: Strings = {
     'comp.bankApology': '我们知道你在 {date} 因银行账目错误损失了金币。非常抱歉！这里有 {coins} 金币作为补偿。',
     'comp.homeSaleHeading': '银行送来的帮助！',
     'comp.homeSaleApology': '我们知道你在 {date} 把你的家卖给了银行，之后后悔了。这里有 {coins} 金币，帮你把它买回来。',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{month}{day}日',
+    'date.months': '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
 
     // Update / reconnect screens
     'update.step1': '1. 完全关闭 Decentraland。',

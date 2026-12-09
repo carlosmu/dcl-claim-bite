@@ -66,6 +66,9 @@ export const en = {
     'comp.bankApology': "We know you lost coins on {date} because of a mix-up in the bank's ledger. Sorry about that! Here are {coins} coins to make up for it.",
     'comp.homeSaleHeading': 'A HAND FROM THE BANK!',
     'comp.homeSaleApology': 'We know you sold your home to the bank on {date} and regretted it. Here are {coins} coins to help you get it back.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{month} {day}',
+    'date.months': 'January,February,March,April,May,June,July,August,September,October,November,December',
 
     // Update / reconnect screens
     'update.step1': '1. Close Decentraland completely.',

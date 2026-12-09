@@ -68,7 +68,10 @@ export const ru: Strings = {
     'comp.casinoApology': '{date} игровой автомат застрял посреди твоей игры. Извини! Вот {coins} монет в качестве компенсации.',
     'comp.bankApology': 'Мы знаем, что {date} ты потерял монеты из-за ошибки в банковских книгах. Извини! Вот {coins} монет в качестве компенсации.',
     'comp.homeSaleHeading': 'ПОМОЩЬ ОТ БАНКА!',
-    'comp.homeSaleApology': 'Мы знаем, что {date} вы продали своё жильё банку и пожалели об этом. Вот {coins} монет, чтобы помочь вам вернуть его.',
+    'comp.homeSaleApology': 'Мы знаем, что {date} ты продал своё жильё банку и пожалел об этом. Вот {coins} монет, чтобы помочь тебе вернуть его.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{day} {month}',
+    'date.months': 'января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря',
 
     // Update / reconnect screens
     'update.step1': '1. Полностью закрой Decentraland.',

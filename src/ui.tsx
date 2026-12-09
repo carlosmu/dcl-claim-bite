@@ -136,7 +136,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { isLocalPreview } from './shared/local-preview'
 import { isOwnStaffPlateHidden, toggleOwnStaffPlate } from './player/nametags'
 import { quotedRate, secondsToRecover } from './shared/state/market'
-import { getLanguage, itemBenefit, itemName, noteBody, noteSender, rewardText, t, upper } from './i18n'
+import { formatDate, getLanguage, itemBenefit, itemName, noteBody, noteSender, rewardText, t, upper } from './i18n'
 import { flagIcon, LANGUAGE_LIST_WIDTH, languageColumns } from './ui/language-selector'
 import { BitmapText, gameFontSrc } from './ui/bitmap-text'
 import { introScreen } from './ui/intro-screen'
@@ -1027,10 +1027,10 @@ const compensationPanel = (offer: CompensationOffer) => {
         ? { icon: SLOT_SYMBOL_ICONS.bell, title: t('slots.title'), caption: t('comp.casinoCaption'), heading: t('comp.casinoHeading') }
         : { icon: ICON_BANK, title: t('bank.title'), caption: t('comp.bankCaption'), heading: offer.kind === 'homeSale' ? t('comp.homeSaleHeading') : t('comp.bankHeading') }
     const apology = casino
-        ? t('comp.casinoApology', { date: offer.date, coins: offer.coins })
+        ? t('comp.casinoApology', { date: formatDate(offer.date), coins: offer.coins })
         : offer.kind === 'homeSale'
-          ? t('comp.homeSaleApology', { date: offer.date, coins: offer.coins })
-          : t('comp.bankApology', { date: offer.date, coins: offer.coins })
+          ? t('comp.homeSaleApology', { date: formatDate(offer.date), coins: offer.coins })
+          : t('comp.bankApology', { date: formatDate(offer.date), coins: offer.coins })
 
     return (
         <UiEntity

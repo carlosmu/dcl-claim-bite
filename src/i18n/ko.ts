@@ -67,6 +67,9 @@ export const ko: Strings = {
     'comp.bankApology': '{date}에 은행 장부 실수로 코인을 잃으신 걸 알고 있어요. 죄송해요! 보상으로 {coins} 코인을 드려요.',
     'comp.homeSaleHeading': '은행이 드리는 도움!',
     'comp.homeSaleApology': '{date}에 집을 은행에 팔고 후회하신 걸 알아요. 다시 되찾을 수 있도록 {coins}코인을 드려요.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{month} {day}일',
+    'date.months': '1월,2월,3월,4월,5월,6월,7월,8월,9월,10월,11월,12월',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland를 완전히 종료하세요.',

@@ -64,6 +64,9 @@ export const nl: Strings = {
     'comp.bankApology': 'We weten dat je op {date} munten bent kwijtgeraakt door een fout in de boeken van de bank. Sorry daarvoor! Hier zijn {coins} munten om het goed te maken.',
     'comp.homeSaleHeading': 'EEN STEUNTJE VAN DE BANK!',
     'comp.homeSaleApology': 'We weten dat je op {date} je woning aan de bank hebt verkocht en er spijt van kreeg. Hier zijn {coins} munten om hem terug te krijgen.',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{day} {month}',
+    'date.months': 'januari,februari,maart,april,mei,juni,juli,augustus,september,oktober,november,december',
 
     // Update / reconnect screens
     'update.step1': '1. Sluit Decentraland helemaal af.',

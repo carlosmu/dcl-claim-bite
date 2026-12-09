@@ -67,6 +67,9 @@ export const ja: Strings = {
     'comp.bankApology': '{date}、銀行の帳簿の手違いでコインを失ったことを把握しています。ごめんなさい！お詫びに {coins} コインをどうぞ。',
     'comp.homeSaleHeading': '銀行からの手助け！',
     'comp.homeSaleApology': '{date}に家を銀行に売って後悔したことを知っています。取り戻すための {coins} コインをどうぞ。',
+    // A day of the year (formatDate): the order, and the twelve months as the order needs them.
+    'date.dayMonth': '{month}{day}日',
+    'date.months': '1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月',
 
     // Update / reconnect screens
     'update.step1': '1. Decentraland を完全に終了する。',
