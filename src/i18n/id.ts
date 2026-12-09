@@ -444,6 +444,17 @@ export const id: Strings = {
     'claim.creditsEnds': 'Berakhir dalam',
 
     'claim.creditsStarts': 'Dimulai dalam',
+    'obj.loginDay': 'Misi Hari {day}: Main {minutes} mnt',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'Hari {day} selesai!',
+    'obj.loginComeBack': 'Kembali besok · {days}/{needed} hari',
+    'obj.loginComplete': 'Tantangan selesai!',
+    'obj.loginDelivery': 'Kredit dikirim dalam minggu ini',
+    'claim.loginName': 'Main {needed} Hari, Dapat Hadiah!',
+    'claim.loginDesc': 'Dapatkan {credits} Kredit Marketplace dengan bermain di {needed} hari berbeda dalam seminggu',
+    'claim.loginDayCard': 'Hari {day}: main {minutes} mnt',
+    'claim.loginExpired': 'Waktu habis',
+    'claim.loginFoot': 'Pemain baru di ponsel · kredit dikirim minggu ini',
     'action.inProgress': 'BERJALAN',
     'action.reserved': 'DIPESAN',
 

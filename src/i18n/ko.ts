@@ -446,6 +446,17 @@ export const ko: Strings = {
     'claim.creditsEnds': '종료까지',
 
     'claim.creditsStarts': '시작까지',
+    'obj.loginDay': '{day}일차 퀘스트: {minutes}분 플레이',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': '{day}일차 완료!',
+    'obj.loginComeBack': '내일 다시 와요 · {days}/{needed}일',
+    'obj.loginComplete': '챌린지 완료!',
+    'obj.loginDelivery': '크레딧은 이번 주 중에 지급돼요',
+    'claim.loginName': '{needed}일 플레이하고 보상 받기!',
+    'claim.loginDesc': '일주일 안에 서로 다른 {needed}일 동안 플레이하고 마켓플레이스 크레딧 {credits}개를 받으세요',
+    'claim.loginDayCard': '{day}일차: {minutes}분 플레이',
+    'claim.loginExpired': '시간 종료',
+    'claim.loginFoot': '모바일 신규 플레이어 · 이번 주 중 지급',
     'action.inProgress': '진행 중',
     'action.reserved': '예약됨',
 

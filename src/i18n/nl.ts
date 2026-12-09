@@ -443,6 +443,17 @@ export const nl: Strings = {
     'claim.creditsEnds': 'Eindigt over',
 
     'claim.creditsStarts': 'Begint over',
+    'obj.loginDay': 'Dag {day}-missie: Speel {minutes} min',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'Dag {day} klaar!',
+    'obj.loginComeBack': 'Kom morgen terug · {days}/{needed} dagen',
+    'obj.loginComplete': 'Uitdaging voltooid!',
+    'obj.loginDelivery': 'Credits volgen in de loop van de week',
+    'claim.loginName': 'Speel {needed} dagen, word betaald!',
+    'claim.loginDesc': 'Verdien {credits} Marketplace-credits door op {needed} verschillende dagen binnen een week te spelen',
+    'claim.loginDayCard': 'Dag {day}: speel {minutes} min',
+    'claim.loginExpired': 'De tijd is om',
+    'claim.loginFoot': 'Nieuwe mobiele spelers · credits in de loop van de week',
     'action.inProgress': 'BEZIG',
     'action.reserved': 'GERESERVEERD',
 

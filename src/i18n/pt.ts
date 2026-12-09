@@ -443,6 +443,17 @@ export const pt: Strings = {
     'claim.creditsEnds': 'Termina em',
 
     'claim.creditsStarts': 'Começa em',
+    'obj.loginDay': 'Missão Dia {day}: Jogue {minutes} min',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'Dia {day} concluído!',
+    'obj.loginComeBack': 'Volte amanhã · {days}/{needed} dias',
+    'obj.loginComplete': 'Desafio concluído!',
+    'obj.loginDelivery': 'Créditos enviados durante a semana',
+    'claim.loginName': 'Jogue {needed} dias e ganhe!',
+    'claim.loginDesc': 'Ganhe {credits} créditos do Marketplace jogando em {needed} dias diferentes em uma semana',
+    'claim.loginDayCard': 'Dia {day}: jogue {minutes} min',
+    'claim.loginExpired': 'O tempo acabou',
+    'claim.loginFoot': 'Novos jogadores no celular · créditos durante a semana',
     'action.inProgress': 'EM ANDAMENTO',
     'action.reserved': 'RESERVADO',
 

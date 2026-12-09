@@ -445,6 +445,17 @@ export const zh: Strings = {
     'claim.creditsEnds': '剩余时间',
 
     'claim.creditsStarts': '距离开始',
+    'obj.loginDay': '第{day}天任务：玩{minutes}分钟',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': '第{day}天完成！',
+    'obj.loginComeBack': '明天再来 · {days}/{needed} 天',
+    'obj.loginComplete': '挑战完成！',
+    'obj.loginDelivery': '积分将在本周内发放',
+    'claim.loginName': '玩{needed}天，赢奖励！',
+    'claim.loginDesc': '一周内在{needed}个不同的日子游玩，赢取{credits}个Marketplace积分',
+    'claim.loginDayCard': '第{day}天：玩{minutes}分钟',
+    'claim.loginExpired': '时间到了',
+    'claim.loginFoot': '移动端新玩家 · 积分本周内发放',
     'action.inProgress': '进行中',
     'action.reserved': '已预约',
 

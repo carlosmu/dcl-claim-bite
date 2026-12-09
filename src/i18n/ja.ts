@@ -446,6 +446,17 @@ export const ja: Strings = {
     'claim.creditsEnds': '終了まで',
 
     'claim.creditsStarts': '開始まで',
+    'obj.loginDay': '{day}日目のクエスト：{minutes}分プレイ',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': '{day}日目クリア！',
+    'obj.loginComeBack': 'また明日来てね · {days}/{needed}日',
+    'obj.loginComplete': 'チャレンジ達成！',
+    'obj.loginDelivery': 'クレジットは今週中に届きます',
+    'claim.loginName': '{needed}日遊んで報酬ゲット！',
+    'claim.loginDesc': '1週間のうち{needed}日遊んで、Marketplaceクレジットを{credits}獲得しよう',
+    'claim.loginDayCard': '{day}日目：{minutes}分プレイ',
+    'claim.loginExpired': '時間切れ',
+    'claim.loginFoot': 'モバイルの新規プレイヤー限定 · 今週中にお届け',
     'action.inProgress': '進行中',
     'action.reserved': '予約済み',
 

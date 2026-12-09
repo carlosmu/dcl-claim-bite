@@ -38,6 +38,7 @@ import { getMiningStatus } from '../mining/rocks'
 import { itemName, noteSender, StringKey, t } from '../i18n'
 import { isPlaying } from '../world/game-phase'
 import { getCampaignStatus } from '../net/campaign-link'
+import { formatLoginClock, getLoginStatus } from '../net/login-campaign-link'
 import { DEBUG_SHOW_ALL_NOTIFICATIONS, DEBUG_TAILOR_HINT_ALWAYS } from '../shared/debug-flags'
 import { RewardCampaign, rewardCampaignsAt, TailorBodyPart, tailorNewsId } from '../shared/rewards'
 import { canBuyTailorItem, isTailorItemSoldOut, isTailorShopPanelOpen, tailorItemCount } from '../tailor-shop/tailor-shop'
@@ -73,6 +74,8 @@ export type Objective = {
   /** 0–1 when the objective has a measurable goal; null otherwise. */
   progress: number | null
   alert: boolean
+  /** A ticked box before the message: today's goal is met. */
+  checked?: boolean
 }
 
 /** Under this share of the tank the fuel counts as low — the same line the M.U.L.E. panel blinks at. */
@@ -293,7 +296,27 @@ function candidates(): Objective[] {
 
   // The Marketplace Credits campaign, while it is open (net/campaign-link.ts). Not shown on its last
   // day to someone who has not reserved: day 2 would never come.
-  const campaign = getCampaignStatus()
+  // The "Play 3 Days" campaign (net/login-campaign-link.ts) takes the same entry while it applies.
+  const login = getLoginStatus()
+  if (login !== null && login.phase !== 'expired') {
+    const title = t('obj.credits')
+    const minutes = Math.max(1, Math.round(login.goalSeconds / 60))
+    if (login.phase === 'done') {
+      list.push({ id: CREDITS_ID, title, message: t('obj.loginComplete'), detail: t('obj.loginDelivery'), progress: null, alert: false })
+    } else if (login.todayDone) {
+      list.push({ id: CREDITS_ID, title, message: t('obj.loginDayDone', { day: login.days }), detail: t('obj.loginComeBack', { days: login.days, needed: login.needed }), progress: null, alert: false, checked: true })
+    } else {
+      list.push({
+        id: CREDITS_ID,
+        title,
+        message: t('obj.loginDay', { day: login.days + 1, minutes }),
+        detail: t('obj.loginSeconds', { seconds: formatLoginClock(login.seconds), goal: formatLoginClock(login.goalSeconds) }),
+        progress: login.seconds / login.goalSeconds,
+        alert: false
+      })
+    }
+  }
+  const campaign = login === null ? getCampaignStatus() : null
   if (campaign !== null && campaign.phase !== 'late' && campaign.phase !== 'off' && campaign.phase !== 'soon') {
     const { goal: rocksGoal, credits } = campaign
     const title = t('obj.credits')

@@ -127,6 +127,7 @@ import { claimCompensation, closeCompensation, CompensationOffer, getCompensatio
 import { canEscapeMaintenance, closeServerOutdated, didRejoinFail, getRejoinReason, getUpdateScreen, isMaintenanceOn, isRejoining, rejoinWorld } from './ui/server-outdated'
 import { isAdmin } from './shared/admins'
 import { getCampaignAdmin, getCampaignStatus, getWinnersCopied, onCampaignMilestone, sendAdminCampaignWinners } from './net/campaign-link'
+import { formatLoginClock, getLoginStatus, LoginStatus, onLoginMilestone } from './net/login-campaign-link'
 import { getPlayer } from '@dcl/sdk/players'
 import { isLocalPreview } from './shared/local-preview'
 import { isOwnStaffPlateHidden, toggleOwnStaffPlate } from './player/nametags'
@@ -150,6 +151,8 @@ export function setupUi() {
     setupObjective()
     // Completing a day of the credits quest shows where it stands: the Claim Office, on Credits.
     onCampaignMilestone(openCreditsRewards)
+    // The same for the "Play 3 Days" campaign: the day's box shows ticked.
+    onLoginMilestone(openCreditsRewards)
 
     // No screen inset: the SDK's default ('device') pulls the whole UI in by the phone's safe
     // margins. The game is landscape and everything sits in the centred column, where no notch
@@ -2327,7 +2330,74 @@ const creditsDayCard = (done: boolean, label: string, status: string, statusColo
     </UiEntity>
 )
 
+// The "Play 3 Days" campaign (shared/login-campaign.ts) takes the Credits tab while the player is in
+// it: the same layout, one card per day to play, ticked as each is done.
+function loginCreditsDetail(login: LoginStatus): Detail {
+    const now = Date.now()
+    const { credits, needed, days } = login
+    const minutes = Math.max(1, Math.round(login.goalSeconds / 60))
+    const completed = t('claim.creditsCompleted')
+    const cards: ReactEcs.JSX.Element[] = []
+    for (let index = 0; index < needed; index++) {
+        const done = index < days
+        let status = t('claim.creditsLaterDay')
+        let color = BANK_GOLD_LIGHT
+        if (done) {
+            status = completed
+            color = GIFT_DONE_COLOR
+        } else if (login.phase === 'expired') {
+            status = t('claim.loginExpired')
+            color = SHORT_COLOR
+        } else if (index === days && !login.todayDone) {
+            status = t('obj.loginSeconds', { seconds: formatLoginClock(login.seconds), goal: formatLoginClock(login.goalSeconds) })
+        } else if (index === days) {
+            status = capitalised(t('claim.creditsOpensIn', { time: creditsCountdown(login.nextDayAt - now) }))
+        }
+        cards.push(creditsDayCard(done, t('claim.loginDayCard', { day: index + 1, minutes }), status, color, index === 0))
+    }
+
+    const finished = login.phase === 'done'
+    const body = (
+        <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', margin: { top: 10 } }}>
+            <UiEntity uiTransform={{ width: '35%', flexDirection: 'column', alignItems: 'center', padding: { right: 12 } }}>
+                <UiEntity uiTransform={{ width: CREDITS_REWARD_ICON, height: CREDITS_REWARD_ICON, flexShrink: 0 }} uiBackground={iconBackground(ICON_CREDITS)} />
+                <BitmapText value={t('claim.creditsAmount', { credits })} fontSize={34} color={BANK_GOLD_LIGHT} />
+                <UiEntity uiTransform={{ width: '80%', height: 2, margin: { top: 8, bottom: 6 } }} uiBackground={{ color: BANK_TRIM }} />
+                {finished ? (
+                    <Label value={t('obj.loginDelivery')} fontSize={14} color={GIFT_DONE_COLOR} textAlign="middle-center" textWrap="wrap" uiTransform={{ width: '100%', minHeight: 40 }} />
+                ) : login.phase === 'expired' ? (
+                    <Label value={t('claim.loginExpired')} fontSize={16} color={SHORT_COLOR} textAlign="middle-center" textWrap="nowrap" uiTransform={{ height: 24 }} />
+                ) : (
+                    <UiEntity uiTransform={{ flexDirection: 'column', alignItems: 'center' }}>
+                        <Label value={t('claim.creditsEnds')} fontSize={14} color={BANK_CAPTION} textAlign="middle-center" textWrap="nowrap" uiTransform={{ height: 20 }} />
+                        <BitmapText value={creditsCountdown(login.deadlineAt - now)} fontSize={24} color={BANK_CREAM} />
+                    </UiEntity>
+                )}
+            </UiEntity>
+            <UiEntity uiTransform={{ width: '65%', flexDirection: 'column' }}>{cards}</UiEntity>
+        </UiEntity>
+    )
+
+    let action: Action
+    if (finished) action = { label: t('action.claimed'), kind: 'equipped' }
+    else if (login.phase === 'expired') action = { label: t('action.locked'), kind: 'off' }
+    else action = { label: t('action.inProgress'), kind: 'off' }
+
+    return {
+        title: t('claim.loginName', { needed }),
+        description: t('claim.loginDesc', { credits, needed }),
+        icon: ICON_CREDITS,
+        stats: [],
+        notes: [],
+        actions: [storeActionButton(action)],
+        body,
+        footnote: finished ? t('obj.loginDelivery') : t('claim.loginFoot')
+    }
+}
+
 function creditsDetail(): Detail {
+    const login = getLoginStatus()
+    if (login !== null) return loginCreditsDetail(login)
     const campaign = getCampaignStatus()
     if (campaign === null) {
         return {
@@ -4678,6 +4748,9 @@ const objectiveTracker = () => {
     )
 }
 
+/** The tick before a met daily goal's message. */
+const OBJECTIVE_CHECK_SIZE = 22
+
 const objectiveCard = (objective: Objective, index: number) => {
     const credits = objective.id === CREDITS_ID
     const marginTop = index === 0 ? 0 : OBJECTIVE_GAP
@@ -4739,14 +4812,22 @@ const objectiveCard = (objective: Objective, index: number) => {
                     />
                 </UiEntity>
             </UiEntity>
-            <Label
-                value={objective.message}
-                fontSize={17}
-                color={Color4.White()}
-                textAlign="middle-left"
-                textWrap="nowrap"
-                uiTransform={{ height: 24 }}
-            />
+            <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center' }}>
+                {objective.checked === true ? (
+                    <UiEntity
+                        uiTransform={{ width: OBJECTIVE_CHECK_SIZE, height: OBJECTIVE_CHECK_SIZE, margin: { right: 6 }, flexShrink: 0 }}
+                        uiBackground={iconBackground(ICON_CHECKED)}
+                    />
+                ) : null}
+                <Label
+                    value={objective.message}
+                    fontSize={17}
+                    color={objective.checked === true ? GIFT_DONE_COLOR : Color4.White()}
+                    textAlign="middle-left"
+                    textWrap="nowrap"
+                    uiTransform={{ height: 24 }}
+                />
+            </UiEntity>
             {objective.detail !== '' ? (
                 <Label
                     value={objective.detail}

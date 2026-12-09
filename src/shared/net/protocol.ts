@@ -57,6 +57,9 @@ export const Messages = {
   /** ADMIN: "send me the Marketplace Credits campaign's winners." Answered with `campaignWinners`. Refused unless in shared/admins.ts. */
   adminCampaignWinners: Schemas.Map({ ready: Schemas.Boolean }),
 
+  /** "My client is (or is not) a phone." Sent now and then: the "Play 3 Days" campaign (shared/login-campaign.ts) only counts mobile time. */
+  loginCampaignPlatform: Schemas.Map({ mobile: Schemas.Boolean }),
+
   /** "I have seen this news" (CLIENT_NEWS): the announcement is not shown again. */
   seenNews: Schemas.Map({ id: Schemas.String }),
 
@@ -244,6 +247,21 @@ export const Messages = {
   // Server -> one admin: the winners as CSV (address,name,reservedDay,claimedDay,claimedAt), in parts
   // under the message size limit. The client joins parts 0..parts-1.
   campaignWinners: Schemas.Map({ part: Schemas.Number, parts: Schemas.Number, csv: Schemas.String }),
+
+  // Server -> one client: where they stand in the "Play 3 Days" campaign (shared/login-campaign.ts).
+  // Sent on each platform report, when a day is done and when the phase changes. `phase` is a
+  // LoginPhase; `seconds` is today's time so far. The times are ms from the moment it was sent.
+  loginCampaignStatus: Schemas.Map({
+    phase: Schemas.String,
+    days: Schemas.Number,
+    needed: Schemas.Number,
+    todayDone: Schemas.Boolean,
+    seconds: Schemas.Number,
+    goalSeconds: Schemas.Number,
+    credits: Schemas.Number,
+    msToDeadline: Schemas.Number,
+    msToNextDay: Schemas.Number
+  }),
 
   // Server -> one client: the outcome of something the player asked for, for the log and
   // for the sound. `ok` false means the request was refused.

@@ -96,6 +96,7 @@ import { isAdmin } from '../shared/admins'
 import { getGenerationId, getNewestEntity } from './generation'
 import { readSceneEntityId } from '../shared/scene-entity'
 import { campaignArrive, campaignLeave, noteCampaignRock, resetCampaignProgress, sendCampaignHello, setupCreditsCampaign } from './credits-campaign'
+import { loginArrive, loginLeave, loginPurseLoaded, resetLoginProgress, setupLoginCampaign } from './login-campaign'
 
 type Purse = {
   ore: number
@@ -288,6 +289,8 @@ function beginLoad(address: string): void {
       // includes everything the rigs dug while they were away.
       settleArrival(address, purse)
       purses.set(address, purse)
+      // The "Play 3 Days" credits campaign is for first visits only.
+      loginPurseLoaded(address, stored === null)
       sendWallet(address)
       sendMuleAway(address)
       sendRewardStatus(address)
@@ -1060,6 +1063,7 @@ function handleDebugReset(address: string): void {
   lastMinedAt.delete(address)
   tutorialPaid.delete(address)
   resetCampaignProgress(address)
+  resetLoginProgress(address)
 
   dirty.add(address)
   sendWallet(address)
@@ -1113,6 +1117,7 @@ function checkPresence(dt: number) {
     // The wallet message is sent by the load itself, once there is something true to send.
     beginLoad(address)
     campaignArrive(address)
+    loginArrive(address, displayNameOf(address))
     const purse = purses.get(address)
     if (purse !== undefined) {
       // Back while the purse was still held: the rigs were not settled while they were gone.
@@ -1138,6 +1143,7 @@ function checkPresence(dt: number) {
     lastMinedAt.delete(address)
     lastSwing.delete(address)
     campaignLeave(address)
+    loginLeave(address)
     // Written out now rather than at the next flush: leaving is exactly when a player is
     // most likely to not come back before the server stops. Then let go (releasePurse).
     if (dirty.has(address)) flushPurse(address)
@@ -2133,4 +2139,5 @@ export function setupEconomy(): void {
   setupRewardStock()
   setupCasino()
   setupCreditsCampaign()
+  setupLoginCampaign()
 }

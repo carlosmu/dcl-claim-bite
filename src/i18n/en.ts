@@ -445,6 +445,17 @@ export const en = {
     'claim.creditsEnds': 'Ends in',
 
     'claim.creditsStarts': 'Starts in',
+    'obj.loginDay': 'Day {day} Quest: Play {minutes} min',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'Day {day} done!',
+    'obj.loginComeBack': 'Come back tomorrow · {days}/{needed} days',
+    'obj.loginComplete': 'Challenge complete!',
+    'obj.loginDelivery': 'Credits sent during the week',
+    'claim.loginName': 'Play {needed} Days, Get Paid!',
+    'claim.loginDesc': 'Earn {credits} Marketplace Credits by playing on {needed} different days within a week',
+    'claim.loginDayCard': 'Day {day}: play {minutes} min',
+    'claim.loginExpired': 'Time\'s up',
+    'claim.loginFoot': 'New mobile players · credits sent during the week',
     'action.inProgress': 'IN PROGRESS',
     'action.reserved': 'RESERVED',
 

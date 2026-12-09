@@ -445,6 +445,17 @@ export const tr: Strings = {
     'claim.creditsEnds': 'Bitişe',
 
     'claim.creditsStarts': 'Başlamaya',
+    'obj.loginDay': '{day}. Gün Görevi: {minutes} dk oyna',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': '{day}. gün tamam!',
+    'obj.loginComeBack': 'Yarın tekrar gel · {days}/{needed} gün',
+    'obj.loginComplete': 'Görev tamamlandı!',
+    'obj.loginDelivery': 'Krediler hafta içinde gönderilecek',
+    'claim.loginName': '{needed} gün oyna, ödülü kap!',
+    'claim.loginDesc': 'Bir hafta içinde {needed} farklı gün oynayarak {credits} Marketplace Kredisi kazan',
+    'claim.loginDayCard': '{day}. gün: {minutes} dk oyna',
+    'claim.loginExpired': 'Süre doldu',
+    'claim.loginFoot': 'Mobildeki yeni oyuncular · krediler hafta içinde',
     'action.inProgress': 'DEVAM EDİYOR',
     'action.reserved': 'AYRILDI',
 

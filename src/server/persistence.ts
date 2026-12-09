@@ -548,3 +548,97 @@ export async function saveCampaignProgress(campaignId: string, address: string, 
     return false
   }
 }
+
+// --- "Play 3 Days" credits campaign (server/login-campaign.ts) ----------------------------
+//
+// Not per season, like the first campaign: the campaign id is in every key.
+
+/** Scene-wide: the owner's live settings, edited in the Storage panel. */
+export type StoredLoginConfig = {
+  /** ISO dates (UTC): new players are enrolled from `start` until `enrolEnd`. Empty or unparsable: off. */
+  start: string
+  enrolEnd: string
+  /** Local preview only: a "day" lasts this many minutes, the window included. 0: real days. */
+  testDayMinutes?: number
+  /** Free text for the owner; never read. */
+  help?: string
+}
+
+/** Scene-wide: one row per enrolled wallet, the winners being those with `completedAt`. */
+export type StoredLoginEntry = {
+  name: string
+  enrolledAt: string
+  days: string[]
+  completedAt?: string
+}
+
+/** Per player: when they were enrolled, the days done, and the seconds counted on `day`. */
+export type StoredLoginProgress = {
+  enrolledAt: number
+  deadlineAt: number
+  days: string[]
+  day: string
+  seconds: number
+  completedAt?: number
+}
+
+const loginConfigKey = (campaignId: string) => `${campaignId}-config`
+const loginEntriesKey = (campaignId: string) => `${campaignId}-entries`
+
+export function loadLoginConfig(campaignId: string): Promise<StoredLoginConfig | null> {
+  return readValue<StoredLoginConfig>(`/values/${encodeURIComponent(loginConfigKey(campaignId))}`)
+}
+
+/** Only ever called when the key is confirmed absent, to leave the owner the defaults to edit. */
+export async function saveLoginConfig(campaignId: string, config: StoredLoginConfig): Promise<boolean> {
+  if (writesStopped) return true
+  try {
+    return await Storage.set(loginConfigKey(campaignId), config)
+  } catch (error) {
+    console.log(`[Server] could not save the login campaign config: ${error}`)
+    return false
+  }
+}
+
+export function loadLoginEntries(campaignId: string): Promise<Record<string, StoredLoginEntry> | null> {
+  return readValue<Record<string, StoredLoginEntry>>(`/values/${encodeURIComponent(loginEntriesKey(campaignId))}`)
+}
+
+/** As mergeCampaignEntries: merged over what is stored now; a completion is never undone. */
+export async function mergeLoginEntries(
+  campaignId: string,
+  entries: Record<string, StoredLoginEntry>,
+  removed: readonly string[] = []
+): Promise<Record<string, StoredLoginEntry> | null> {
+  if (writesStopped) return entries
+  try {
+    const stored = (await loadLoginEntries(campaignId)) ?? {}
+    const merged: Record<string, StoredLoginEntry> = { ...stored }
+    for (const [address, entry] of Object.entries(entries)) {
+      const old = merged[address]
+      merged[address] = old?.completedAt !== undefined && entry.completedAt === undefined ? old : entry
+    }
+    for (const address of removed) delete merged[address]
+    return (await Storage.set(loginEntriesKey(campaignId), merged)) ? merged : null
+  } catch (error) {
+    console.log(`[Server] could not save the login campaign entries: ${error}`)
+    return null
+  }
+}
+
+export function loadLoginProgress(campaignId: string, address: string): Promise<StoredLoginProgress | null> {
+  return readValue<StoredLoginProgress>(`/players/${encodeURIComponent(address)}/values/${encodeURIComponent(campaignId)}`)
+}
+
+/** Resolves true once the write is confirmed, like savePurse. */
+export async function saveLoginProgress(campaignId: string, address: string, progress: StoredLoginProgress): Promise<boolean> {
+  if (writesStopped) return true
+  try {
+    const ok = await Storage.player.set(address, campaignId, progress)
+    if (!ok) console.log(`[Server] could not save login campaign progress for ${address}`)
+    return ok
+  } catch (error) {
+    console.log(`[Server] could not save login campaign progress for ${address}: ${error}`)
+    return false
+  }
+}

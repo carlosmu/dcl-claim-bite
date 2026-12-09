@@ -447,6 +447,17 @@ export const ru: Strings = {
     'claim.creditsEnds': 'До конца',
 
     'claim.creditsStarts': 'До начала',
+    'obj.loginDay': 'Задание дня {day}: играй {minutes} мин',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'День {day} пройден!',
+    'obj.loginComeBack': 'Возвращайся завтра · {days}/{needed} дн.',
+    'obj.loginComplete': 'Испытание пройдено!',
+    'obj.loginDelivery': 'Кредиты придут в течение недели',
+    'claim.loginName': 'Играй {needed} дня — получи награду!',
+    'claim.loginDesc': 'Получи {credits} кредитов Marketplace, играя {needed} разных дня в течение недели',
+    'claim.loginDayCard': 'День {day}: играй {minutes} мин',
+    'claim.loginExpired': 'Время вышло',
+    'claim.loginFoot': 'Новые игроки с телефона · кредиты в течение недели',
     'action.inProgress': 'В ПРОЦЕССЕ',
     'action.reserved': 'ЗАБРОНИРОВАНО',
 

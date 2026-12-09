@@ -42,6 +42,7 @@ import { setupConnectionWatch } from './ui/connection-watch'
 import { setupDeployStamp } from './net/deploy-stamp'
 import { setupEconomyLink } from './net/economy-link'
 import { setupCampaignLink } from './net/campaign-link'
+import { setupLoginCampaignLink } from './net/login-campaign-link'
 import { setupLanguageLink } from './net/language-link'
 import { setupSoundLink } from './net/sound-link'
 import { setupGamePhase } from './world/game-phase'
@@ -70,6 +71,7 @@ export async function main() {
     setupDeployStamp()
     setupEconomyLink()
     setupCampaignLink()
+    setupLoginCampaignLink()
     setupLanguageLink()
     setupSoundLink()
     setupGamePhase()

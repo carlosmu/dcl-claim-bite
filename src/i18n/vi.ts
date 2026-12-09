@@ -445,6 +445,17 @@ export const vi: Strings = {
     'claim.creditsEnds': 'Kết thúc sau',
 
     'claim.creditsStarts': 'Bắt đầu sau',
+    'obj.loginDay': 'Nhiệm vụ ngày {day}: Chơi {minutes} phút',
+    'obj.loginSeconds': '{seconds} / {goal}',
+    'obj.loginDayDone': 'Xong ngày {day}!',
+    'obj.loginComeBack': 'Mai quay lại nhé · {days}/{needed} ngày',
+    'obj.loginComplete': 'Hoàn thành thử thách!',
+    'obj.loginDelivery': 'Credits sẽ được gửi trong tuần',
+    'claim.loginName': 'Chơi {needed} ngày, nhận thưởng!',
+    'claim.loginDesc': 'Nhận {credits} Marketplace Credits khi chơi vào {needed} ngày khác nhau trong một tuần',
+    'claim.loginDayCard': 'Ngày {day}: chơi {minutes} phút',
+    'claim.loginExpired': 'Hết giờ',
+    'claim.loginFoot': 'Người chơi mới trên di động · gửi trong tuần',
     'action.inProgress': 'ĐANG LÀM',
     'action.reserved': 'ĐÃ GIỮ',
 

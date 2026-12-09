@@ -71,3 +71,13 @@ export const DEBUG_HIDE_DEPUTY = DEBUG_ENABLED && true
 /** The server tick readout in the debug panel, under its buttons: green and counting means the
  * authoritative server is answering. */
 export const DEBUG_SERVER_STATUS = DEBUG_ENABLED && true
+
+/** The "Play 3 Days" credits campaign (shared/login-campaign.ts) in a local preview: this client counts
+ * as a phone and the sign-up dates are ignored, so "Reset progress" enrols the wallet as brand new.
+ * Pair it with `testDayMinutes` in the campaign's config to get through the days quickly. */
+export const DEBUG_LOGIN_CAMPAIGN = DEBUG_ENABLED && true
+
+/** Local preview only: a wallet enrolled in the "Play 3 Days" campaign starts with this many days
+ * already done (3: the whole challenge complete), to see each state. 0: off. Takes effect on the
+ * next enrolment: move LOGIN_TEST_RESET_AT (shared/login-campaign.ts) to now to enrol again. */
+export const DEBUG_LOGIN_DAYS_DONE: number = DEBUG_ENABLED ? 0 : 0
