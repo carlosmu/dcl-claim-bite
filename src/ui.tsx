@@ -2081,6 +2081,26 @@ function selectedPropertyKey(): ShopItemId {
 
 /** The home step 2 of the SELL tab is asking about, or null on step 1. */
 let sellConfirmFor: ShopItemId | null = null
+/** True on step 3, the last red warning; it only counts while step 2 (sellConfirmFor) is open. */
+let sellFinal = false
+
+/** Opens step 2 for this home, always from the top: never straight into step 3. */
+function openSellConfirm(id: ShopItemId): void {
+    sellConfirmFor = id
+    sellFinal = false
+}
+
+const SELL_FINAL_BACKGROUND = Color4.create(0.85, 0.12, 0.1, 1)
+
+/** Step 3: one plain warning, white on red, so the loss is the only thing on the page. */
+const finalSellWarning = (text: string) => (
+    <UiEntity
+        uiTransform={{ width: '100%', margin: { top: 14 }, padding: isMobile() ? 14 : 22, borderRadius: PANEL_RADIUS, alignItems: 'center', justifyContent: 'center' }}
+        uiBackground={{ color: SELL_FINAL_BACKGROUND }}
+    >
+        <Label value={text} fontSize={isMobile() ? 21 : 26} color={Color4.White()} textAlign="middle-center" textWrap="wrap" uiTransform={{ width: '100%', minHeight: isMobile() ? 60 : 80 }} />
+    </UiEntity>
+)
 
 /** What the bank pays, in gold, not in the red of "cannot afford": this is money coming in. */
 const bankPaysStat = (coins: number) => (
@@ -2140,9 +2160,9 @@ const warningBullets = (lines: { text: string; alert?: boolean }[]) => (
 )
 
 /**
- * The SELL tab, in two steps on the same page. Step 1: the home, what the bank pays and where the
- * player goes back to, with a red SELL MY …. Step 2: the warning and CANCEL or SELL; only that
- * last button sells.
+ * The SELL tab, in three steps on the same page. Step 1: the home, what the bank pays and where the
+ * player goes back to, with a red SELL MY …. Step 2: the warning and CANCEL or SELL. Step 3: one
+ * last warning, white on red, and CANCEL or SELL; only that last button sells.
  */
 function sellHomeDetail(): Detail {
     const offer = homeBuyback()
@@ -2177,8 +2197,43 @@ function sellHomeDetail(): Detail {
                 detailStat(t('land.sellBackTo'), below.toUpperCase(), BANK_CREAM)
             ]),
             notes: [detailNote(t('land.halfNote'), STORAGE_FULL_COLOR)],
-            actions: [storeActionButton({ label: t('land.sellMy', { home: home.toUpperCase() }), kind: 'danger', onClick: () => (sellConfirmFor = offer.item.id) })],
+            actions: [storeActionButton({ label: t('land.sellMy', { home: home.toUpperCase() }), kind: 'danger', onClick: () => openSellConfirm(offer.item.id) })],
             footnote: t('land.step', { step: 1 })
+        }
+    }
+
+    if (sellFinal) {
+        return {
+            title: t('land.finalTitle'),
+            description: t('land.finalSub'),
+            icon: PROPERTY_ICONS[offer.item.id] ?? ICON_WAGON,
+            stats: [],
+            body: finalSellWarning(
+                t('land.finalWarn', {
+                    home,
+                    coins: withCommas(offer.coins),
+                    percent: Math.round((1 - BUYBACK_RATE) * 100),
+                    price: withCommas(listPrice(offer.item))
+                })
+            ),
+            notes: [],
+            actions: [
+                <UiEntity key="final" uiTransform={{ width: '100%', flexDirection: 'row', justifyContent: 'space-between' }}>
+                    <UiEntity uiTransform={{ width: '48%' }}>{storeActionButton({ label: t('land.warningCancel'), kind: 'buy', onClick: () => (sellConfirmFor = null) })}</UiEntity>
+                    <UiEntity uiTransform={{ width: '48%' }}>
+                        {storeActionButton({
+                            label: t('land.warningSell'),
+                            kind: 'danger',
+                            onClick: () => {
+                                sellConfirmFor = null
+                                sellFinal = false
+                                sendSellHome(offer.item.id)
+                            }
+                        })}
+                    </UiEntity>
+                </UiEntity>
+            ],
+            footnote: t('land.step', { step: 3 })
         }
     }
 
@@ -2203,10 +2258,8 @@ function sellHomeDetail(): Detail {
                     {storeActionButton({
                         label: t('land.warningSell'),
                         kind: 'danger',
-                        onClick: () => {
-                            sellConfirmFor = null
-                            sendSellHome(offer.item.id)
-                        }
+                        // Not the sale yet: step 3's red warning comes first.
+                        onClick: () => (sellFinal = true)
                     })}
                 </UiEntity>
             </UiEntity>
@@ -2231,7 +2284,7 @@ function undoSaleDetail(sale: { item: ShopItemId; coins: number }, offer: { item
         })
     ]
     if (offer !== null) {
-        actions.push(storeActionButton({ label: t('land.sellMy', { home: itemName(offer.item).toUpperCase() }), kind: 'danger', onClick: () => (sellConfirmFor = offer.item.id) }))
+        actions.push(storeActionButton({ label: t('land.sellMy', { home: itemName(offer.item).toUpperCase() }), kind: 'danger', onClick: () => openSellConfirm(offer.item.id) }))
     }
     return {
         title: t('land.undoTitle'),

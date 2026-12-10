@@ -119,7 +119,7 @@ export const SELL_HOME_NOTE_NEWS = 'sell-home-note'
 export const CLIENT_NEWS = [SELL_HOME_NEWS, ...rewardCampaignsAt('tailor').map((campaign) => tailorNewsId(campaign.id))]
 
 /** The share of today's price the bank pays for a home sold back to it. The player drops one tier. */
-export const BUYBACK_RATE = 0.5
+export const BUYBACK_RATE = 0.75
 
 /** What the bank pays today for the player's home, or null when there is nothing to sell (the Wagon). */
 export function buybackOffer(ownedCount: (id: ShopItemId) => number, standing: (id: ShopItemId) => number): { item: ShopItem; coins: number } | null {
