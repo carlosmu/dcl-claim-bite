@@ -15,8 +15,24 @@ export const RewardStock = engine.defineComponent('claimbite:RewardStock', {
 // Only the server says what is sold out.
 RewardStock.validateBeforeChange((value) => value.senderAddress === AUTH_SERVER_PEER_ID)
 
+/**
+ * How many of each stocked item are left to sell, on the same entity. A component of its own rather
+ * than a field of RewardStock, so the one already synced keeps its layout.
+ */
+export const RewardStockLeft = engine.defineComponent('claimbite:RewardStockLeft', {
+  items: Schemas.Array(Schemas.Map({ id: Schemas.String, left: Schemas.Int }))
+})
+
+RewardStockLeft.validateBeforeChange((value) => value.senderAddress === AUTH_SERVER_PEER_ID)
+
 /** Whether the server has said this item has none left. */
 export function isRewardOutOfStock(id: string): boolean {
   for (const [, stock] of engine.getEntitiesWith(RewardStock)) return stock.soldOut.includes(id)
   return false
+}
+
+/** How many of this item are left to sell, as the server last said. Undefined: not counted, or not told yet. */
+export function rewardStockLeft(id: string): number | undefined {
+  for (const [, stock] of engine.getEntitiesWith(RewardStockLeft)) return stock.items.find((item) => item.id === id)?.left
+  return undefined
 }

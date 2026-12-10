@@ -12,7 +12,7 @@
 import { engine } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
 
-import { REWARD_STOCK_ENTITY_ENUM_ID, RewardStock } from '../shared/net/reward-stock-sync'
+import { REWARD_STOCK_ENTITY_ENUM_ID, RewardStock, RewardStockLeft } from '../shared/net/reward-stock-sync'
 import { REWARD_CAMPAIGNS } from '../shared/rewards'
 import { loadRewardStock, saveRewardStock } from './persistence'
 
@@ -22,10 +22,11 @@ import { loadRewardStock, saveRewardStock } from './persistence'
  * dashboard, then deploy.
  */
 const DELIVERED_BEFORE_TALLY: Record<string, number> = {
-  'drifter-boots': 0,
-  'drifter-hat': 0,
-  'drifter-gear': 0,
-  'drifter-pants': 0
+  'drifter-boots': 72,
+  'drifter-hat': 63,
+  'drifter-gear': 61,
+  'drifter-pants': 54,
+  'claim-bite-miner': 0
 }
 
 /** How often a changed tally is written out. */
@@ -87,10 +88,15 @@ function publish(): void {
   const soldOut = REWARD_CAMPAIGNS.filter((campaign) => campaign.stock !== undefined && (delivered[campaign.id] ?? 0) >= campaign.stock).map(
     (campaign) => campaign.id
   )
-  const encoded = JSON.stringify(soldOut)
+  const left = REWARD_CAMPAIGNS.filter((campaign) => campaign.stock !== undefined).map((campaign) => ({
+    id: campaign.id,
+    left: Math.max(0, (campaign.stock ?? 0) - (delivered[campaign.id] ?? 0))
+  }))
+  const encoded = JSON.stringify([soldOut, left])
   if (encoded === lastPublished) return
   lastPublished = encoded
   RewardStock.getMutable(stockEntity).soldOut = soldOut
+  RewardStockLeft.getMutable(stockEntity).items = left
 }
 
 function load(): void {
@@ -150,7 +156,8 @@ function tick(dt: number): void {
 export function setupRewardStock(): void {
   stockEntity = engine.addEntity()
   RewardStock.create(stockEntity, { soldOut: [] })
-  syncEntity(stockEntity, [RewardStock.componentId], REWARD_STOCK_ENTITY_ENUM_ID)
+  RewardStockLeft.create(stockEntity, { items: [] })
+  syncEntity(stockEntity, [RewardStock.componentId, RewardStockLeft.componentId], REWARD_STOCK_ENTITY_ENUM_ID)
   engine.addSystem(tick, undefined, 'server:reward-stock')
   load()
 }

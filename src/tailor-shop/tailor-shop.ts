@@ -2,10 +2,12 @@ import { ColliderLayer, engine, Entity, GltfContainer, Transform } from '@dcl/sd
 
 import { focusPanel, registerPanel } from '../world/panel-focus'
 import { createProximityZone, ProximityZone } from '../world/proximity-zone'
-import { rewardCampaignsAt, TailorBodyPart, TailorKind } from '../shared/rewards'
+import { rewardCampaignsAt, TailorBodyPart, TailorTab } from '../shared/rewards'
 import { canClaimReward, claimReward, getRewardStatus } from '../claim-office/claim-office'
 import { getCoins } from '../shared/state/wallet'
-import { isRewardOutOfStock } from '../shared/net/reward-stock-sync'
+import { getOwned } from '../shared/state/inventory'
+import { ownsHomeAtLeast } from '../shared/economy/catalogue'
+import { isRewardOutOfStock, rewardStockLeft } from '../shared/net/reward-stock-sync'
 
 // The Tailor Shop: wearables and emotes sold for coins. Each item is a Rewards campaign
 // (shared/rewards.ts, venue 'tailor') with a price and no quest, bought through the same claim as
@@ -25,7 +27,7 @@ let zone: ProximityZone | null = null
 let closed = false
 let selectedId = rewardCampaignsAt('tailor')[0]?.id ?? ''
 /** What the catalogue shows: a tab, and the filters ('all' or a body part / collection id). */
-let kind: TailorKind = 'wearables'
+let kind: TailorTab = 'all'
 let bodyPart: TailorBodyPart | 'all' = 'all'
 let collection = 'all'
 /** The selected item's detail is open in place of the catalogue. */
@@ -37,11 +39,11 @@ let page = 0
 
 export type TailorFilterMenu = 'bodyPart' | 'collection'
 
-export function getTailorKind(): TailorKind {
+export function getTailorKind(): TailorTab {
   return kind
 }
 
-export function setTailorKind(next: TailorKind): void {
+export function setTailorKind(next: TailorTab): void {
   kind = next
   openMenu = null
   page = 0
@@ -106,6 +108,15 @@ export function isTailorItemSoldOut(id: string): boolean {
   return rewardCampaignsAt('tailor').find((campaign) => campaign.id === id)?.soldOut === true || isRewardOutOfStock(id)
 }
 
+/** How many of the item are left to sell, and its whole supply. Null: not counted, or the server has not said yet. */
+export function tailorStock(id: string): { left: number; total: number } | null {
+  const total = rewardCampaignsAt('tailor').find((campaign) => campaign.id === id)?.stock
+  if (total === undefined) return null
+  if (isTailorItemSoldOut(id)) return { left: 0, total }
+  const left = rewardStockLeft(id)
+  return left === undefined ? null : { left, total }
+}
+
 export function isTailorShopPanelOpen(): boolean {
   return zone !== null && zone.isPlayerInside() && !closed
 }
@@ -124,9 +135,15 @@ export function selectTailorItem(id: string): void {
 }
 
 /** On sale, not being bought, under the per-player copy limit, quest met (none, for now) and the coins in the purse. */
+/** Whether the player's home meets the item's requirement (requiresHome), if it has one. */
+export function hasTailorHome(id: string): boolean {
+  const required = rewardCampaignsAt('tailor').find((campaign) => campaign.id === id)?.requiresHome
+  return required === undefined || ownsHomeAtLeast(required, getOwned)
+}
+
 export function canBuyTailorItem(id: string): boolean {
   const item = rewardCampaignsAt('tailor').find((campaign) => campaign.id === id)
-  if (item === undefined || item.comingSoon || isTailorItemSoldOut(id)) return false
+  if (item === undefined || item.comingSoon || isTailorItemSoldOut(id) || !hasTailorHome(id)) return false
   return canClaimReward(id) && getCoins() >= item.price
 }
 
@@ -135,7 +152,7 @@ export function buyTailorItem(id: string): void {
   claimReward(id)
 }
 
-/** Copies of the item the player has bought, up to MAX_COPIES_PER_PLAYER. */
+/** Copies of the item the player has bought, up to its limit (maxCopiesPerPlayer). */
 export function tailorItemCount(id: string): number {
   return getRewardStatus(id).count
 }

@@ -12,6 +12,7 @@
 // the Claim Office presents it.
 
 import { DEBUG_FILL_TAILOR_SHOP, DEBUG_TAILOR_WEARABLES } from './debug-flags'
+import type { ShopItemId } from './economy/catalogue'
 
 /**
  * The things a quest can ask for, each noticed by the server when it happens:
@@ -32,9 +33,18 @@ export const REWARD_STEP_LABELS: Record<RewardStepId, string> = {
 /** Where an item is handed out: the Claim Office for quests, the Tailor Shop for sales. */
 export type RewardVenue = 'claim' | 'tailor'
 
-/** The Tailor Shop's tabs, in the order they are drawn. */
+/** What a Tailor Shop item is: its tab. */
 export type TailorKind = 'wearables' | 'emotes'
-export const TAILOR_KINDS: readonly TailorKind[] = ['wearables', 'emotes']
+
+/** The Tailor Shop's tabs, in the order they are drawn: everything first, then each kind. All is the one it opens on. */
+export type TailorTab = 'all' | TailorKind
+export const TAILOR_TABS: readonly TailorTab[] = ['all', 'wearables', 'emotes']
+
+/**
+ * The tabs that wear a NEW!! badge until the player opens them, by the news id (catalogue.ts,
+ * CLIENT_NEWS) that remembers they did. To announce a tab again later, give it a new id.
+ */
+export const TAILOR_NEW_TABS: Partial<Record<TailorTab, string>> = { emotes: 'tailor-new-emotes-1' }
 
 /** Where a wearable goes on the avatar, in the order the Body Part filter lists them (after All). */
 export type TailorBodyPart = 'head' | 'upperBody' | 'lowerBody' | 'feet'
@@ -44,7 +54,24 @@ export const TAILOR_BODY_PARTS: readonly TailorBodyPart[] = ['head', 'upperBody'
  * The Tailor Shop's collections, in the order the filter lists them (after All Collections). A new
  * collection is one line here and its id on its items; the shop's UI picks it up by itself.
  */
-export const TAILOR_COLLECTIONS: readonly { id: string; name: string }[] = [{ id: 'drifter', name: 'Drifter' }]
+export const TAILOR_COLLECTIONS: readonly { id: string; name: string }[] = [
+  { id: 'drifter', name: 'Drifter' },
+  { id: 'claim-bite-miner', name: 'Claim Bite Miner' }
+]
+
+/** Decentraland's rarities, commonest first. Each item's tag in the Tailor Shop (colours in ui.tsx, RARITY_COLORS). */
+export type RewardRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'exotic' | 'mythic' | 'unique'
+
+export const RARITY_NAMES: Record<RewardRarity, string> = {
+  common: 'Common',
+  uncommon: 'Uncommon',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+  exotic: 'Exotic',
+  mythic: 'Mythic',
+  unique: 'Unique'
+}
 
 export type RewardCampaign = {
   /**
@@ -81,6 +108,13 @@ export type RewardCampaign = {
   bodyPart?: TailorBodyPart
   /** The id of its collection in TAILOR_COLLECTIONS. Unset: in none, shown under All Collections only. */
   collection?: string
+  /**
+   * The home tier (catalogue.ts, housing) the player must own, or better, to buy it. Checked by the
+   * server; the shop says so on the button. Unset: no home needed.
+   */
+  requiresHome?: ShopItemId
+  /** Its rarity: the tag on its card and how many one player can buy (MAX_COPIES_BY_RARITY). Unset: no tag. */
+  rarity?: RewardRarity
   /** The server environment variable that holds the campaign's dispenser key. The key itself is a secret and never here. */
   dispenserKeyVar: string
 }
@@ -99,19 +133,22 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     dispenserKeyVar: 'REWARDS_DISPENSER_KEY'
   },
   {
-    // An emote. Until its campaign exists: no dispenser key, and Coming Soon at the Tailor Shop.
-    id: 'claim-bite-mining',
-    cardTitle: 'Mining Emote',
-    name: 'Claim Bite Mining',
-    description: 'Swing a pick wherever you go, like a true Claim Bite miner.',
-    // Empty: the UI shows the ore icon from its atlas (ui.tsx, REWARD_ICONS).
+    // The Claim Bite Miner emote: its own collection, one dispenser (SHOP_CLAIM_BITE_MINER). Icon: Collectibles.png E1 (ui.tsx, REWARD_ICONS).
+    id: 'claim-bite-miner',
+    cardTitle: 'Miner Emote',
+    name: 'Claim Bite Miner',
+    description: 'Grab your pickaxe and strike gold, Claim Bite style!',
     thumbnail: '',
     venue: 'tailor',
     steps: [],
-    price: 250,
-    comingSoon: true,
+    price: 2000,
+    comingSoon: false,
     kind: 'emotes',
-    dispenserKeyVar: 'REWARDS_DISPENSER_KEY_MINING_EMOTE'
+    requiresHome: 'house',
+    collection: 'claim-bite-miner',
+    rarity: 'legendary',
+    stock: 100,
+    dispenserKeyVar: 'SHOP_CLAIM_BITE_MINER'
   },
   // The Drifter set: the Tailor Shop campaign, one dispenser each (SHOP_DRIFTER_*). Icons from Collectibles.png (ui.tsx, REWARD_ICONS).
   {
@@ -127,6 +164,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     kind: 'wearables',
     bodyPart: 'feet',
     collection: 'drifter',
+    rarity: 'epic',
     stock: 900,
     dispenserKeyVar: 'SHOP_DRIFTER_BOOTS'
   },
@@ -143,6 +181,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     kind: 'wearables',
     bodyPart: 'head',
     collection: 'drifter',
+    rarity: 'epic',
     stock: 900,
     dispenserKeyVar: 'SHOP_DRIFTER_HAT'
   },
@@ -159,6 +198,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     kind: 'wearables',
     bodyPart: 'lowerBody',
     collection: 'drifter',
+    rarity: 'epic',
     stock: 900,
     dispenserKeyVar: 'SHOP_DRIFTER_PANTS'
   },
@@ -175,6 +215,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     kind: 'wearables',
     bodyPart: 'upperBody',
     collection: 'drifter',
+    rarity: 'epic',
     stock: 900,
     dispenserKeyVar: 'SHOP_DRIFTER_GEAR'
   }
@@ -223,13 +264,30 @@ export function isRewardRepeatable(campaign: RewardCampaign): boolean {
 
 /**
  * The most copies of one sold item a player can buy, so nobody can empty a campaign's stock and
- * leave the rest of the town without it.
+ * leave the rest of the town without it. For an item without a rarity.
  */
 export const MAX_COPIES_PER_PLAYER = 5
 
+/** The most copies of one sold item a player can buy, by its rarity. */
+export const MAX_COPIES_BY_RARITY: Record<RewardRarity, number> = {
+  common: 5,
+  uncommon: 5,
+  rare: 5,
+  epic: 5,
+  legendary: 1,
+  exotic: 1,
+  mythic: 1,
+  unique: 1
+}
+
+/** How many copies of this sold item one player can buy. */
+export function maxCopiesPerPlayer(campaign: RewardCampaign): number {
+  return campaign.rarity !== undefined ? MAX_COPIES_BY_RARITY[campaign.rarity] : MAX_COPIES_PER_PLAYER
+}
+
 /** Whether this player already has as many copies of a sold item as they are allowed. */
 export function rewardLimitReached(campaign: RewardCampaign, copies: number): boolean {
-  return isRewardRepeatable(campaign) && copies >= MAX_COPIES_PER_PLAYER
+  return isRewardRepeatable(campaign) && copies >= maxCopiesPerPlayer(campaign)
 }
 
 /** The campaign that saves from before there were several (the purse's old `gift`) belong to. */

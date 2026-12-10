@@ -22,7 +22,7 @@ import {
   STORAGE_TIER_1,
   STORAGE_TIER_2
 } from './constants'
-import { rewardCampaignsAt, tailorNewsId } from '../rewards'
+import { rewardCampaignsAt, TAILOR_NEW_TABS, tailorNewsId } from '../rewards'
 
 export type ShopItemId =
   | 'pick'
@@ -115,8 +115,13 @@ export const SELL_HOME_NOTE_NEWS = 'sell-home-note'
 /**
  * The news a client may mark as seen; the note is the server's to mark. tailorNewsId(item): the
  * tracker said the item is within their coins, once ever, when their coins first reached its price.
+ * TAILOR_NEW_TABS: they opened a Tailor Shop tab marked NEW!!.
  */
-export const CLIENT_NEWS = [SELL_HOME_NEWS, ...rewardCampaignsAt('tailor').map((campaign) => tailorNewsId(campaign.id))]
+export const CLIENT_NEWS = [
+  SELL_HOME_NEWS,
+  ...rewardCampaignsAt('tailor').map((campaign) => tailorNewsId(campaign.id)),
+  ...Object.values(TAILOR_NEW_TABS).filter((id): id is string => id !== undefined)
+]
 
 /** The share of today's price the bank pays for a home sold back to it. The player drops one tier. */
 export const BUYBACK_RATE = 0.75
@@ -184,6 +189,13 @@ export function ownedTier(line: ShopLine, ownedCount: (id: ShopItemId) => number
   let top: ShopItem | null = null
   for (const item of itemsOf(line)) if (ownedCount(item.id) > 0) top = item
   return top
+}
+
+/** Whether the player's home is `min` or a better tier (the Wagon counts as the lowest). */
+export function ownsHomeAtLeast(min: ShopItemId, ownedCount: (id: ShopItemId) => number): boolean {
+  const homes = itemsOf('housing')
+  const top = ownedTier('housing', ownedCount)
+  return top !== null && homes.indexOf(top) >= homes.findIndex((item) => item.id === min)
 }
 
 /** The next tier of a line the player could buy, or null when they own the top one. */

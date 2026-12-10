@@ -63,6 +63,7 @@ import {
   bestHitsPerRock,
   buybackOffer,
   CLIENT_NEWS,
+  ownsHomeAtLeast,
   SELL_HOME_NOTE_NEWS,
   carryCapacity,
   findItem,
@@ -481,6 +482,10 @@ function handleClaimReward(address: string, campaignId: string): void {
   }
   if (!campaign.steps.every((step) => reward.steps[step] === true)) {
     sendResult(address, 'claimReward', false, 'requirements not met')
+    return
+  }
+  if (campaign.requiresHome !== undefined && !ownsHomeAtLeast(campaign.requiresHome, (id) => purse.owned[id] ?? 0)) {
+    sendResult(address, 'claimReward', false, `needs a ${campaign.requiresHome}`)
     return
   }
   const key = claimKey(address, campaign.id)
