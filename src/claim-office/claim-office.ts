@@ -4,6 +4,8 @@ import { focusPanel, registerPanel } from '../world/panel-focus'
 import { createProximityZone, ProximityZone } from '../world/proximity-zone'
 import { findRewardCampaign, isRewardRepeatable, rewardLimitReached, RewardStatus } from '../shared/rewards'
 import { sendClaimReward } from '../net/economy-link'
+import { getOwned } from '../shared/state/inventory'
+import { ownedTier, ShopItemId } from '../shared/economy/catalogue'
 
 // The Claim Office: where rewards are handed out, apart from anything that is sold. One card per
 // campaign (shared/rewards.ts), shown in the Land Office's layout with the quest it takes to get
@@ -73,12 +75,17 @@ export function rebuyWaitLeft(campaignId: string): number {
   return Math.max(0, Math.ceil(REBUY_WAIT_SECONDS - (Date.now() - at) / 1000))
 }
 
+/** The best home this player owns, for limits that depend on it (copiesByHome). Null: none. */
+export function playerHome(): ShopItemId | null {
+  return ownedTier('housing', getOwned)?.id ?? null
+}
+
 /** Every step of the campaign's quest is done and it has not been claimed yet (or it can be had again). */
 export function canClaimReward(campaignId: string): boolean {
   const campaign = findRewardCampaign(campaignId)
   if (campaign === null) return false
   const status = getRewardStatus(campaignId)
-  if (rewardLimitReached(campaign, status.count)) return false
+  if (rewardLimitReached(campaign, status.count, playerHome())) return false
   if (rebuyWaitLeft(campaignId) > 0) return false
   return (!status.claimed || isRewardRepeatable(campaign)) && !status.claiming && campaign.steps.every((step) => status.done.includes(step))
 }

@@ -39,10 +39,11 @@ import {
     getRewardClaimError,
     getRewardStatus,
     isClaimOfficePanelOpen,
+    playerHome,
     rebuyWaitLeft,
     toggleClaimOfficeFromButton
 } from './claim-office/claim-office'
-import { DEBUG_STAND_IN_SUFFIX, maxCopiesPerPlayer, RARITY_NAMES, RewardCampaign, RewardRarity, TAILOR_NEW_TABS, rewardCampaignsAt, rewardLimitReached, TAILOR_BODY_PARTS, TAILOR_COLLECTIONS, TAILOR_TABS, TailorBodyPart, TailorTab } from './shared/rewards'
+import { copiesByHomeOf, DEBUG_STAND_IN_SUFFIX, maxCopiesPerPlayer, RARITY_NAMES, RewardCampaign, RewardRarity, TAILOR_NEW_TABS, rewardCampaignsAt, rewardLimitReached, TAILOR_BODY_PARTS, TAILOR_COLLECTIONS, TAILOR_TABS, TailorBodyPart, TailorTab } from './shared/rewards'
 import {
     buyTailorItem,
     canBuyTailorItem,
@@ -2630,13 +2631,13 @@ function giftQuestStat(campaign: RewardCampaign): ReactEcs.JSX.Element {
 }
 
 const GIFT_MARK_SIZE = 18
-const giftRequirement = (done: boolean, text: string) => (
-    <UiEntity key={text} uiTransform={{ flexDirection: 'row', alignItems: 'center', height: 24 }}>
+const giftRequirement = (done: boolean, text: string, fontSize: number = 16) => (
+    <UiEntity key={text} uiTransform={{ flexDirection: 'row', alignItems: 'center', height: Math.max(24, Math.round(fontSize * 1.4)) }}>
         <UiEntity
             uiTransform={{ width: GIFT_MARK_SIZE, height: GIFT_MARK_SIZE, margin: { right: 6 }, flexShrink: 0 }}
             uiBackground={iconBackground(done ? ICON_CHECKED : ICON_BULLET)}
         />
-        <Label value={text} fontSize={16} color={done ? GIFT_DONE_COLOR : GIFT_TODO_COLOR} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: 24 }} />
+        <Label value={text} fontSize={fontSize} color={done ? GIFT_DONE_COLOR : GIFT_TODO_COLOR} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: Math.max(24, Math.round(fontSize * 1.4)) }} />
     </UiEntity>
 )
 
@@ -2756,6 +2757,9 @@ const rarityTag = (rarity: RewardRarity, height: number, fontSize: number) => (
     </UiEntity>
 )
 
+/** The size of the detail's "House owners only", beside the EXCLUSIVE tag. */
+const TAILOR_EXCLUSIVE_FONT = 22
+
 /** EXCLUSIVE, gold on dark: an item not everybody can buy (requiresHome). */
 const exclusiveTag = (height: number, fontSize: number) => (
     <UiEntity
@@ -2808,6 +2812,54 @@ function tailorStatus(campaign: RewardCampaign, state: TailorState): Status {
     if (state === 'soldOut') return { text: t('status.soldOut'), color: SHORT_COLOR }
     if (!hasTailorHome(campaign.id)) return { text: t('status.needsHome', { home: tailorHomeName(campaign) }), color: SHORT_COLOR }
     return { text: t('status.available'), color: BANK_GOLD_LIGHT }
+}
+
+/** The homes of a limit by home, in tier order, those in a row with the same limit on one line: "Ranch & Luxury Ranch". */
+function homeLimitRows(byHome: Partial<Record<ShopItemId, number>>): { homes: ShopItemId[]; max: number }[] {
+    const rows: { homes: ShopItemId[]; max: number }[] = []
+    for (const home of itemsOf('housing')) {
+        const max = byHome[home.id]
+        if (max === undefined) continue
+        const last = rows[rows.length - 1]
+        if (last !== undefined && last.max === max) last.homes.push(home.id)
+        else rows.push({ homes: [home.id], max })
+    }
+    return rows
+}
+
+/** The name of several homes on one row, by the first of them: Ranch and Luxury Ranch are "Ranches". */
+const HOME_GROUP_NAMES: Partial<Record<ShopItemId, () => string>> = { ranch: () => t('tailor.homeGroup.ranch') }
+
+/** A row's homes by name: one home as it is; several, as their group, else joined with &. */
+function homeRowName(homes: ShopItemId[]): string {
+    const group = homes.length > 1 ? HOME_GROUP_NAMES[homes[0]] : undefined
+    if (group !== undefined) return group()
+    return homes.map((id) => itemName(findItem(id))).join(' & ')
+}
+
+/**
+ * How many copies one player can buy, in a box under the thumbnail: one line, or with a limit by
+ * home (copiesByHomeOf) one line per home, the player's own in gold, so they see what a bigger one allows.
+ */
+const tailorLimitNote = (campaign: RewardCampaign) => {
+    const byHome = copiesByHomeOf(campaign)
+    const line = (key: string, text: string, color: Color4, align: 'middle-center' | 'middle-left') => (
+        <Label key={key} value={text} fontSize={DETAIL_CAPTION_SIZE} color={color} textAlign={align} textWrap="wrap" uiTransform={{ width: '100%', minHeight: 24, flexShrink: 0 }} />
+    )
+    const mine = playerHome()
+    return (
+        // In a box of its own under the thumbnail, left-aligned, like a small table.
+        <UiEntity
+            uiTransform={{ width: '100%', flexDirection: 'column', margin: { top: 10 }, padding: { top: 6, bottom: 6, left: 12, right: 12 }, borderRadius: 10, borderWidth: 2, borderColor: BANK_TRIM, flexShrink: 0 }}
+            uiBackground={{ color: BANK_STEP_COLOR }}
+        >
+            {byHome === undefined ? line('limit', t('tailor.limitNote', { max: maxCopiesPerPlayer(campaign, mine) }), BANK_CAPTION, 'middle-left') : null}
+            {byHome !== undefined ? line('caption', t('tailor.limitByHome'), BANK_CAPTION, 'middle-left') : null}
+            {homeLimitRows(byHome ?? {}).map((row) =>
+                line(row.homes.join('-'), `• ${t('tailor.homeOwnerLimit', { home: homeRowName(row.homes), max: row.max })}`, mine !== null && row.homes.includes(mine) ? BANK_GOLD_LIGHT : BANK_CREAM, 'middle-left')
+            )}
+        </UiEntity>
+    )
 }
 
 /** The home an item asks for (requiresHome), by its name in the player's language. */
@@ -2888,11 +2940,16 @@ const tailorCard = (campaign: RewardCampaign, columns: number) => {
                     uiTransform={{ width: TAILOR_CARD_ICON, height: TAILOR_CARD_ICON, flexShrink: 0 }}
                     uiBackground={iconBackground(giftIcon(campaign), muted ? COMING_SOON_TINT : undefined)}
                 />
-                {campaign.rarity !== undefined || campaign.requiresHome !== undefined ? (
-                    // In the card's top-left corner, inside it: a tap on the tags still opens the item.
-                    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 6, left: 6 }, flexDirection: 'column', alignItems: 'flex-start' }}>
-                        {campaign.rarity !== undefined ? rarityTag(campaign.rarity, 20, 12) : null}
-                        {campaign.requiresHome !== undefined ? <UiEntity uiTransform={{ margin: { top: 4 } }}>{exclusiveTag(20, 12)}</UiEntity> : null}
+                {campaign.rarity !== undefined ? (
+                    // In the card's top-left corner, inside it: a tap on the tag still opens the item.
+                    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 6, left: 6 } }}>{rarityTag(campaign.rarity, 20, 12)}</UiEntity>
+                ) : null}
+                {campaign.requiresHome !== undefined ? (
+                    // Centred right above the name, over the thumbnail's lower edge: the card has no spare height for a row of its own.
+                    <UiEntity
+                        uiTransform={{ positionType: 'absolute', position: { top: 10 + TAILOR_CARD_ICON - 20, left: 0 }, width: '100%', flexDirection: 'row', justifyContent: 'center' }}
+                    >
+                        {exclusiveTag(20, 12)}
                     </UiEntity>
                 ) : null}
                 {stock !== null ? (
@@ -3060,7 +3117,7 @@ const tailorDetailView = (campaign: RewardCampaign) => {
     const muted = state === 'soon' || state === 'soldOut'
     let action: Action
     // Owned copies do not stop another purchase until the per-player limit: then LIMIT REACHED.
-    const atLimit = rewardLimitReached(campaign, claim.count)
+    const atLimit = rewardLimitReached(campaign, claim.count, playerHome())
     if (state === 'soon') action = { label: t('action.comingSoon'), kind: 'off' }
     else if (state === 'soldOut') action = { label: t('action.soldOut'), kind: 'off' }
     else if (atLimit) action = { label: t('action.limitReached'), kind: 'off' }
@@ -3109,32 +3166,32 @@ const tailorDetailView = (campaign: RewardCampaign) => {
                 <BitmapText value={`< ${t('tailor.back')}`} fontSize={20} color={BANK_GOLD_LIGHT} />
             </UiEntity>
             <UiEntity uiTransform={{ width: '100%', flexGrow: 1, flexDirection: 'row', margin: { top: 14 } }}>
-                <UiEntity
-                    uiTransform={{
-                        width: TAILOR_DETAIL_ICON + 24,
-                        height: TAILOR_DETAIL_ICON + 24,
-                        flexShrink: 0,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        borderRadius: PANEL_RADIUS,
-                        borderWidth: 2,
-                        borderColor: BANK_TRIM
-                    }}
-                    uiBackground={{ color: BANK_STEP_COLOR }}
-                >
+                <UiEntity uiTransform={{ width: TAILOR_DETAIL_ICON + 24, flexDirection: 'column', flexShrink: 0 }}>
                     <UiEntity
-                        uiTransform={{ width: TAILOR_DETAIL_ICON, height: TAILOR_DETAIL_ICON }}
-                        uiBackground={iconBackground(giftIcon(campaign), muted ? COMING_SOON_TINT : undefined)}
-                    />
+                        uiTransform={{
+                            width: TAILOR_DETAIL_ICON + 24,
+                            height: TAILOR_DETAIL_ICON + 24,
+                            flexShrink: 0,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderRadius: PANEL_RADIUS,
+                            borderWidth: 2,
+                            borderColor: BANK_TRIM
+                        }}
+                        uiBackground={{ color: BANK_STEP_COLOR }}
+                    >
+                        <UiEntity
+                            uiTransform={{ width: TAILOR_DETAIL_ICON, height: TAILOR_DETAIL_ICON }}
+                            uiBackground={iconBackground(giftIcon(campaign), muted ? COMING_SOON_TINT : undefined)}
+                        />
+                    </UiEntity>
+                    {/* Under the thumbnail: its rarity, then the limit per player in a box, where there is room for them. */}
+                    {campaign.rarity !== undefined ? <UiEntity uiTransform={{ alignSelf: 'flex-start', margin: { top: 10 } }}>{rarityTag(campaign.rarity, 24, 14)}</UiEntity> : null}
+                    {tailorLimitNote(campaign)}
                 </UiEntity>
                 <UiEntity uiTransform={{ flexGrow: 1, width: 0, flexDirection: 'column', padding: { left: 20 } }}>
-                    {campaign.collection !== undefined || campaign.rarity !== undefined ? (
-                        <UiEntity uiTransform={{ width: '100%', height: 26, flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-                            {campaign.rarity !== undefined ? <UiEntity uiTransform={{ margin: { right: 10 } }}>{rarityTag(campaign.rarity, 24, 14)}</UiEntity> : null}
-                            {campaign.collection !== undefined ? (
-                                <Label value={upper(tailorCollectionName(campaign.collection))} fontSize={DETAIL_CAPTION_SIZE} color={BANK_CAPTION} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: 24 }} />
-                            ) : null}
-                        </UiEntity>
+                    {campaign.collection !== undefined ? (
+                        <Label value={upper(tailorCollectionName(campaign.collection))} fontSize={DETAIL_CAPTION_SIZE} color={BANK_CAPTION} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: 24 }} />
                     ) : null}
                     {wrappedTitle(upper(rewardText(campaign, 'name')), 32, BANK_GOLD_LIGHT, 2, 'left')}
                     {state === 'owned' ? (
@@ -3147,15 +3204,10 @@ const tailorDetailView = (campaign: RewardCampaign) => {
                     )}
                     <Label value={rewardText(campaign, 'description')} fontSize={DETAIL_TEXT_SIZE} color={BANK_CREAM} textAlign="top-left" textWrap="wrap" uiTransform={{ width: '100%', minHeight: 56, margin: { top: 6 } }} />
                     {campaign.requiresHome !== undefined ? (
-                        // Before the price, so a buyer sees the home comes first: a checklist row like the
-                        // Claim Office's quest, and while it is not met, where to get one.
-                        <UiEntity uiTransform={{ flexDirection: 'column', margin: { top: 10 }, flexShrink: 0 }}>
-                            <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', height: 28, flexShrink: 0 }}>
-                                <UiEntity uiTransform={{ margin: { right: 8 } }}>{exclusiveTag(24, 14)}</UiEntity>
-                                <Label value={t('tailor.exclusiveFor', { home: tailorHomeName(campaign) })} fontSize={DETAIL_CAPTION_SIZE} color={BANK_GOLD_LIGHT} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: 28 }} />
-                            </UiEntity>
-                            {giftRequirement(hasTailorHome(campaign.id), t('tailor.requiresHome', { home: tailorHomeName(campaign) }))}
-                            {!hasTailorHome(campaign.id) ? detailNote(t('tailor.homeFirst', { home: tailorHomeName(campaign) }), SHORT_COLOR) : null}
+                        // One line before the price: EXCLUSIVE, then a tick once the player's home is good enough.
+                        <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', height: 32, margin: { top: 10 }, flexShrink: 0 }}>
+                            <UiEntity uiTransform={{ margin: { right: 8 } }}>{exclusiveTag(24, 14)}</UiEntity>
+                            {giftRequirement(hasTailorHome(campaign.id), t('tailor.exclusiveFor', { home: tailorHomeName(campaign) }), TAILOR_EXCLUSIVE_FONT)}
                         </UiEntity>
                     ) : null}
                     <UiEntity uiTransform={{ flexDirection: 'column', margin: { top: 10 } }}>
@@ -3175,8 +3227,6 @@ const tailorDetailView = (campaign: RewardCampaign) => {
                     {notes}
                     {/* The action sits at the bottom, however much the item above has to say. */}
                     <UiEntity uiTransform={{ flexGrow: 1 }} />
-                    {/* Right above the button, where a buyer looks: how many copies of each item one player can buy. */}
-                    <Label value={t('tailor.limitNote', { max: maxCopiesPerPlayer(campaign) })} fontSize={DETAIL_CAPTION_SIZE} color={BANK_CAPTION} textAlign="middle-center" textWrap="wrap" uiTransform={{ width: '100%', minHeight: 26, margin: { bottom: 6 }, flexShrink: 0 }} />
                     {tailorConfirmFor === campaign.id ? (
                         // Step 2: CANCEL in red like the window's X, CONFIRM in the gold of BUY.
                         <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', justifyContent: 'space-between' }}>

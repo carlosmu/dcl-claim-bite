@@ -113,6 +113,11 @@ export type RewardCampaign = {
    * server; the shop says so on the button. Unset: no home needed.
    */
   requiresHome?: ShopItemId
+  /**
+   * How many copies one player can buy, by the home they own (the best one). Overrides the rarity's
+   * limit; a home not listed falls back to it. Unset: its rarity's (COPIES_BY_HOME_BY_RARITY), if any.
+   */
+  copiesByHome?: Partial<Record<ShopItemId, number>>
   /** Its rarity: the tag on its card and how many one player can buy (MAX_COPIES_BY_RARITY). Unset: no tag. */
   rarity?: RewardRarity
   /** The server environment variable that holds the campaign's dispenser key. The key itself is a secret and never here. */
@@ -141,7 +146,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     thumbnail: '',
     venue: 'tailor',
     steps: [],
-    price: 2000,
+    price: 1500,
     comingSoon: false,
     kind: 'emotes',
     requiresHome: 'house',
@@ -280,14 +285,26 @@ export const MAX_COPIES_BY_RARITY: Record<RewardRarity, number> = {
   unique: 1
 }
 
-/** How many copies of this sold item one player can buy. */
-export function maxCopiesPerPlayer(campaign: RewardCampaign): number {
+/** A rarity whose copies go by the buyer's best home, unless the item sets its own (copiesByHome). */
+export const COPIES_BY_HOME_BY_RARITY: Partial<Record<RewardRarity, Partial<Record<ShopItemId, number>>>> = {
+  legendary: { house: 1, ranch: 2, 'luxury-ranch': 2 }
+}
+
+/** The item's limit by home: its own, else its rarity's. Undefined: the same limit whatever the home. */
+export function copiesByHomeOf(campaign: RewardCampaign): Partial<Record<ShopItemId, number>> | undefined {
+  return campaign.copiesByHome ?? (campaign.rarity !== undefined ? COPIES_BY_HOME_BY_RARITY[campaign.rarity] : undefined)
+}
+
+/** How many copies of this sold item one player can buy, given the best home they own (null: none known). */
+export function maxCopiesPerPlayer(campaign: RewardCampaign, home: ShopItemId | null): number {
+  const byHome = home !== null ? copiesByHomeOf(campaign)?.[home] : undefined
+  if (byHome !== undefined) return byHome
   return campaign.rarity !== undefined ? MAX_COPIES_BY_RARITY[campaign.rarity] : MAX_COPIES_PER_PLAYER
 }
 
 /** Whether this player already has as many copies of a sold item as they are allowed. */
-export function rewardLimitReached(campaign: RewardCampaign, copies: number): boolean {
-  return isRewardRepeatable(campaign) && copies >= maxCopiesPerPlayer(campaign)
+export function rewardLimitReached(campaign: RewardCampaign, copies: number, home: ShopItemId | null): boolean {
+  return isRewardRepeatable(campaign) && copies >= maxCopiesPerPlayer(campaign, home)
 }
 
 /** The campaign that saves from before there were several (the purse's old `gift`) belong to. */

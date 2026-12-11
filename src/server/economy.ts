@@ -476,7 +476,7 @@ function handleClaimReward(address: string, campaignId: string): void {
     sendResult(address, 'claimReward', false, 'already claimed')
     return
   }
-  if (rewardLimitReached(campaign, copiesOf(reward))) {
+  if (rewardLimitReached(campaign, copiesOf(reward), ownedTier('housing', (id) => purse.owned[id] ?? 0)?.id ?? null)) {
     sendResult(address, 'claimReward', false, 'limit reached')
     return
   }
