@@ -12100,7 +12100,7 @@
         },
         "572": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "592": {
@@ -12285,7 +12285,7 @@
         },
         "638": {
           "json": {
-            "src": "assets/Models/ranch/ranch.glb"
+            "src": "assets/models/ranch.glb"
           }
         },
         "639": {
@@ -12820,17 +12820,17 @@
         },
         "745": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "746": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "747": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "749": {
@@ -12890,87 +12890,87 @@
         },
         "764": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "765": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "768": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "769": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "770": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "771": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "772": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "773": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "774": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "775": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3960": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3961": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3962": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3963": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3964": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3965": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "3966": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6368": {
@@ -13020,17 +13020,17 @@
         },
         "6600": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6601": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6602": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6603": {
@@ -13045,17 +13045,17 @@
         },
         "6609": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6610": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6611": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6615": {
@@ -13080,17 +13080,17 @@
         },
         "6812": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6813": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         },
         "6814": {
           "json": {
-            "src": "assets/Models/ranch_luxury/ranch_luxury.glb"
+            "src": "assets/models/ranch_luxury.glb"
           }
         }
       }
