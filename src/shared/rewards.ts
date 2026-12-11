@@ -164,7 +164,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     comingSoon: false,
     dispenserKeyVar: 'REWARDS_DISPENSER_KEY'
   },
-  // The Pickaxe Emotes: the Tailor Shop's emotes, one dispenser each (SHOP_CLAIMBITE_*). Icons: Collectibles.png E1, F1, G1 (ui.tsx, REWARD_ICONS).
+  // The Pickaxe Emotes: the Tailor Shop's emotes, one dispenser each (SHOP_*_EMOTE). Icons: Collectibles.png E1, F1, G1 (ui.tsx, REWARD_ICONS).
   {
     id: 'drifter-swing',
     cardTitle: 'Drifter Swing',
@@ -180,7 +180,7 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     rarity: 'epic',
     stock: 500,
     maxCopies: 3,
-    dispenserKeyVar: 'SHOP_CLAIMBITE_DRIFTER'
+    dispenserKeyVar: 'SHOP_DRIFTER_EMOTE'
   },
   {
     id: 'miner-swing',
@@ -193,12 +193,12 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     price: 1000,
     comingSoon: false,
     kind: 'emotes',
-    requiresHome: 'ranch',
+    requiresHome: 'cabin',
     collection: 'pickaxe-emotes',
     rarity: 'legendary',
     stock: 100,
     maxCopies: 1,
-    dispenserKeyVar: 'SHOP_CLAIMBITE_MINER'
+    dispenserKeyVar: 'SHOP_MINER_EMOTE'
   },
   {
     id: 'expert-swing',
@@ -211,12 +211,12 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     price: 1500,
     comingSoon: false,
     kind: 'emotes',
-    requiresHome: 'luxury-ranch',
+    requiresHome: 'ranch',
     collection: 'pickaxe-emotes',
     rarity: 'exotic',
     stock: 50,
     maxCopies: 1,
-    dispenserKeyVar: 'SHOP_CLAIMBITE_EXPERT'
+    dispenserKeyVar: 'SHOP_EXPERT_EMOTE'
   },
   // The Drifter set: the Tailor Shop campaign, one dispenser each (SHOP_DRIFTER_*). Icons from Collectibles.png (ui.tsx, REWARD_ICONS).
   {
