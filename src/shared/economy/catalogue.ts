@@ -2,7 +2,7 @@
 //
 // V1 economy, owner-approved 2026-10-03. Five lines, bought roughly in this order:
 //
-//   picks     Stranger's Pick → Miner's Pick → Master Pick: how fast you dig by hand
+//   picks     Drifter's Pick → Miner's Pick → Expert Pick: how fast you dig by hand
 //   M.U.L.E.  idle rigs, bought one by one, each digging into your storage
 //   fuel      gallons that keep the rigs running
 //   storage   how much ore can pile up
@@ -75,9 +75,9 @@ export type ShopItem = {
 
 // Picks: 12 / 8 / 5 hits a rock, lasting 50 / 200 / 400 rocks.
 export const CATALOGUE: ShopItem[] = [
-  { id: 'pick', label: "Stranger's Pick", line: 'pick', price: 0, starter: true, hitsPerRock: 12, durability: 50, benefit: 'Mining output ~20 coins/day' },
+  { id: 'pick', label: "Drifter's Pick", line: 'pick', price: 0, starter: true, hitsPerRock: 12, durability: 50, benefit: 'Mining output ~20 coins/day' },
   { id: 'steel-pick', label: "Miner's Pick", line: 'pick', price: 20, requires: 'pick', hitsPerRock: 8, durability: 200, benefit: 'Mining output ~30 coins/day' },
-  { id: 'miners-pick', label: 'Master Pick', line: 'pick', price: 50, requires: 'steel-pick', hitsPerRock: 5, durability: 400, benefit: 'Mining output ~40 coins/day' },
+  { id: 'miners-pick', label: 'Expert Pick', line: 'pick', price: 50, requires: 'steel-pick', hitsPerRock: 5, durability: 400, benefit: 'Mining output ~40 coins/day' },
   { id: 'mule', label: 'M.U.L.E.', line: 'mule', price: 100, benefit: 'Produces 200 ore/day · needs fuel' },
   { id: 'fuel-10', label: '+10 Gallons', line: 'fuel', price: 10 * FUEL_PRICE_PER_GALLON, fuelGallons: 10, benefit: '10 rig-days of fuel' },
   { id: 'fuel-25', label: '+25 Gallons', line: 'fuel', price: 25 * FUEL_PRICE_PER_GALLON, fuelGallons: 25, benefit: '25 rig-days of fuel' },

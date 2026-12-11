@@ -194,8 +194,12 @@ export type StoredPurse = {
   gift?: StoredGift
 }
 
-/** `count`: copies handed over, for a sold item that can be bought again. Missing: 1 if claimed, else 0. */
-export type StoredReward = { steps: Record<string, boolean>; claimed: boolean; count?: number }
+/**
+ * `count`: copies handed over, for a sold item that can be bought again. Missing: 1 if claimed, else 0.
+ * `mineDays`: the game days (dayKeyOf) the `mined` step's rocks were met on. `mineDay`/`mineRocks`:
+ * rocks mined by hand on the last day one was. Missing: none.
+ */
+export type StoredReward = { steps: Record<string, boolean>; claimed: boolean; count?: number; mineDays?: string[]; mineDay?: string; mineRocks?: number }
 
 /** A home sold to the bank: the home, the coins it paid, and the lot it stood on (-1 when the tier below kept it). */
 export type StoredSale = { item: string; coins: number; lot: number }

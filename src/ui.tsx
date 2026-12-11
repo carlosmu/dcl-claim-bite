@@ -36,14 +36,16 @@ import {
     canClaimReward,
     claimReward,
     closeClaimOfficePanel,
+    getMineProgress,
     getRewardClaimError,
     getRewardStatus,
     isClaimOfficePanelOpen,
+    onRewardMineDay,
     playerHome,
     rebuyWaitLeft,
     toggleClaimOfficeFromButton
 } from './claim-office/claim-office'
-import { copiesByHomeOf, DEBUG_STAND_IN_SUFFIX, maxCopiesPerPlayer, RARITY_NAMES, RewardCampaign, RewardRarity, TAILOR_NEW_TABS, rewardCampaignsAt, rewardLimitReached, TAILOR_BODY_PARTS, TAILOR_COLLECTIONS, TAILOR_TABS, TailorBodyPart, TailorTab } from './shared/rewards'
+import { copiesByHomeOf, DEBUG_STAND_IN_SUFFIX, maxCopiesPerPlayer, RARITY_NAMES, REWARD_MINE_DAYS, REWARD_MINE_ROCKS, RewardCampaign, RewardRarity, TAILOR_NEW_TABS, rewardCampaignsAt, rewardLimitReached, TAILOR_BODY_PARTS, TAILOR_COLLECTIONS, TAILOR_TABS, TailorBodyPart, TailorTab } from './shared/rewards'
 import {
     buyTailorItem,
     canBuyTailorItem,
@@ -149,7 +151,7 @@ import { canShowBlockingScreen, isPlaying } from './world/game-phase'
 import { getMusicStep, getSfxStep, VOLUME_STEPS } from './world/volume'
 import { isTrackEnabled, TRACKS } from './world/music'
 import { pickMusicStep, pickSfxStep, pickTrackEnabled } from './net/sound-link'
-import { clearObjectiveHistory, dismissObjective, getObjectiveClock, getObjectives, getObjectiveHistory, Objective, PastObjective, setupObjective, SOCIAL_BONUS_ID, CREDITS_ID, MULE_AWAY_ID } from './ui/objective'
+import { clearObjectiveHistory, dismissObjective, getObjectiveClock, getObjectives, getObjectiveHistory, Objective, PastObjective, setupObjective, SOCIAL_BONUS_ID, CREDITS_ID, CLAIM_REWARDS_ID, MULE_AWAY_ID } from './ui/objective'
 
 export function setupUi() {
     setupRollingCounters()
@@ -160,6 +162,8 @@ export function setupUi() {
     onCampaignMilestone(openCreditsRewards)
     // The same for the "Play 3 Days" campaign: the day's box shows ticked.
     onLoginMilestone(openCreditsRewards)
+    // And a day of a Claim Office quest that asks for rocks mined: the day's box shows ticked.
+    onRewardMineDay(openClaimQuest)
 
     // No screen inset: the SDK's default ('device') pulls the whole UI in by the phone's safe
     // margins. The game is landscape and everything sits in the centred column, where no notch
@@ -1868,14 +1872,12 @@ const storeDetail = (detail: Detail, besideList: boolean = true) => (
             detail.body
         ) : detail.bigIcon === true ? (
             <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', margin: { top: 12 } }}>
-                {/* Against the text, not centred in its half: centred left a gap as wide as the pane allows. */}
-                <UiEntity uiTransform={{ width: '50%', flexDirection: 'column', alignItems: 'flex-end' }}>
-                    <UiEntity
-                        uiTransform={{ width: STORE_DETAIL_BIG_ICON, height: STORE_DETAIL_BIG_ICON, flexShrink: 0 }}
-                        uiBackground={iconBackground(detail.icon)}
-                    />
-                </UiEntity>
-                <UiEntity uiTransform={{ width: '50%', flexDirection: 'column', padding: { left: 18 } }}>
+                {/* Against the pane's left edge, the text taking the rest. */}
+                <UiEntity
+                    uiTransform={{ width: STORE_DETAIL_BIG_ICON, height: STORE_DETAIL_BIG_ICON, flexShrink: 0 }}
+                    uiBackground={iconBackground(detail.icon)}
+                />
+                <UiEntity uiTransform={{ flexGrow: 1, width: 0, flexDirection: 'column', padding: { left: 18 } }}>
                     {detail.stats}
                     {detail.notes}
                 </UiEntity>
@@ -2387,7 +2389,10 @@ function selectedReward(): RewardCampaign {
 
 /** Atlas icons for the items without a thumbnail of their own, by campaign id. */
 const REWARD_ICONS: Record<string, Icon> = {
-    'claim-bite-miner': collectibleIcon(5, 1), // E1
+    'drifter-swing-quest': collectibleIcon(5, 1), // E1
+    'drifter-swing': collectibleIcon(5, 1), // E1
+    'miner-swing': collectibleIcon(6, 1), // F1
+    'expert-swing': collectibleIcon(7, 1), // G1
     'drifter-boots': collectibleIcon(1, 1), // A1
     'drifter-hat': collectibleIcon(2, 1), // B1
     'drifter-pants': collectibleIcon(3, 1), // C1
@@ -2407,8 +2412,8 @@ function giftCardStatus(campaign: RewardCampaign): Status | null {
 }
 
 const CREDITS_KEY: ProductKey = 'credits'
-/** The cards' column, a quarter narrower than the store's: the detail gets the room. */
-const CLAIM_LIST_WIDTH = Math.round(STORE_LIST_WIDTH * 0.75)
+/** The cards' column, a little narrower than the store's: the detail gets the room, "Drifter Swing" still fits. */
+const CLAIM_LIST_WIDTH = Math.round(STORE_LIST_WIDTH * 0.88)
 
 // Collectibles are the wearables; Credits is a placeholder for now.
 type ClaimTab = 'collectibles' | 'credits'
@@ -2422,7 +2427,7 @@ function claimOfficeProducts(): Product[] {
     // Quest x/3 while under way; Ready to claim / Claimed take its place after.
     return CLAIM_CAMPAIGNS.map((campaign) => {
         const status = giftCardStatus(campaign)
-        const hint = status === null ? t('claim.questProgress', { done: giftStepsDone(campaign), total: campaign.steps.length }) : ''
+        const hint = status === null ? t('claim.questProgress', { done: giftStepsDone(campaign), total: giftStepsTotal(campaign) }) : ''
         return { key: rewardKey(campaign), title: rewardText(campaign, 'cardTitle'), icon: giftIcon(campaign), hint, status, muted: false }
     })
 }
@@ -2617,16 +2622,54 @@ function creditsDetail(): Detail {
     }
 }
 
-/** How many of the quest's steps are done. */
+/** How many of the quest's steps are done. The `mined` step counts each of its days. */
 function giftStepsDone(campaign: RewardCampaign): number {
     const done = getRewardStatus(campaign.id).done
-    return campaign.steps.filter((step) => done.includes(step)).length
+    let count = 0
+    for (const step of campaign.steps) {
+        if (step === 'mined') count += done.includes(step) ? REWARD_MINE_DAYS : getMineProgress(campaign.id).days
+        else if (done.includes(step)) count += 1
+    }
+    return count
+}
+
+/** How many steps the quest has, the `mined` step's days one each. */
+function giftStepsTotal(campaign: RewardCampaign): number {
+    return campaign.steps.reduce((total, step) => total + (step === 'mined' ? REWARD_MINE_DAYS : 1), 0)
+}
+
+/** The `mined` step as one line per day: ticked once met, today's rocks on the day under way. */
+function mineDayRequirements(campaign: RewardCampaign, met: boolean): ReactEcs.JSX.Element[] {
+    const progress = getMineProgress(campaign.id)
+    const days = met ? REWARD_MINE_DAYS : progress.days
+    const rows: ReactEcs.JSX.Element[] = []
+    for (let day = 1; day <= REWARD_MINE_DAYS; day++) {
+        let text = t('claim.mineDay', { day, goal: REWARD_MINE_ROCKS })
+        if (day === days + 1) {
+            text += progress.todayDone ? ` · ${t('claim.mineTomorrow')}` : ` · ${t('claim.mineToday', { rocks: progress.rocks, goal: REWARD_MINE_ROCKS })}`
+        }
+        rows.push(giftRequirement(day <= days, text))
+    }
+    return rows
+}
+
+/** A day of a quest that asks for rocks mined was just met: the Claim Office shows it, on that quest's card. */
+function openClaimQuest(campaignId: string): void {
+    claimTab = 'collectibles'
+    if (CLAIM_CAMPAIGNS.some((campaign) => campaign.id === campaignId)) selectedRewardId = campaignId
+    if (!isClaimOfficePanelOpen()) toggleClaimOfficeFromButton()
+}
+
+/** The tracker's More info on the Claim Rewards card: the first quest that asks for rocks mined. */
+function openMineQuest(): void {
+    const quest = CLAIM_CAMPAIGNS.find((campaign) => campaign.steps.includes('mined'))
+    if (quest !== undefined) openClaimQuest(quest.id)
 }
 
 /** A reward has no price: the stat is the quest's progress, green once complete. */
 function giftQuestStat(campaign: RewardCampaign): ReactEcs.JSX.Element {
     const done = giftStepsDone(campaign)
-    const total = campaign.steps.length
+    const total = giftStepsTotal(campaign)
     return detailStat(t('claim.quest'), done === total ? t('claim.complete') : `${done}/${total}`, done === total ? GIFT_DONE_COLOR : BANK_GOLD_LIGHT)
 }
 
@@ -2656,7 +2699,9 @@ function giftDetail(campaign: RewardCampaign): Detail {
               detailNote(t('reward.fewMinutes'), BANK_CAPTION),
               detailNote(t('reward.pressI'), BANK_CAPTION)
           ]
-        : campaign.steps.map((step) => giftRequirement(gift.done.includes(step), t(`rewardStep.${step}`)))
+        : campaign.steps.flatMap((step) =>
+              step === 'mined' ? mineDayRequirements(campaign, gift.done.includes(step)) : [giftRequirement(gift.done.includes(step), t(`rewardStep.${step}`))]
+          )
     const error = getRewardClaimError(campaign.id)
     if (error !== '') notes.push(detailNote(error, SHORT_COLOR))
     return {
@@ -4963,8 +5008,8 @@ const OBJECTIVE_CLOSE_X_NUDGE_X = 0
 const OBJECTIVE_MORE_INFO_HEIGHT = 24
 
 // The CREDIT REWARDS card stands out: a bright yellow border, and spinner.png turning behind it,
-// spilling past its edges like a glow. The spinner is the card's sibling, drawn first, so the card
-// covers its middle. The UI cannot rotate an entity, so the texture's UVs turn instead, about the
+// spilling past its edges like a glow. The spinner is drawn in a layer of its own under the whole UI
+// (objectiveTracker's glows), beside an invisible copy of the card, so no card or panel is ever under it. The UI cannot rotate an entity, so the texture's UVs turn instead, about the
 // image's centre; the corners that reach past the image clamp to its transparent edge.
 // It only draws: no pointer events, and the card's own taps stay inside the card.
 const CREDITS_BORDER_COLOR = Color4.create(1, 0.86, 0.1, 1)
@@ -5024,14 +5069,18 @@ const softBorder = (color: Color4) => Color4.create(color.r, color.g, color.b, N
 
 /** The title's colour and the border's, by kind. The Credits card keeps the look it had. */
 const objectiveColors = (objective: Objective): { title: Color4; border: Color4 } => {
-    if (objective.id === CREDITS_ID) return { title: BANK_GOLD_LIGHT, border: CREDITS_BORDER_COLOR }
+    if (objective.id === CREDITS_ID || objective.id === CLAIM_REWARDS_ID) return { title: BANK_GOLD_LIGHT, border: CREDITS_BORDER_COLOR }
     if (objective.id === SOCIAL_BONUS_ID) return { title: NOTIFY_SOCIAL_COLOR, border: softBorder(NOTIFY_SOCIAL_COLOR) }
     if (objective.id === MULE_AWAY_ID) return { title: NOTIFY_AWAY_COLOR, border: softBorder(NOTIFY_AWAY_COLOR) }
     if (objective.alert) return { title: NOTIFY_WARNING_COLOR, border: NOTIFY_WARNING_COLOR }
     return { title: NOTIFY_OBJECTIVE_COLOR, border: softBorder(NOTIFY_OBJECTIVE_COLOR) }
 }
 
-const objectiveTracker = () => {
+/**
+ * The tracker's column. `glows`: the same column laid out with invisible cards and only the reward
+ * cards' spinners showing, drawn under the whole UI (uiMenu) so a glow never covers another card.
+ */
+const objectiveTracker = (glows: boolean = false) => {
     const objectives = getObjectives()
     if (objectives.length === 0) return null
 
@@ -5044,7 +5093,7 @@ const objectiveTracker = () => {
                 flexDirection: 'column'
             }}
         >
-            {objectives.map(objectiveCard)}
+            {objectives.map((objective, index) => objectiveCard(objective, index, glows))}
         </UiEntity>
     )
 }
@@ -5052,9 +5101,19 @@ const objectiveTracker = () => {
 /** The tick before a met daily goal's message. */
 const OBJECTIVE_CHECK_SIZE = 22
 
-const objectiveCard = (objective: Objective, index: number) => {
-    const credits = objective.id === CREDITS_ID
+/** Nothing at all: the colour of everything in a glow layer's stand-in card. */
+const OBJECTIVE_GHOST_COLOR = Color4.create(0, 0, 0, 0)
+
+/**
+ * One tracker card. `ghost`: a stand-in the same size, nothing showing and nothing to tap, with the
+ * reward cards' spinner behind it (objectiveTracker's glow layer); otherwise the card, without spinner.
+ */
+const objectiveCard = (objective: Objective, index: number, ghost: boolean = false) => {
+    // The Claim Rewards quest dresses like the Credits card: the same frame, glow and More info.
+    const credits = objective.id === CREDITS_ID || objective.id === CLAIM_REWARDS_ID
     const marginTop = index === 0 ? 0 : OBJECTIVE_GAP
+    const ink = (color: Color4) => (ghost ? OBJECTIVE_GHOST_COLOR : color)
+    const icon = (picture: Icon) => (ghost ? undefined : iconBackground(picture))
     const card = (
         <UiEntity
             key={objective.id}
@@ -5065,19 +5124,19 @@ const objectiveCard = (objective: Objective, index: number) => {
                 padding: { left: 14, right: 14, top: 10, bottom: 12 },
                 borderRadius: PANEL_RADIUS,
                 borderWidth: credits ? CREDITS_BORDER_WIDTH : 2,
-                borderColor: objectiveColors(objective).border
+                borderColor: ink(objectiveColors(objective).border)
             }}
-            uiBackground={{ color: CREDITS_BACKGROUND }}
+            uiBackground={{ color: ink(CREDITS_BACKGROUND) }}
         >
             <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center', margin: { bottom: 4 } }}>
                 <UiEntity
                     uiTransform={{ width: OBJECTIVE_ICON_SIZE, height: OBJECTIVE_ICON_SIZE, margin: { right: 8 }, flexShrink: 0 }}
-                    uiBackground={iconBackground(objective.id === CREDITS_ID ? ICON_CREDITS : ICON_NOTIFICATION)}
+                    uiBackground={icon(objective.id === CREDITS_ID ? ICON_CREDITS : objective.id === CLAIM_REWARDS_ID ? ICON_GIFT : ICON_NOTIFICATION)}
                 />
-                <BitmapText value={objective.title} fontSize={20} color={objectiveColors(objective).title} />
+                <BitmapText value={objective.title} fontSize={20} color={ink(objectiveColors(objective).title)} />
             </UiEntity>
-            {/* A white circle with a black X, in the middle of a larger tap area inside the card. */}
-            <UiEntity
+            {/* A white circle with a black X, in the middle of a larger tap area inside the card. Absolute: a ghost needs none. */}
+            {ghost ? null : <UiEntity
                 uiTransform={{
                     positionType: 'absolute',
                     position: { top: 6, right: 8 },
@@ -5112,18 +5171,18 @@ const objectiveCard = (objective: Objective, index: number) => {
                         }}
                     />
                 </UiEntity>
-            </UiEntity>
+            </UiEntity>}
             <UiEntity uiTransform={{ flexDirection: 'row', alignItems: 'center' }}>
                 {objective.checked === true ? (
                     <UiEntity
                         uiTransform={{ width: OBJECTIVE_CHECK_SIZE, height: OBJECTIVE_CHECK_SIZE, margin: { right: 6 }, flexShrink: 0 }}
-                        uiBackground={iconBackground(ICON_CHECKED)}
+                        uiBackground={icon(ICON_CHECKED)}
                     />
                 ) : null}
                 <Label
                     value={objective.message}
                     fontSize={17}
-                    color={objective.checked === true ? GIFT_DONE_COLOR : Color4.White()}
+                    color={ink(objective.checked === true ? GIFT_DONE_COLOR : Color4.White())}
                     textAlign="middle-left"
                     textWrap="nowrap"
                     uiTransform={{ height: 24 }}
@@ -5133,7 +5192,7 @@ const objectiveCard = (objective: Objective, index: number) => {
                 <Label
                     value={objective.detail}
                     fontSize={15}
-                    color={MUTED_COLOR}
+                    color={ink(MUTED_COLOR)}
                     textAlign="middle-left"
                     textWrap="nowrap"
                     uiTransform={{ height: 20 }}
@@ -5142,30 +5201,30 @@ const objectiveCard = (objective: Objective, index: number) => {
             {objective.progress !== null ? (
                 <UiEntity
                     uiTransform={{ width: '100%', height: OBJECTIVE_BAR_HEIGHT, margin: { top: 6 }, borderRadius: 4 }}
-                    uiBackground={{ color: MINING_TRACK_COLOR }}
+                    uiBackground={{ color: ink(MINING_TRACK_COLOR) }}
                 >
                     <UiEntity
                         uiTransform={{ width: percent(Math.min(1, objective.progress)), height: '100%', borderRadius: 4 }}
-                        uiBackground={{ color: MINING_FILL_COLOR }}
+                        uiBackground={{ color: ink(MINING_FILL_COLOR) }}
                     />
                 </UiEntity>
             ) : null}
-            {objective.id === CREDITS_ID ? (
-                // Inside the card, so the tap lands on mobile too: opens the Claim Office on its Credits tab.
+            {credits ? (
+                // Inside the card, so the tap lands on mobile too: opens the Claim Office on its Credits tab, or on the quest's card.
                 <UiEntity
                     uiTransform={{ height: OBJECTIVE_MORE_INFO_HEIGHT, margin: { top: 6 }, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center' }}
-                    onMouseDown={openCreditsRewards}
+                    onMouseDown={ghost ? undefined : objective.id === CREDITS_ID ? openCreditsRewards : openMineQuest}
                 >
-                    <Label value={`${t('obj.moreInfo')} ›`} fontSize={15} color={BANK_GOLD_LIGHT} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: OBJECTIVE_MORE_INFO_HEIGHT }} />
+                    <Label value={`${t('obj.moreInfo')} ›`} fontSize={15} color={ink(BANK_GOLD_LIGHT)} textAlign="middle-left" textWrap="nowrap" uiTransform={{ height: OBJECTIVE_MORE_INFO_HEIGHT }} />
                 </UiEntity>
             ) : null}
         </UiEntity>
     )
     if (!credits) return card
-    // The glow first, so the card is drawn over it.
+    // The glow first, so the card is drawn over it; only in the glow layer, under the whole UI.
     return (
         <UiEntity key={objective.id} uiTransform={{ width: '100%', flexDirection: 'column', margin: { top: marginTop } }}>
-            {creditsSpinner()}
+            {ghost ? creditsSpinner() : null}
             {card}
         </UiEntity>
     )
@@ -6779,6 +6838,8 @@ export const uiMenu = () => (
     >
         {/* the tracker and the debug box sit outside main-container so they anchor to the screen
             edge. They come first because later siblings draw on top: an open panel covers them. */}
+        {/* The glows behind the reward cards: first of all, so the rest of the UI covers them. */}
+        {objectiveTracker(true)}
         {objectiveTracker()}
         {notificationsButton()}
         {soundButton()}

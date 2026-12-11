@@ -14,7 +14,7 @@ import { getEquipped, getOwned } from '../shared/state/inventory'
 import { sfxVolume } from '../world/volume'
 
 // How each pick FEELS, on top of how fast it digs (that is the catalogue's hitsPerRock). Going
-// Stranger → Miner → Master should be felt in the hands, not only read in a number: every tier
+// Drifter → Miner → Expert should be felt in the hands, not only read in a number: every tier
 // strikes louder and brighter, and throws more sparks.
 //
 // Sparks are a ParticleSystem, which only the Unity explorer draws; the sound works
@@ -42,7 +42,7 @@ const FEELS: Record<string, Feel> = {
 /** How high above the rock's base the sparks fly from. */
 const SPARK_HEIGHT_METERS = 0.5
 
-/** The feel of the pick in use; the Stranger's for no pick. */
+/** The feel of the pick in use; the Drifter's for no pick. */
 export function currentFeel(): Feel {
   const pick = activePick((id) => getOwned(id), getEquipped())
   return FEELS[pick?.id ?? 'pick'] ?? FEELS.pick

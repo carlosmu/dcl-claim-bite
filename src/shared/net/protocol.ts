@@ -167,7 +167,11 @@ export const Messages = {
         done: Schemas.Array(Schemas.String),
         claimed: Schemas.Boolean,
         count: Schemas.Number,
-        claiming: Schemas.Boolean
+        claiming: Schemas.Boolean,
+        // The `mined` step's progress: days met, and rocks on the day `mineDay` (shared/rewards.ts, RewardStatus).
+        mineDays: Schemas.Number,
+        mineRocks: Schemas.Number,
+        mineDay: Schemas.String
       })
     )
   }),

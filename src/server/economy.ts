@@ -93,7 +93,18 @@ import { TUTORIAL_ROCK_SEQS } from '../shared/net/rock-sync'
 import { advanceRock, getRockSeqs, hasFinishedRock, isRock, isRockStarted, isUnknownRock, markFinished } from './rock'
 import { requestReward } from './rewards'
 import { onResponseSaved } from '../scene-feedback/lib/server/hooks'
-import { findRewardCampaign, isRewardRepeatable, LEGACY_GIFT_CAMPAIGN_ID, rewardLimitReached, REWARD_CAMPAIGNS, REWARD_SURVEY_QUESTIONS, RewardStepId } from '../shared/rewards'
+import {
+  findRewardCampaign,
+  isRewardRepeatable,
+  LEGACY_GIFT_CAMPAIGN_ID,
+  rewardLimitReached,
+  REWARD_CAMPAIGNS,
+  REWARD_MINE_DAYS,
+  REWARD_MINE_ROCKS,
+  REWARD_SURVEY_QUESTIONS,
+  RewardStepId
+} from '../shared/rewards'
+import { dayKeyOf } from '../shared/titles'
 import { Compensation, compensationsFor } from './compensations'
 import { isAdmin } from '../shared/admins'
 import { getGenerationId, getNewestEntity } from './generation'
@@ -431,7 +442,10 @@ function sendRewardStatus(address: string): void {
       done: campaign.steps.filter((step) => reward?.steps[step] === true),
       claimed: reward?.claimed === true,
       count: copiesOf(reward),
-      claiming: claimingReward.has(claimKey(address, campaign.id))
+      claiming: claimingReward.has(claimKey(address, campaign.id)),
+      mineDays: Math.min(reward?.mineDays?.length ?? 0, REWARD_MINE_DAYS),
+      mineRocks: reward?.mineRocks ?? 0,
+      mineDay: reward?.mineDay ?? ''
     }
   })
   room.send('rewardStatus', { rewards }, { to: [address] })
@@ -449,6 +463,40 @@ function noteRewardStep(address: string, purse: Purse, step: RewardStepId): void
   }
   // Sent even when nothing changed, so a client that missed it catches up on the next sale or buy.
   sendRewardStatus(address)
+}
+
+/**
+ * One rock mined by hand, practice rocks and the M.U.L.E.'s aside: counted for today towards every
+ * campaign whose quest has the `mined` step and is not met yet. The day's REWARD_MINE_ROCKS-th rock
+ * makes it one of the REWARD_MINE_DAYS; the last of those meets the step. The status is sent only when
+ * something shows (every rock moves the bar), and nothing is counted once the step is met.
+ */
+function noteRewardRock(address: string, purse: Purse): void {
+  const today = dayKeyOf(Date.now())
+  let changed = false
+  for (const campaign of REWARD_CAMPAIGNS) {
+    if (!campaign.steps.includes('mined') || campaign.comingSoon) continue
+    const reward = rewardOf(purse, campaign.id)
+    if (reward.steps.mined === true || reward.claimed) continue
+    if (reward.mineDay !== today) {
+      reward.mineDay = today
+      reward.mineRocks = 0
+    }
+    reward.mineRocks = (reward.mineRocks ?? 0) + 1
+    changed = true
+    dirty.add(address)
+    const days = reward.mineDays ?? []
+    if (reward.mineRocks >= REWARD_MINE_ROCKS && !days.includes(today)) {
+      days.push(today)
+      reward.mineDays = days
+      console.log(`[Server] ${address} mined day ${days.length}/${REWARD_MINE_DAYS} for the ${campaign.id} reward`)
+      if (days.length >= REWARD_MINE_DAYS) {
+        reward.steps.mined = true
+        console.log(`[Server] ${address} met "mined" for the ${campaign.id} reward`)
+      }
+    }
+  }
+  if (changed) sendRewardStatus(address)
 }
 
 function handleClaimReward(address: string, campaignId: string): void {
@@ -755,6 +803,8 @@ function handleRockDone(address: string, seq: number): void {
   }
   // The Marketplace Credits campaign counts shared rocks only, whatever they paid.
   if (!tutorial) noteCampaignRock(address, displayNameOf(address))
+  // So do the Claim Office's quests that ask for rocks mined.
+  if (!tutorial) noteRewardRock(address, purse)
 
   // Durability counts destroyed rocks and nothing else: one rock, one point, whatever it paid.
   const broke = wearPick(purse, pick)

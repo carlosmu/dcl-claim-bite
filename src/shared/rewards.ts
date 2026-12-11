@@ -19,15 +19,24 @@ import type { ShopItemId } from './economy/catalogue'
  *   sold      sold ore at the Bank
  *   bought    bought something at the General Store
  *   surveyed  answered one of REWARD_SURVEY_QUESTIONS
+ *   mined     mined REWARD_MINE_ROCKS rocks by hand (no M.U.L.E., no practice rocks) on
+ *             REWARD_MINE_DAYS different game days, in a row or not (server: noteRewardRock)
  * A new kind of step needs its name here, its line below and a noteRewardStep call in the server.
  */
-export type RewardStepId = 'sold' | 'bought' | 'surveyed'
+export type RewardStepId = 'sold' | 'bought' | 'surveyed' | 'mined'
+
+/** The `mined` step: rocks mined by hand in one game day that make the day count. */
+export const REWARD_MINE_ROCKS = 30
+
+/** The `mined` step: different game days (turning over at DAY_START_HOUR_UTC, shared/titles.ts) it takes. */
+export const REWARD_MINE_DAYS = 3
 
 /** How each step reads in the quest's checklist. */
 export const REWARD_STEP_LABELS: Record<RewardStepId, string> = {
   sold: 'Sell ore at the Bank',
   bought: 'Buy at the General Store',
-  surveyed: 'Answer a feedback survey'
+  surveyed: 'Answer a feedback survey',
+  mined: `Mine ${REWARD_MINE_ROCKS} rocks on ${REWARD_MINE_DAYS} days`
 }
 
 /** Where an item is handed out: the Claim Office for quests, the Tailor Shop for sales. */
@@ -44,7 +53,7 @@ export const TAILOR_TABS: readonly TailorTab[] = ['all', 'wearables', 'emotes']
  * The tabs that wear a NEW!! badge until the player opens them, by the news id (catalogue.ts,
  * CLIENT_NEWS) that remembers they did. To announce a tab again later, give it a new id.
  */
-export const TAILOR_NEW_TABS: Partial<Record<TailorTab, string>> = { emotes: 'tailor-new-emotes-1' }
+export const TAILOR_NEW_TABS: Partial<Record<TailorTab, string>> = { emotes: 'tailor-new-emotes-2' }
 
 /** Where a wearable goes on the avatar, in the order the Body Part filter lists them (after All). */
 export type TailorBodyPart = 'head' | 'upperBody' | 'lowerBody' | 'feet'
@@ -56,7 +65,7 @@ export const TAILOR_BODY_PARTS: readonly TailorBodyPart[] = ['head', 'upperBody'
  */
 export const TAILOR_COLLECTIONS: readonly { id: string; name: string }[] = [
   { id: 'drifter', name: 'Drifter' },
-  { id: 'claim-bite-miner', name: 'Claim Bite Miner' }
+  { id: 'pickaxe-emotes', name: 'Pickaxe Emotes' }
 ]
 
 /** Decentraland's rarities, commonest first. Each item's tag in the Tailor Shop (colours in ui.tsx, RARITY_COLORS). */
@@ -118,6 +127,8 @@ export type RewardCampaign = {
    * limit; a home not listed falls back to it. Unset: its rarity's (COPIES_BY_HOME_BY_RARITY), if any.
    */
   copiesByHome?: Partial<Record<ShopItemId, number>>
+  /** How many copies one player can buy, whatever their home, when copiesByHome does not say. Overrides the rarity's limits, by-home ones included. */
+  maxCopies?: number
   /** Its rarity: the tag on its card and how many one player can buy (MAX_COPIES_BY_RARITY). Unset: no tag. */
   rarity?: RewardRarity
   /** The server environment variable that holds the campaign's dispenser key. The key itself is a secret and never here. */
@@ -125,6 +136,22 @@ export type RewardCampaign = {
 }
 
 export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
+  // First: the Claim Office opens on it.
+  {
+    // The Drifter Pickaxe Swing, free for the `mined` quest: one per player, its own dispenser
+    // (REWARDS_DRIFTER_EMOTE, 500), apart from the Tailor Shop's. Icon: Collectibles.png E1 (ui.tsx, REWARD_ICONS).
+    id: 'drifter-swing-quest',
+    cardTitle: 'Drifter Swing',
+    name: 'Drifter Swing',
+    description: 'Grab your pickaxe and strike gold, Claim Bite style!',
+    thumbnail: '',
+    venue: 'claim',
+    steps: ['mined'],
+    price: 0,
+    comingSoon: false,
+    stock: 500,
+    dispenserKeyVar: 'REWARDS_DRIFTER_EMOTE'
+  },
   {
     id: 'bug-catcher',
     cardTitle: 'Jacket',
@@ -137,11 +164,46 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     comingSoon: false,
     dispenserKeyVar: 'REWARDS_DISPENSER_KEY'
   },
+  // The Pickaxe Emotes: the Tailor Shop's emotes, one dispenser each (SHOP_CLAIMBITE_*). Icons: Collectibles.png E1, F1, G1 (ui.tsx, REWARD_ICONS).
   {
-    // The Claim Bite Miner emote: its own collection, one dispenser (SHOP_CLAIM_BITE_MINER). Icon: Collectibles.png E1 (ui.tsx, REWARD_ICONS).
-    id: 'claim-bite-miner',
-    cardTitle: 'Miner Emote',
-    name: 'Claim Bite Miner',
+    id: 'drifter-swing',
+    cardTitle: 'Drifter Swing',
+    name: 'Drifter Swing',
+    description: 'Grab your pickaxe and strike gold, Claim Bite style!',
+    thumbnail: '',
+    venue: 'tailor',
+    steps: [],
+    price: 300,
+    comingSoon: false,
+    kind: 'emotes',
+    collection: 'pickaxe-emotes',
+    rarity: 'epic',
+    stock: 500,
+    maxCopies: 3,
+    dispenserKeyVar: 'SHOP_CLAIMBITE_DRIFTER'
+  },
+  {
+    id: 'miner-swing',
+    cardTitle: 'Miner Swing',
+    name: 'Miner Swing',
+    description: 'Grab your pickaxe and strike gold, Claim Bite style!',
+    thumbnail: '',
+    venue: 'tailor',
+    steps: [],
+    price: 1000,
+    comingSoon: false,
+    kind: 'emotes',
+    requiresHome: 'ranch',
+    collection: 'pickaxe-emotes',
+    rarity: 'legendary',
+    stock: 100,
+    maxCopies: 1,
+    dispenserKeyVar: 'SHOP_CLAIMBITE_MINER'
+  },
+  {
+    id: 'expert-swing',
+    cardTitle: 'Expert Swing',
+    name: 'Expert Swing',
     description: 'Grab your pickaxe and strike gold, Claim Bite style!',
     thumbnail: '',
     venue: 'tailor',
@@ -149,11 +211,12 @@ export const REWARD_CAMPAIGNS: readonly RewardCampaign[] = [
     price: 1500,
     comingSoon: false,
     kind: 'emotes',
-    requiresHome: 'house',
-    collection: 'claim-bite-miner',
-    rarity: 'legendary',
-    stock: 100,
-    dispenserKeyVar: 'SHOP_CLAIM_BITE_MINER'
+    requiresHome: 'luxury-ranch',
+    collection: 'pickaxe-emotes',
+    rarity: 'exotic',
+    stock: 50,
+    maxCopies: 1,
+    dispenserKeyVar: 'SHOP_CLAIMBITE_EXPERT'
   },
   // The Drifter set: the Tailor Shop campaign, one dispenser each (SHOP_DRIFTER_*). Icons from Collectibles.png (ui.tsx, REWARD_ICONS).
   {
@@ -292,13 +355,17 @@ export const COPIES_BY_HOME_BY_RARITY: Partial<Record<RewardRarity, Partial<Reco
 
 /** The item's limit by home: its own, else its rarity's. Undefined: the same limit whatever the home. */
 export function copiesByHomeOf(campaign: RewardCampaign): Partial<Record<ShopItemId, number>> | undefined {
-  return campaign.copiesByHome ?? (campaign.rarity !== undefined ? COPIES_BY_HOME_BY_RARITY[campaign.rarity] : undefined)
+  if (campaign.copiesByHome !== undefined) return campaign.copiesByHome
+  // Its own flat limit wins over the rarity's by-home one.
+  if (campaign.maxCopies !== undefined) return undefined
+  return campaign.rarity !== undefined ? COPIES_BY_HOME_BY_RARITY[campaign.rarity] : undefined
 }
 
 /** How many copies of this sold item one player can buy, given the best home they own (null: none known). */
 export function maxCopiesPerPlayer(campaign: RewardCampaign, home: ShopItemId | null): number {
   const byHome = home !== null ? copiesByHomeOf(campaign)?.[home] : undefined
   if (byHome !== undefined) return byHome
+  if (campaign.maxCopies !== undefined) return campaign.maxCopies
   return campaign.rarity !== undefined ? MAX_COPIES_BY_RARITY[campaign.rarity] : MAX_COPIES_PER_PLAYER
 }
 
@@ -331,4 +398,10 @@ export type RewardStatus = {
   count: number
   /** A claim sent to the Rewards service and not answered yet. */
   claiming: boolean
+  /** The `mined` step: different game days already met (REWARD_MINE_ROCKS each), up to REWARD_MINE_DAYS. */
+  mineDays: number
+  /** The `mined` step: rocks mined by hand on the game day `mineDay`. */
+  mineRocks: number
+  /** The game day (shared/titles.ts, dayKeyOf) `mineRocks` belongs to; any other day has 0 so far. Empty: none yet. */
+  mineDay: string
 }

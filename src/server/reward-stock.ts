@@ -26,7 +26,10 @@ const DELIVERED_BEFORE_TALLY: Record<string, number> = {
   'drifter-hat': 63,
   'drifter-gear': 61,
   'drifter-pants': 54,
-  'claim-bite-miner': 0
+  'drifter-swing': 0,
+  'miner-swing': 0,
+  'expert-swing': 0,
+  'drifter-swing-quest': 0
 }
 
 /** How often a changed tally is written out. */

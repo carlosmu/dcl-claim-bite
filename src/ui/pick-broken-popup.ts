@@ -1,8 +1,8 @@
 import { engine } from '@dcl/sdk/ecs'
 
-// The "Master Pick broke!" badge, centred where the "+10 Ore" shows, right under it.
+// The "Expert Pick broke!" badge, centred where the "+10 Ore" shows, right under it.
 //
-// The tracker's PICK BROKEN alert alone went unseen: two players reported a lost Master Pick
+// The tracker's PICK BROKEN alert alone went unseen: two players reported a lost Master Pick (now the Expert Pick)
 // (2026-11-18, 2026-11-27) that had only worn out. A pick breaks on the hit that finishes a rock,
 // so this shows with that rock's ore popup, and stays a while after it.
 //

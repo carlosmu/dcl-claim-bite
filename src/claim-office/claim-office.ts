@@ -2,7 +2,8 @@ import { ColliderLayer, engine, GltfContainer } from '@dcl/sdk/ecs'
 
 import { focusPanel, registerPanel } from '../world/panel-focus'
 import { createProximityZone, ProximityZone } from '../world/proximity-zone'
-import { findRewardCampaign, isRewardRepeatable, rewardLimitReached, RewardStatus } from '../shared/rewards'
+import { findRewardCampaign, isRewardRepeatable, REWARD_MINE_DAYS, REWARD_MINE_ROCKS, rewardLimitReached, RewardStatus } from '../shared/rewards'
+import { dayKeyOf } from '../shared/titles'
 import { sendClaimReward } from '../net/economy-link'
 import { getOwned } from '../shared/state/inventory'
 import { ownedTier, ShopItemId } from '../shared/economy/catalogue'
@@ -59,9 +60,31 @@ export function toggleClaimOfficeFromButton(): void {
   focusPanel('claim-office')
 }
 
+/** Whether the server has said where the player stands yet: until then nothing is known, not "nothing done". */
+export function hasRewardStatus(): boolean {
+  return statuses.size > 0
+}
+
 /** Where the player stands with a campaign: nothing done until the server says otherwise. */
 export function getRewardStatus(campaignId: string): RewardStatus {
-  return statuses.get(campaignId) ?? { id: campaignId, done: [], claimed: false, count: 0, claiming: false }
+  return statuses.get(campaignId) ?? { id: campaignId, done: [], claimed: false, count: 0, claiming: false, mineDays: 0, mineRocks: 0, mineDay: '' }
+}
+
+/** The `mined` step, as it stands now: days met, today's rocks (0 once the day has turned) and whether today is one of the days. */
+export type MineProgress = { days: number; rocks: number; todayDone: boolean }
+
+export function getMineProgress(campaignId: string): MineProgress {
+  const status = getRewardStatus(campaignId)
+  const today = status.mineDay === dayKeyOf(Date.now())
+  const rocks = today ? status.mineRocks : 0
+  return { days: Math.min(status.mineDays, REWARD_MINE_DAYS), rocks: Math.min(rocks, REWARD_MINE_ROCKS), todayDone: today && rocks >= REWARD_MINE_ROCKS }
+}
+
+let onMineDay: ((campaignId: string) => void) | null = null
+
+/** What to do when a day of a `mined` quest is met here and now (ui.tsx opens the Claim Office on it). */
+export function onRewardMineDay(callback: (campaignId: string) => void): void {
+  onMineDay = callback
 }
 
 export function getRewardClaimError(campaignId: string): string {
@@ -101,11 +124,15 @@ export function claimReward(campaignId: string): void {
 export function applyRewardStatus(next: RewardStatus[]): void {
   // A copy more than before is one just handed over. The first status after joining only sets
   // where things stand: there is nothing before it to compare with.
+  const metDay: string[] = []
   for (const status of next) {
     const before = statuses.get(status.id)
     if (before !== undefined && status.count > before.count) handedOverAt.set(status.id, Date.now())
+    // A day of a `mined` quest met just now, not one already met when the player arrived.
+    if (before !== undefined && status.mineDays > before.mineDays) metDay.push(status.id)
   }
   statuses = new Map(next.map((status) => [status.id, status]))
+  for (const id of metDay) onMineDay?.(id)
 }
 
 /** Fed the `claimReward` action results: the answer to the last claim sent. */

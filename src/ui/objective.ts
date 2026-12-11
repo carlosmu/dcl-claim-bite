@@ -40,7 +40,8 @@ import { isPlaying } from '../world/game-phase'
 import { getCampaignStatus } from '../net/campaign-link'
 import { formatLoginClock, getLoginStatus } from '../net/login-campaign-link'
 import { DEBUG_SHOW_ALL_NOTIFICATIONS, DEBUG_TAILOR_HINT_ALWAYS } from '../shared/debug-flags'
-import { RewardCampaign, rewardCampaignsAt, TailorBodyPart, tailorNewsId } from '../shared/rewards'
+import { REWARD_MINE_DAYS, REWARD_MINE_ROCKS, RewardCampaign, rewardCampaignsAt, TailorBodyPart, tailorNewsId } from '../shared/rewards'
+import { canClaimReward, getMineProgress, getRewardStatus, hasRewardStatus } from '../claim-office/claim-office'
 import { canBuyTailorItem, isTailorItemSoldOut, isTailorShopPanelOpen, tailorItemCount } from '../tailor-shop/tailor-shop'
 
 /** The Social Bonus note's id: the tracker paints its title in the bonus's own green. */
@@ -54,6 +55,9 @@ export const SELL_HOME_ID = 'sell-home'
 
 /** The Marketplace Credits campaign's entry. */
 export const CREDITS_ID = 'credits'
+
+/** The Claim Office's quest that asks for rocks mined on several days (shared/rewards.ts, `mined`). */
+export const CLAIM_REWARDS_ID = 'claim-rewards'
 
 /** "5h 20m", or "12m" under an hour: how long until the campaign's day 2 opens. */
 function formatCountdown(ms: number): string {
@@ -95,7 +99,7 @@ const PICK_BROKEN_SECONDS = 8
 
 /**
  * The share of a pick's durability left at which the tracker warns it is wearing out: 5 rocks
- * of the Stranger's Pick, 20 of the Miner's, 40 of the Master. The same 10% at which the HUD's
+ * of the Drifter's Pick, 20 of the Miner's, 40 of the Expert. The same 10% at which the HUD's
  * durability bar turns red (ui.tsx, durabilityColor).
  */
 const LOW_DURABILITY_SHARE = 0.1
@@ -181,7 +185,8 @@ function debugSamples(): Objective[] {
     { id: MULE_AWAY_ID, title: t('obj.whileAway'), message: t('obj.muleDugOne', { ore: 120 }), detail: t('obj.addedToStorage'), progress: null, alert: false },
     alert('debug-alert', t('hud.storageFull'), t('obj.sellAtBank'), t('obj.oreReady', { ore: 50 })),
     alert(SOCIAL_BONUS_ID, t('obj.socialBonus'), t('obj.minersBonus', { miners: 3, bonus: socialBonus(3) }), t('obj.moreMiners')),
-    { id: CREDITS_ID, title: t('obj.credits'), message: t('obj.creditsDay1', { goal: 50, credits: 10 }), detail: t('obj.creditsRocks', { rocks: 20, goal: 50 }), progress: 0.4, alert: false }
+    { id: CREDITS_ID, title: t('obj.credits'), message: t('obj.creditsDay1', { goal: 50, credits: 10 }), detail: t('obj.creditsRocks', { rocks: 20, goal: 50 }), progress: 0.4, alert: false },
+    { id: CLAIM_REWARDS_ID, title: t('obj.claimRewards'), message: t('obj.mineDay', { day: 2, goal: REWARD_MINE_ROCKS }), detail: t('obj.creditsRocks', { rocks: 12, goal: REWARD_MINE_ROCKS }), progress: 12 / REWARD_MINE_ROCKS, alert: false }
   ]
 }
 
@@ -316,6 +321,28 @@ function candidates(): Objective[] {
       })
     }
   }
+  // The Claim Office's quest of rocks mined on several days, for everyone, until its reward is claimed.
+  // Shown beside the credits' entry, not instead of it.
+  const mineQuest = hasRewardStatus() ? rewardCampaignsAt('claim').find((reward) => reward.steps.includes('mined') && !reward.comingSoon) : undefined
+  if (mineQuest !== undefined && !getRewardStatus(mineQuest.id).claimed) {
+    const title = t('obj.claimRewards')
+    const mine = getMineProgress(mineQuest.id)
+    if (getRewardStatus(mineQuest.id).done.includes('mined')) {
+      if (canClaimReward(mineQuest.id)) list.push({ id: CLAIM_REWARDS_ID, title, message: t('obj.mineComplete'), detail: t('obj.mineClaimIt'), progress: null, alert: false, checked: true })
+    } else if (mine.todayDone) {
+      list.push({ id: CLAIM_REWARDS_ID, title, message: t('obj.loginDayDone', { day: mine.days }), detail: t('obj.loginComeBack', { days: mine.days, needed: REWARD_MINE_DAYS }), progress: null, alert: false, checked: true })
+    } else {
+      list.push({
+        id: CLAIM_REWARDS_ID,
+        title,
+        message: t('obj.mineDay', { day: mine.days + 1, goal: REWARD_MINE_ROCKS }),
+        detail: t('obj.creditsRocks', { rocks: mine.rocks, goal: REWARD_MINE_ROCKS }),
+        progress: mine.rocks / REWARD_MINE_ROCKS,
+        alert: false
+      })
+    }
+  }
+
   const campaign = login === null ? getCampaignStatus() : null
   if (campaign !== null && campaign.phase !== 'late' && campaign.phase !== 'off' && campaign.phase !== 'soon') {
     const { goal: rocksGoal, credits } = campaign
