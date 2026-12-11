@@ -143,9 +143,6 @@ function syncOtherPicks(): void {
 // AvatarEmoteCommand's states: ES_STARTED 0, ES_FINISHED 1, ES_INTERRUPTED 2.
 const EMOTE_STARTED = 0
 
-// TEMP: logs each new emote report, to see what the explorer sends. Remove once settled.
-const lastLogged = new Map<Entity, string>()
-
 /**
  * Whether the avatar is playing an emote other than the swing right now. Worked out afresh each
  * frame from the reports in the order they were appended, ignoring their timestamps, so nothing
@@ -155,20 +152,13 @@ const lastLogged = new Map<Entity, string>()
 function emoting(avatar: Entity): boolean {
   if (!AvatarEmoteCommand.has(avatar)) return false
   let playing: string | null = null
-  let newest = ''
   for (const command of AvatarEmoteCommand.get(avatar)) {
-    newest = `${command.timestamp}|${command.state}|${command.emoteUrn}`
     if (command.state === undefined) continue
     if (command.state === EMOTE_STARTED) {
       playing = isSwingUrn(command.emoteUrn) ? null : command.emoteUrn
     } else if (command.emoteUrn === playing) {
       playing = null
     }
-  }
-
-  if (lastLogged.get(avatar) !== newest) {
-    lastLogged.set(avatar, newest)
-    console.log(`[held-pick] emote avatar=${avatar} newest=${newest} hidden=${playing !== null}`)
   }
   return playing !== null
 }
@@ -187,9 +177,6 @@ function hidePicksWhileEmoting(): void {
   for (const [avatar, identity] of engine.getEntitiesWith(PlayerIdentityData)) {
     const held = others.get(identity.address.toLowerCase())
     if (held !== undefined) showPick(held.model, !emoting(avatar))
-  }
-  for (const avatar of lastLogged.keys()) {
-    if (avatar !== engine.PlayerEntity && PlayerIdentityData.getOrNull(avatar) === null) lastLogged.delete(avatar)
   }
 }
 
