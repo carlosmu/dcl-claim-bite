@@ -48,6 +48,9 @@ export const Messages = {
   /** "Hang this wish on the Christmas tree", or rewrite mine: one per wallet. Refused when empty, too soon after the last, or the tree is full. */
   postWish: Schemas.Map({ text: Schemas.String }),
 
+  /** "I like (or no longer like) the wish in this slot." Refused for one's own wish. Answered with `wishLikes`. */
+  likeWish: Schemas.Map({ slot: Schemas.Int, like: Schemas.Boolean }),
+
   /** "Give me this Claim Office reward" (a campaign id from shared/rewards.ts). Granted once, to a player who has completed its quest. */
   claimReward: Schemas.Map({ id: Schemas.String }),
 
@@ -225,6 +228,9 @@ export const Messages = {
   // Server -> one client: every note left at their door, oldest first, as JSON
   // ({ from, text, at }[], `at` in wall-clock ms). Sent on arrival and whenever one is left.
   notes: Schemas.Map({ json: Schemas.String }),
+
+  // Server -> one client: the slots of the wishes they like. Sent on hello and after every like.
+  wishLikes: Schemas.Map({ slots: Schemas.Array(Schemas.Int) }),
 
   // Server -> one client: the language they picked on an earlier visit ('' if they never did),
   // and their Sound settings (-1 each if they never changed them). Sent on hello.

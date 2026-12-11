@@ -79,7 +79,7 @@ import {
 } from '../shared/economy/catalogue'
 import { addFuelGallons, fuelGallons, fuelHoursLeft, settleMule } from './mule'
 import { clearNotes, deleteNote, leaveBankNote, leaveNote, sendNotes, setupNotes } from './notes'
-import { postWish, saveWishesNow, setupWishes } from './wishes'
+import { likeWish, postWish, saveWishesNow, sendWishLikes, setupWishes } from './wishes'
 import { SELL_HOME_NOTE_TEXT } from '../shared/notes'
 import { sendPrefs, setLanguagePref, setSoundPrefs } from './prefs'
 import { noteBalance, saveCoinLedgerNow, setupCoinLedger } from './coin-ledger'
@@ -2061,6 +2061,7 @@ export function setupEconomy(): void {
     }
     // Whatever was left at their door while they were away.
     sendNotes(context.from)
+    sendWishLikes(context.from)
     sendPrefs(context.from)
     sendMaintenanceState(context.from)
     sendCampaignHello(context.from)
@@ -2107,6 +2108,11 @@ export function setupEconomy(): void {
     if (!context || inMaintenance()) return
     const refused = postWish(context.from, displayNameOf(context.from), data.text)
     sendResult(context.from, 'postWish', refused === null, refused ?? 'wish hung')
+  })
+
+  room.onMessage('likeWish', (data, context) => {
+    if (!context || inMaintenance()) return
+    likeWish(context.from, data.slot, data.like)
   })
 
   room.onMessage('clearNotes', (_data, context) => {

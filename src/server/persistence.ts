@@ -320,8 +320,11 @@ export async function saveNotes(address: string, notes: Note[]): Promise<boolean
   }
 }
 
-/** One wish on the Christmas tree: whose, where, what it says, its colour, and when it was last written (wall-clock ms). */
-export type StoredWish = { slot: number; address: string; name: string; text: string; color: number; at: number }
+/**
+ * One wish on the Christmas tree: whose, where, what it says, its colour, when it was last written
+ * (wall-clock ms), and the wallets that liked it (lower case; missing on wishes saved before likes).
+ */
+export type StoredWish = { slot: number; address: string; name: string; text: string; color: number; at: number; likes?: string[] }
 
 /** The tree's wishes, or null if none were ever hung. Throws if the read failed. */
 export function loadWishes(): Promise<StoredWish[] | null> {

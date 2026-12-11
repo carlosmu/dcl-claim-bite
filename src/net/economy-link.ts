@@ -24,7 +24,7 @@ import { playSfx } from '../world/sfx'
 import { equipPick, unequipPick } from '../player/held-pick'
 import { onMayorPickGiven } from '../mayor/mayor'
 import { onNoteResult } from '../land-office/owner-card'
-import { onWishResult } from '../world/wish-tree'
+import { onWishLikes, onWishResult } from '../world/wish-tree'
 import { onSlotRefused, onSlotResult } from '../casino/casino'
 import { notePurchaseCount } from '../playtest'
 import { applyRewardStatus, onRewardClaimResult } from '../claim-office/claim-office'
@@ -449,6 +449,8 @@ export function setupEconomyLink(): void {
       console.error(`[player] could not play the cry: ${error}`)
     }
   }
+
+  room.onMessage('wishLikes', (data) => onWishLikes([...data.slots]))
 
   room.onMessage('actionResult', (data) => {
     // Refused or not, the card says what became of the note.

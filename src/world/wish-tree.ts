@@ -79,7 +79,7 @@ function me(): string {
 }
 
 /** The wish as the server last said, for a writer; null when they have none on the tree. */
-export type Wish = { slot: number; address: string; name: string; text: string; color: number }
+export type Wish = { slot: number; address: string; name: string; text: string; color: number; likes: number }
 
 function wishOf(address: string): Wish | null {
   if (address === '') return null
@@ -98,7 +98,8 @@ function standInWish(index: number): Wish {
     address: `stand-in-${index}`,
     name: `Stand-in ${index + 1}`,
     text: 'Placeholder wish: a full tree to check how the cards fit. Merry Christmas to everyone in Claim Bite Town!',
-    color: index % WISH_COLORS.length
+    color: index % WISH_COLORS.length,
+    likes: 0
   }
 }
 
@@ -106,7 +107,7 @@ function standInWish(index: number): Wish {
 function allCards(): Wish[] {
   const cards: Wish[] = []
   for (const [, card] of engine.getEntitiesWith(WishCard)) {
-    cards.push({ slot: card.slot, address: card.address, name: card.name, text: card.text, color: card.color })
+    cards.push({ slot: card.slot, address: card.address, name: card.name, text: card.text, color: card.color, likes: card.likes })
   }
   cards.sort((a, b) => a.slot - b.slot)
   if (DEBUG_FILL_WISH_TREE) for (let index = 0; cards.length < Math.min(DEBUG_WISH_TREE_CARDS, WISH_MAX_WISHES); index++) cards.push(standInWish(index))
@@ -169,6 +170,64 @@ export function startEditWish(): void {
   draft = wishOf(me())?.text ?? draft
   status = null
   open('write', '')
+}
+
+/** The card before (-1) or after (+1) the open one, in the order they were hung; round from the last to the first. */
+export function stepWish(delta: number): void {
+  if (mode !== 'read') return
+  const cards = allCards()
+  if (cards.length < 2) return
+  const index = cards.findIndex((card) => card.address === openAddress)
+  const next = cards[(((index < 0 ? 0 : index + delta) % cards.length) + cards.length) % cards.length]
+  openCard(next.address)
+}
+
+/** Whether there is another card to step to. */
+export function canStepWish(): boolean {
+  return mode === 'read' && allCards().length > 1
+}
+
+// --- Likes ----------------------------------------------------------------------------------
+//
+// The card carries how many like it; which ones the player likes comes to them alone (`wishLikes`).
+// A press shows at once, before the server answers.
+
+/** The slots the server last said this player likes. */
+let confirmedLikes = new Set<number>()
+/** Presses the server has not answered yet: like or not, and the card's count when pressed. */
+const pendingLikes = new Map<number, { like: boolean; base: number }>()
+
+/** The server's list of the wishes this player likes, from the economy link. */
+export function onWishLikes(slots: number[]): void {
+  confirmedLikes = new Set(slots)
+  pendingLikes.clear()
+}
+
+/** Whether the player likes this wish (their unanswered press included). */
+export function likesWish(wish: Wish): boolean {
+  return pendingLikes.get(wish.slot)?.like ?? confirmedLikes.has(wish.slot)
+}
+
+/** How many like this wish, counting the player's unanswered press until the card's own count moves. */
+export function wishLikeCount(wish: Wish): number {
+  const pending = pendingLikes.get(wish.slot)
+  if (pending === undefined || wish.likes !== pending.base) return wish.likes
+  return Math.max(0, pending.base + (pending.like ? 1 : -1))
+}
+
+/** Whether the player may like this wish: not their own, and not a stand-in. */
+export function canLikeWish(wish: Wish): boolean {
+  return wish.address !== me() && wish.slot < STAND_IN_SLOT_BASE
+}
+
+/** Likes the open wish, or takes the like back. */
+export function toggleWishLike(): void {
+  const wish = getOpenWish()
+  if (wish === null || !canLikeWish(wish)) return
+  const like = !likesWish(wish)
+  if (like === confirmedLikes.has(wish.slot)) pendingLikes.delete(wish.slot)
+  else pendingLikes.set(wish.slot, { like, base: wish.likes })
+  room.send('likeWish', { slot: wish.slot, like })
 }
 
 export function closeWishPanel(): void {

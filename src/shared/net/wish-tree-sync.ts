@@ -16,7 +16,9 @@ export const WishCard = engine.defineComponent('claimbite:WishCard', {
   name: Schemas.String,
   text: Schemas.String,
   /** An index into WISH_COLORS. */
-  color: Schemas.Int
+  color: Schemas.Int,
+  /** How many wallets liked it. Who they are stays on the server; each player is told their own (`wishLikes`). */
+  likes: Schemas.Int
 })
 
 // Only the server hangs wishes. Otherwise a client could write on someone else's card.

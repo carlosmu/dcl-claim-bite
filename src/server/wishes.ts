@@ -11,6 +11,7 @@
 import { engine, Entity } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
 
+import { room } from '../shared/net/protocol'
 import { WISH_CARD_ENTITY_ENUM_BASE, WishCard } from '../shared/net/wish-tree-sync'
 import { cleanWishText, WISH_COLORS, WISH_MAX_WISHES, WISH_TOO_SOON } from '../shared/wishes'
 import { loadWishes, saveWishes, StoredWish } from './persistence'
@@ -44,7 +45,7 @@ function publish(wish: StoredWish): void {
   if (entity === undefined) {
     entity = engine.addEntity()
     cardEntities.set(wish.slot, entity)
-    WishCard.create(entity, { slot: wish.slot, address: wish.address, name: wish.name, text: wish.text, color: wish.color })
+    WishCard.create(entity, { slot: wish.slot, address: wish.address, name: wish.name, text: wish.text, color: wish.color, likes: wish.likes?.length ?? 0 })
     syncEntity(entity, [WishCard.componentId], WISH_CARD_ENTITY_ENUM_BASE + wish.slot)
     return
   }
@@ -53,6 +54,7 @@ function publish(wish: StoredWish): void {
   card.name = wish.name
   card.text = wish.text
   card.color = wish.color
+  card.likes = wish.likes?.length ?? 0
 }
 
 function load(): void {
@@ -65,7 +67,8 @@ function load(): void {
       for (const wish of stored ?? []) {
         if (wish.slot < 0) continue
         const address = wish.address.toLowerCase()
-        wishes.set(address, { ...wish, address })
+        const likes = [...new Set((wish.likes ?? []).map((liker) => liker.toLowerCase()))].filter((liker) => liker !== address)
+        wishes.set(address, { ...wish, address, likes })
         publish(wishes.get(address)!)
       }
       console.log(`[Server] wish tree restored: ${wishes.size} wishes`)
@@ -116,6 +119,36 @@ export function postWish(from: string, fromName: string, text: string): string |
   lastWishAt.set(from, now)
   dirty = true
   return null
+}
+
+/** The slots of the wishes `address` likes, sent to them alone. */
+export function sendWishLikes(address: string): void {
+  address = address.toLowerCase()
+  const slots: number[] = []
+  for (const wish of wishes.values()) if (wish.likes?.includes(address)) slots.push(wish.slot)
+  room.send('wishLikes', { slots }, { to: [address] })
+}
+
+/**
+ * `from` likes (or stops liking) the wish in `slot`. A rewritten wish keeps its likes. Nobody likes
+ * their own. Whatever happens, `from` is told which wishes they like now, so their button is right.
+ */
+export function likeWish(from: string, slot: number, like: boolean): void {
+  from = from.toLowerCase()
+  if (!loaded) return
+  let wish: StoredWish | undefined
+  for (const candidate of wishes.values()) if (candidate.slot === slot) wish = candidate
+  if (wish !== undefined && wish.address !== from) {
+    const likes = wish.likes ?? []
+    const has = likes.includes(from)
+    if (like && !has) wish.likes = [...likes, from]
+    if (!like && has) wish.likes = likes.filter((liker) => liker !== from)
+    if (like !== has) {
+      publish(wish)
+      dirty = true
+    }
+  }
+  sendWishLikes(from)
 }
 
 function save(): void {
