@@ -58,6 +58,14 @@ let ownUrn: string | null = null
 let awaitingOwnStart = false
 
 /**
+ * Whether an emote URN is the mining swing. Learnt from the local player's own trigger; before
+ * that (or on another avatar the explorer reports differently) the clip's file name decides.
+ */
+export function isSwingUrn(urn: string): boolean {
+  return urn === ownUrn || urn.includes('mine_emote')
+}
+
+/**
  * How long after this file's own trigger or stop an interruption of the swing is taken as that
  * action's echo rather than a cut, in milliseconds. Each one interrupts the swing already
  * playing, and the explorer reports it a little later. A stop followed straight away by a fresh

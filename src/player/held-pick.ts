@@ -1,8 +1,20 @@
-import { AvatarAnchorPointType, AvatarAttach, ColliderLayer, Entity, engine, GltfContainer, Transform } from '@dcl/sdk/ecs'
+import {
+  AvatarAnchorPointType,
+  AvatarAttach,
+  AvatarEmoteCommand,
+  ColliderLayer,
+  Entity,
+  engine,
+  GltfContainer,
+  PlayerIdentityData,
+  Transform,
+  VisibilityComponent
+} from '@dcl/sdk/ecs'
 import { Quaternion, Vector3 } from '@dcl/sdk/math'
 import { getPlayer } from '@dcl/sdk/players'
 
 import { HeldPicks } from '../shared/net/held-picks-sync'
+import { isSwingUrn } from './mine-emote'
 
 // The pick the player carries once they own one.
 //
@@ -121,6 +133,67 @@ function syncOtherPicks(): void {
   }
 }
 
+// --- Hidden while emoting --------------------------------------------------------------------
+//
+// A pick floating in the hand looks wrong in a dance or a wave, so it is put away while the
+// avatar plays any emote but the mining swing, and comes back when that emote ends (finished or
+// interrupted). Explorers too old to report an emote's state never say when one ends, so they
+// never hide the pick: better a pick in a dance than one gone for good.
+
+// AvatarEmoteCommand's states: ES_STARTED 0, ES_FINISHED 1, ES_INTERRUPTED 2.
+const EMOTE_STARTED = 0
+
+// TEMP: logs each new emote report, to see what the explorer sends. Remove once settled.
+const lastLogged = new Map<Entity, string>()
+
+/**
+ * Whether the avatar is playing an emote other than the swing right now. Worked out afresh each
+ * frame from the reports in the order they were appended, ignoring their timestamps, so nothing
+ * from an earlier emote can get stuck. An end only counts for the emote that is playing: the
+ * interruption of the one it replaced can arrive after the new one's start.
+ */
+function emoting(avatar: Entity): boolean {
+  if (!AvatarEmoteCommand.has(avatar)) return false
+  let playing: string | null = null
+  let newest = ''
+  for (const command of AvatarEmoteCommand.get(avatar)) {
+    newest = `${command.timestamp}|${command.state}|${command.emoteUrn}`
+    if (command.state === undefined) continue
+    if (command.state === EMOTE_STARTED) {
+      playing = isSwingUrn(command.emoteUrn) ? null : command.emoteUrn
+    } else if (command.emoteUrn === playing) {
+      playing = null
+    }
+  }
+
+  if (lastLogged.get(avatar) !== newest) {
+    lastLogged.set(avatar, newest)
+    console.log(`[held-pick] emote avatar=${avatar} newest=${newest} hidden=${playing !== null}`)
+  }
+  return playing !== null
+}
+
+function showPick(pick: Entity, visible: boolean): void {
+  const current = VisibilityComponent.getOrNull(pick)
+  if (current !== null && current.visible === visible) return
+  if (current === null && visible) return
+  VisibilityComponent.createOrReplace(pick, { visible })
+}
+
+function hidePicksWhileEmoting(): void {
+  if (model !== null) showPick(model, !emoting(engine.PlayerEntity))
+
+  if (others.size === 0) return
+  for (const [avatar, identity] of engine.getEntitiesWith(PlayerIdentityData)) {
+    const held = others.get(identity.address.toLowerCase())
+    if (held !== undefined) showPick(held.model, !emoting(avatar))
+  }
+  for (const avatar of lastLogged.keys()) {
+    if (avatar !== engine.PlayerEntity && PlayerIdentityData.getOrNull(avatar) === null) lastLogged.delete(avatar)
+  }
+}
+
 export function setupHeldPicks(): void {
   engine.addSystem(syncOtherPicks, undefined, 'client:held-picks')
+  engine.addSystem(hidePicksWhileEmoting, undefined, 'client:held-picks-emotes')
 }
