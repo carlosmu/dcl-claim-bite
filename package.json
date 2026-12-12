@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@dcl-sdk/utils": "^1.4.0",
-    "@dcl/js-runtime": "7.32.1-41691874543.commit-3063788",
-    "@dcl/sdk": "7.32.1-41691874543.commit-3063788"
+    "@dcl/js-runtime": "7.35.3-48341367691.commit-e30c709",
+    "@dcl/sdk": "7.35.3-48341367691.commit-e30c709"
   },
   "engines": {
     "node": ">=16.0.0",
@@ -30,7 +30,7 @@
   },
   "overrides": {
     "@dcl/asset-packs": {
-      "@dcl/ecs": "$@dcl/sdk"
+      "@dcl/ecs": "7.35.3-48341367691.commit-e30c709"
     }
   }
 }
