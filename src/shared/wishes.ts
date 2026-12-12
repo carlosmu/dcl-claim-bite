@@ -10,12 +10,12 @@ export const WISH_TOO_SOON = 'too soon after your last wish'
 
 /**
  * The tree's cone, in metres from the model's origin, as xmas_tree.glb really is: a 1 m trunk, then
- * a 16-sided cone from 1 m up to its tip at 12 m. The radius is to the cone's corners, so a card
- * never sinks into a face.
+ * a 16-sided cone from 1 m up to its tip at 12 m. The cards hang on a wider cone than the model's
+ * (whose radius to its corners is 4.62 m), so they stand apart from each other and off the branches.
  */
 export const WISH_TREE_HEIGHT = 12
 export const WISH_TREE_CONE_BOTTOM = 1
-export const WISH_TREE_BASE_RADIUS = 4.62
+export const WISH_TREE_BASE_RADIUS = 4.9
 
 /** A card at full size, before the tree starts shrinking them to fit more. */
 export const WISH_CARD_WIDTH = 1.04

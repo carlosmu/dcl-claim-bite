@@ -5545,7 +5545,7 @@ const wishLikeButton = (wish: Wish) => {
     const liked = likesWish(wish)
     return (
         <UiEntity
-            uiTransform={{ width: WISH_LIKE_WIDTH, height: 44, flexShrink: 0, margin: { left: canStepWish() ? 8 : 0 }, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: liked ? BANK_GOLD : BANK_TRIM }}
+            uiTransform={{ width: WISH_LIKE_WIDTH, height: 44, flexShrink: 0, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: liked ? BANK_GOLD : BANK_TRIM }}
             uiBackground={{ color: liked ? WISH_LIKED_COLOR : can ? BANK_STEP_COLOR : DISABLED_COLOR }}
             onMouseDown={toggleWishLike}
         >
@@ -5618,9 +5618,8 @@ const wishReadSection = () => {
                 {/* Room for the longest wish there can be. */}
                 <Label value={wish.text} fontSize={20} color={BANK_CREAM} textAlign="top-left" textWrap="wrap" uiTransform={{ flexGrow: 1, flexShrink: 1, height: WISH_PHOTO_SIZE }} />
             </UiEntity>
-            {/* Previous card, the heart, what became of the last edit (own card), Edit (own card), next card. */}
+            {/* The heart, what became of the last edit (own card), Edit (own card), then previous and next card together on the right. */}
             <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', alignItems: 'center', margin: { top: 12 } }}>
-                {canStepWish() ? pageButton('<', true, () => stepWish(-1)) : null}
                 {wishLikeButton(wish)}
                 <Label
                     value={isOwnWish() ? status?.text ?? '' : ''}
@@ -5639,6 +5638,8 @@ const wishReadSection = () => {
                         <BitmapText value={t('wish.edit')} fontSize={24} color={BANK_INK} />
                     </UiEntity>
                 ) : null}
+                {canStepWish() ? pageButton('<', true, () => stepWish(-1)) : null}
+                {canStepWish() ? <UiEntity uiTransform={{ width: 8, height: 44, flexShrink: 0 }} /> : null}
                 {canStepWish() ? pageButton('>', true, () => stepWish(1)) : null}
             </UiEntity>
         </UiEntity>
