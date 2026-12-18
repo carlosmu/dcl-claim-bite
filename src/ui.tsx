@@ -493,7 +493,11 @@ const storageFullBadge = () => {
     )
 }
 
-/** Ore Price: the town's selling rate as a word, the same verdict the bank shows. */
+/** The rate itself, small, beside the verdict's word: ore per coin, as the bank quotes it. */
+const HUD_RATE_NUMBER_SIZE = 18
+const HUD_RATE_NUMBER_GAP = 6
+
+/** Ore Price: the town's selling rate as a word, the same verdict the bank shows, and the number beside it. */
 const rateSegment = () => {
     const rate = quotedRate(getSyncedRate())
     return (
@@ -503,6 +507,12 @@ const rateSegment = () => {
                 <BitmapText value={t('hud.orePrice')} fontSize={HUD_CAPTION_SIZE} color={HUD_CAPTION_COLOR} />
                 <UiEntity uiTransform={{ height: HUD_VALUE_SIZE, flexDirection: 'row', alignItems: 'center' }}>
                     <BitmapText value={priceVerdict(rate).word} fontSize={HUD_VALUE_SIZE} color={priceVerdict(rate).color} />
+                    <BitmapText
+                        value={formatRate(rate)}
+                        fontSize={HUD_RATE_NUMBER_SIZE}
+                        color={HUD_CAPTION_COLOR}
+                        uiTransform={{ margin: { left: HUD_RATE_NUMBER_GAP } }}
+                    />
                 </UiEntity>
                 {hudUnitLine('', MUTED_COLOR, undefined, 'middle-left')}
             </UiEntity>
