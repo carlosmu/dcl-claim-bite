@@ -7,7 +7,15 @@ let cached: Promise<string> | undefined
 
 /** The deployed entity id, or the whole urn when it holds no recognisable id (a local preview). */
 export function readSceneEntityId(): Promise<string> {
-  cached ??= getSceneInformation({}).then((scene) => scene.urn.match(/^(?:urn:decentraland:entity:)?([^?]+)/)?.[1] ?? scene.urn)
+  // Through Promise.resolve: the client's runtime has answered with the value itself rather than a
+  // promise of it (2026-12-17), and `.then` on that threw. A failed read is not kept, so it is asked again.
+  cached ??= Promise.resolve()
+    .then(() => getSceneInformation({}))
+    .then((scene) => scene.urn.match(/^(?:urn:decentraland:entity:)?([^?]+)/)?.[1] ?? scene.urn)
+    .catch((error) => {
+      cached = undefined
+      throw error
+    })
   return cached
 }
 

@@ -379,8 +379,14 @@ export function setupEconomyLink(): void {
       buildSentAt = Date.now()
       try {
         readSceneEntityId()
-          .then((entity) => room.send('clientBuild', { entity }))
-          .catch(() => (buildSentAt = -Infinity))
+          .then((entity) => {
+            room.send('clientBuild', { entity })
+            console.log(`[economy] told the server this client runs ${entity}`)
+          })
+          .catch((error) => {
+            buildSentAt = -Infinity
+            console.log(`[economy] could not read this deploy's id: ${error}`)
+          })
       } catch (error) {
         buildSentAt = -Infinity
         console.log(`[economy] could not send clientBuild: ${error}`)
