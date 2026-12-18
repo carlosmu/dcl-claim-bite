@@ -38,6 +38,12 @@ export function getRockSeqs(): number[] {
   return ActiveRock.get(rockEntity).rocks.map((rock) => rock.seq)
 }
 
+/** Where the rock `seq` stands, as fractions of the area; null if it is not standing. */
+export function getRockSpot(seq: number): { u: number; v: number } | null {
+  const rock = ActiveRock.get(rockEntity).rocks.find((other) => other.seq === seq)
+  return rock === undefined ? null : { u: rock.u, v: rock.v }
+}
+
 /** Whether `seq` is a rock standing now; anything else is an old rock, or made up. */
 export function isRock(seq: number): boolean {
   return finishers.has(seq)

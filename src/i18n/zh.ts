@@ -636,6 +636,10 @@ export const zh: Strings = {
     'wish.notSent': '未能挂上：{detail}',
     'wish.tooSoon': '请稍等几秒再重新书写',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': '节日快乐！',
+    'fireworks.signature': 'Claim Bite 团队敬上',
+
     // Mining messages
     'mining.standStill': '站稳才能挖矿',
     'mining.needPick': '你需要一把镐：镇长有一把给你',

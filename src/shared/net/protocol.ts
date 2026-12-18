@@ -205,6 +205,10 @@ export const Messages = {
   // already capped by the bag like the rest.
   rockPaid: Schemas.Map({ ore: Schemas.Number, bonus: Schemas.Number }),
 
+  // Server -> everyone: `address` (lower case) broke a rock that sets off fireworks (shared/fireworks.ts).
+  // `u` and `v` are where the rock stood, as in ActiveRock: it may have moved on by now.
+  fireworks: Schemas.Map({ address: Schemas.String, u: Schemas.Number, v: Schemas.Number }),
+
   // Server -> one client: how a spin came out, sent before the wallet that charges and pays it.
   // `reels` are indexes into SLOT_SYMBOLS; `win` is the whole payout, the jackpot's share included.
   slotResult: Schemas.Map({

@@ -148,6 +148,7 @@ import { BitmapText, gameFontSrc } from './ui/bitmap-text'
 import { introScreen } from './ui/intro-screen'
 import { giveFeedback, reportBug } from './playtest'
 import { welcomeOverlay } from './ui/welcome-overlay'
+import { fireworksMessage } from './ui/fireworks-message'
 import { canShowBlockingScreen, isPlaying } from './world/game-phase'
 import { getMusicStep, getSfxStep, VOLUME_STEPS } from './world/volume'
 import { isTrackEnabled, TRACKS } from './world/music'
@@ -6915,6 +6916,7 @@ export const uiMenu = () => (
             {/* Last of all: the language must always be reachable. */}
             {languageLayer()}
         </UiEntity>
+        {fireworksMessage()}
         {welcomeOverlay()}
         {introScreen()}
         {/* Over everything, the title card included: nothing else here is saved any more, and a

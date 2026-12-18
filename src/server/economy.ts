@@ -85,12 +85,13 @@ import { sendPrefs, setLanguagePref, setSoundPrefs } from './prefs'
 import { noteBalance, saveCoinLedgerNow, setupCoinLedger } from './coin-ledger'
 import { releaseStock, reserveStock, saveRewardStockNow, setupRewardStock } from './reward-stock'
 import { noteCoins, noteMined, noteNewOwner, noteSpentOnPurchase, noteSale, noteSlotWin, saveTitlesNow, setupTitles } from './titles'
-import { noteVisitDay, PlayerStats, restoreStats } from './player-stats'
+import { noteRock, noteVisitDay, PlayerStats, restoreStats } from './player-stats'
 import { isCasinoReady, saveJackpotNow, setupCasino, spin } from './casino'
 import { saveCasinoStatsNow } from './casino-stats'
 import { SLOT_BETS, SLOT_MIN_SECONDS_BETWEEN_SPINS } from '../shared/economy/slots'
 import { TUTORIAL_ROCK_SEQS } from '../shared/net/rock-sync'
-import { advanceRock, getRockSeqs, hasFinishedRock, isRock, isRockStarted, isUnknownRock, markFinished } from './rock'
+import { setsOffFireworks } from '../shared/fireworks'
+import { advanceRock, getRockSeqs, getRockSpot, hasFinishedRock, isRock, isRockStarted, isUnknownRock, markFinished } from './rock'
 import { requestReward } from './rewards'
 import { onResponseSaved } from '../scene-feedback/lib/server/hooks'
 import {
@@ -789,6 +790,7 @@ function handleRockDone(address: string, seq: number): void {
   lastSwing.delete(address)
 
   // Once everyone on it is done, the rock moves; until then it waits for the rest.
+  const spot = tutorial ? null : getRockSpot(seq)
   moveSpentRocks()
 
   // The bag is the ceiling. What does not fit is lost: the client stops swinging at capacity,
@@ -799,7 +801,11 @@ function handleRockDone(address: string, seq: number): void {
   if (!tutorial) noteMined(address, displayNameOf(address), paid, 0)
   if (!tutorial) {
     purse.stats.handOre += paid
-    purse.stats.rocks += 1
+    const dayRocks = noteRock(purse.stats, Date.now())
+    if (spot !== null && setsOffFireworks(dayRocks)) {
+      room.send('fireworks', { address: address.toLowerCase(), u: spot.u, v: spot.v })
+      console.log(`[Server] fireworks for ${address}: rock ${dayRocks} today`)
+    }
   }
   // The Marketplace Credits campaign counts shared rocks only, whatever they paid.
   if (!tutorial) noteCampaignRock(address, displayNameOf(address))

@@ -637,6 +637,10 @@ export const ja: Strings = {
     'wish.notSent': '飾れませんでした：{detail}',
     'wish.tooSoon': 'もう一度書く前に数秒待ってね',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'ハッピーホリデー！',
+    'fireworks.signature': 'Claim Bite チームより',
+
     // Mining messages
     'mining.standStill': '止まって採掘しよう',
     'mining.needPick': 'つるはしが必要：町長がくれます',

@@ -14,15 +14,19 @@ import {
   Tween
 } from '@dcl/sdk/ecs'
 import { Color3, Quaternion, Vector3 } from '@dcl/sdk/math'
+import { getPlayer } from '@dcl/sdk/players'
 import { movePlayerTo, stopEmote, triggerEmote } from '~system/RestrictedActions'
 
 import { MINE_REACH_METERS, ORE_PER_ROCK, SWING_SECONDS } from '../shared/economy/constants'
 import { getCarryCapacity, getHitsPerRock, sendRockDone, sendSwing } from '../net/economy-link'
 import { getOre } from '../shared/state/wallet'
+import { room } from '../shared/net/protocol'
 import { startMineEmote, stopMineEmote, swingCutByEmote } from '../player/mine-emote'
 import { playSfx } from '../world/sfx'
 import { showOrePopup } from '../ui/ore-popup'
 import { playHitFeedback, playRockBreak } from './pick-feel'
+import { isFireworksShotPlaying } from './fireworks-camera'
+import { launchFireworks, setupRockFireworks } from './rock-fireworks'
 import { hoverText, t } from '../i18n'
 import { ActiveRock, pickRockSpot, ROCKS_AT_ONCE, } from '../shared/net/rock-sync'
 
@@ -368,7 +372,7 @@ function makeRockClickable(rock: Rock): void {
   pointerEventsSystem.onPointerDown(
     { entity: rock.entity, opts: { button: InputAction.IA_POINTER, hoverText: hoverText(rock.entity, 'hover.mine'), maxDistance: CLICK_REACH_METERS } },
     () => {
-      if (rock.finished || movingIn) return
+      if (rock.finished || movingIn || isFireworksShotPlaying()) return
       // A click on the rock already being mined changes nothing: the player is already there.
       // Stopping the loop here and restarting it the next frame is what set off the endless
       // swing (see OWN_ECHO_GRACE_MS in player/mine-emote.ts).
@@ -663,6 +667,14 @@ function update(dt: number): void {
   if (rocks.length === 0) return
   followSharedRocks(dt)
 
+  // The fireworks' camera has the player held still: nothing is mined until it ends.
+  if (isFireworksShotPlaying()) {
+    stopSwinging()
+    mining = -1
+    status = null
+    return
+  }
+
   // Turning from one rock to another drops the swing in flight; the hits on each stay.
   const at = rockAtPlayer()
   if (at !== mining) stopSwinging()
@@ -880,6 +892,11 @@ function nearestRock(): Rock | null {
 function updateRing(dt: number): void {
   if (ring === null) return
   ringClock += dt
+  if (isFireworksShotPlaying()) {
+    hintCloser = false
+    Transform.getMutable(ring).scale = Vector3.Zero()
+    return
+  }
 
   const at = mining >= 0 ? allRocks()[mining] : undefined
   const active = at !== undefined && status !== null && status.blocked === ''
@@ -934,8 +951,20 @@ function setupRing(): void {
   engine.addSystem(updateRing, undefined, 'client:rock-ring')
 }
 
+/** The server says a rock set off fireworks, this player's or someone else's. */
+function onFireworks(address: string, u: number, v: number): void {
+  if (area === null) return
+  const mine = address === (getPlayer()?.userId ?? '').toLowerCase()
+  // A swing may have started on the next rock meanwhile. Stopped first: that gives the player's
+  // controls back, and the shot is about to take them.
+  if (mine) stopSwinging()
+  launchFireworks(areaPoint(u, v), mine)
+}
+
 export function setupRocks(): void {
   findArea()
   engine.addSystem(update, undefined, 'client:rocks')
   setupRing()
+  setupRockFireworks()
+  room.onMessage('fireworks', (data) => onFireworks(data.address, data.u, data.v))
 }

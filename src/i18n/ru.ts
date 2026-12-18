@@ -638,6 +638,10 @@ export const ru: Strings = {
     'wish.notSent': 'Не повешено: {detail}',
     'wish.tooSoon': 'Подожди несколько секунд, прежде чем писать снова',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'С ПРАЗДНИКАМИ!',
+    'fireworks.signature': 'От команды Claim Bite',
+
     // Mining messages
     'mining.standStill': 'Стой на месте, чтобы копать',
     'mining.needPick': 'Нужна кирка: у мэра есть для тебя одна',

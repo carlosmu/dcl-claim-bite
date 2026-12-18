@@ -636,6 +636,10 @@ export const vi: Strings = {
     'wish.notSent': 'Chưa treo được: {detail}',
     'wish.tooSoon': 'Hãy đợi vài giây trước khi viết lại',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'MÙA LỄ HỘI VUI VẺ!',
+    'fireworks.signature': 'Từ đội ngũ Claim Bite',
+
     // Mining messages
     'mining.standStill': 'Đứng yên để đào',
     'mining.needPick': 'Bạn cần cuốc: thị trưởng có một cây cho bạn',

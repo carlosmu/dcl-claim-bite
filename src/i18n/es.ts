@@ -634,6 +634,10 @@ export const es: Strings = {
     'wish.notSent': 'No se colgó: {detail}',
     'wish.tooSoon': 'Espera unos segundos antes de volver a escribir',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': '¡FELICES FIESTAS!',
+    'fireworks.signature': 'Les desea el equipo de Claim Bite',
+
     // Mining messages
     'mining.standStill': 'Quédate quieto para minar',
     'mining.needPick': 'Necesitas un pico: el alcalde tiene uno para ti',

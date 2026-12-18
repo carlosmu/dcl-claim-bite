@@ -15,10 +15,13 @@ export type PlayerStats = {
   /** Days in a row with a visit, today included, and the last such day (dayOf). */
   streak: number
   lastDay: number
+  /** Rocks broken on the day `rocksDay` (dayOf), for the fireworks (shared/fireworks.ts). Not shown. */
+  dayRocks: number
+  rocksDay: number
 }
 
-/** As saved in the purse. Missing: a purse from before stats existed. */
-export type StoredStats = PlayerStats
+/** As saved in the purse. Missing: a purse from before stats existed, or from before that figure did. */
+export type StoredStats = Partial<PlayerStats>
 
 export function restoreStats(stored: StoredStats | undefined): PlayerStats {
   return {
@@ -27,8 +30,22 @@ export function restoreStats(stored: StoredStats | undefined): PlayerStats {
     seconds: stored?.seconds ?? 0,
     rocks: stored?.rocks ?? 0,
     streak: stored?.streak ?? 0,
-    lastDay: stored?.lastDay ?? 0
+    lastDay: stored?.lastDay ?? 0,
+    dayRocks: stored?.dayRocks ?? 0,
+    rocksDay: stored?.rocksDay ?? 0
   }
+}
+
+/** Counts one rock broken by hand. Returns how many that makes today. */
+export function noteRock(stats: PlayerStats, now: number): number {
+  const day = dayOf(now)
+  if (stats.rocksDay !== day) {
+    stats.rocksDay = day
+    stats.dayRocks = 0
+  }
+  stats.rocks += 1
+  stats.dayRocks += 1
+  return stats.dayRocks
 }
 
 /** Counts today as a day with a visit. True when that changed anything. */

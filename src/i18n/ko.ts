@@ -637,6 +637,10 @@ export const ko: Strings = {
     'wish.notSent': '걸지 못함: {detail}',
     'wish.tooSoon': '다시 쓰기 전에 몇 초만 기다려 주세요',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': '즐거운 연말 보내세요!',
+    'fireworks.signature': 'Claim Bite 팀 드림',
+
     // Mining messages
     'mining.standStill': '가만히 서 있어야 캘 수 있어요',
     'mining.needPick': '곡괭이가 필요해요: 촌장이 하나 줄 거예요',

@@ -635,6 +635,10 @@ export const id: Strings = {
     'wish.notSent': 'Tidak tergantung: {detail}',
     'wish.tooSoon': 'Tunggu beberapa detik sebelum menulis lagi',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'SELAMAT NATAL & TAHUN BARU!',
+    'fireworks.signature': 'Dari Tim Claim Bite',
+
     // Mining messages
     'mining.standStill': 'Diam di tempat untuk menambang',
     'mining.needPick': 'Kamu butuh beliung: wali kota punya satu untukmu',

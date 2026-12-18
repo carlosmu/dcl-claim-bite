@@ -636,6 +636,10 @@ export const en = {
     'wish.notSent': 'Not hung: {detail}',
     'wish.tooSoon': 'Wait a few seconds before writing again',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'HAPPY HOLIDAYS!',
+    'fireworks.signature': 'From the Claim Bite Team',
+
     // Mining messages
     'mining.standStill': 'Stand still to mine',
     'mining.needPick': 'You need a pick — the mayor has one for you',

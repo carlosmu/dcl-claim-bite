@@ -636,6 +636,10 @@ export const tr: Strings = {
     'wish.notSent': 'Asılamadı: {detail}',
     'wish.tooSoon': 'Tekrar yazmadan önce birkaç saniye bekle',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'MUTLU YILLAR!',
+    'fireworks.signature': 'Claim Bite Ekibinden',
+
     // Mining messages
     'mining.standStill': 'Kazmak için kıpırdama',
     'mining.needPick': 'Kazma lazım: belediye başkanında senin için bir tane var',

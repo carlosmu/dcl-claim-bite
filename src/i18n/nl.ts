@@ -634,6 +634,10 @@ export const nl: Strings = {
     'wish.notSent': 'Niet opgehangen: {detail}',
     'wish.tooSoon': 'Wacht een paar seconden voordat je opnieuw schrijft',
 
+    // Over the fireworks' camera shot
+    'fireworks.greeting': 'FIJNE FEESTDAGEN!',
+    'fireworks.signature': 'Namens het Claim Bite-team',
+
     // Mining messages
     'mining.standStill': 'Sta stil om te hakken',
     'mining.needPick': 'Je hebt een houweel nodig: de burgemeester heeft er een voor je',
