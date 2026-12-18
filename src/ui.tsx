@@ -149,6 +149,7 @@ import { introScreen } from './ui/intro-screen'
 import { giveFeedback, reportBug } from './playtest'
 import { welcomeOverlay } from './ui/welcome-overlay'
 import { fireworksMessage } from './ui/fireworks-message'
+import { isFireworksShotPlaying } from './mining/fireworks-camera'
 import { canShowBlockingScreen, isPlaying } from './world/game-phase'
 import { getMusicStep, getSfxStep, VOLUME_STEPS } from './world/volume'
 import { isTrackEnabled, TRACKS } from './world/music'
@@ -6908,7 +6909,7 @@ export const uiMenu = () => (
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isMulePanelOpen() && getMuleCount() > 0 ? mulePanel() : null}
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isOwnerCardOpen() ? ownerCardPanel() : null}
             {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isWishPanelOpen() ? wishPanel() : null}
-            {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isCasinoPanelOpen() ? casinoPanel() : null}
+            {!mapOpen && !inventoryOpen && !notificationsOpen && !soundOpen && !townBoardOpen && isCasinoPanelOpen() && !isFireworksShotPlaying() ? casinoPanel() : null}
             {dockDropdowns()}
             {/* Over every other panel: it waits for its button and nothing else. */}
             {/* Coins owed wait for play (world/game-phase.ts): never over the title card or the intro. */}

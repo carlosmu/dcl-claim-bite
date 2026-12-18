@@ -639,6 +639,7 @@ export const tr: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'MUTLU YILLAR!',
     'fireworks.signature': 'Claim Bite Ekibinden',
+    'fireworks.jackpotLine': 'Şans senden yana!',
 
     // Mining messages
     'mining.standStill': 'Kazmak için kıpırdama',

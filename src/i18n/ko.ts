@@ -640,6 +640,7 @@ export const ko: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': '즐거운 연말 보내세요!',
     'fireworks.signature': 'Claim Bite 팀 드림',
+    'fireworks.jackpotLine': '행운의 여신이 함께합니다!',
 
     // Mining messages
     'mining.standStill': '가만히 서 있어야 캘 수 있어요',

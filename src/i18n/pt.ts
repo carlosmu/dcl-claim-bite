@@ -637,6 +637,7 @@ export const pt: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'BOAS FESTAS!',
     'fireworks.signature': 'São os votos da equipe do Claim Bite',
+    'fireworks.jackpotLine': 'A sorte está do seu lado!',
 
     // Mining messages
     'mining.standStill': 'Fique parado para minerar',

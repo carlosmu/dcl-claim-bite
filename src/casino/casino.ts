@@ -1,4 +1,5 @@
-import { engine, Entity, Name } from '@dcl/sdk/ecs'
+import { engine, Entity, Name, Transform } from '@dcl/sdk/ecs'
+import { triggerEmote } from '~system/RestrictedActions'
 
 import { holdBackCoins, releaseHeldCoins, sendSlotSpin } from '../net/economy-link'
 import { SLOT_BETS, SLOT_REEL_STOP_SECONDS, SLOT_SYMBOLS } from '../shared/economy/slots'
@@ -6,6 +7,7 @@ import { getCoins } from '../shared/state/wallet'
 import { focusPanel, registerPanel } from '../world/panel-focus'
 import { createProximityZone, ProximityZone } from '../world/proximity-zone'
 import { playSfx } from '../world/sfx'
+import { launchFireworks } from '../mining/rock-fireworks'
 import { StringKey, t } from '../i18n'
 
 // The casino: slot machines in the building across from the bank, placed in the Creator Hub, all
@@ -136,6 +138,21 @@ export function onSlotRefused(detail: string): void {
   message = () => detail
 }
 
+/**
+ * A jackpot: the rocks' fireworks go off over the player, with the same camera shot, and the avatar
+ * pumps a fist. The card says the win, not the season's greeting. Only this player sees it. The panel hides while the shot plays (ui.tsx) and is back
+ * after it, with the win on it.
+ */
+function celebrateJackpot(coins: number): void {
+  const player = Transform.getOrNull(engine.PlayerEntity)
+  if (player !== null) launchFireworks(player.position, true, { title: () => t('slots.jackpotWin', { coins }), line: () => t('fireworks.jackpotLine') })
+  try {
+    triggerEmote({ predefinedEmote: 'fistpump' }).catch((error) => console.error(`[casino] could not play the fist pump: ${error}`))
+  } catch (error) {
+    console.error(`[casino] could not play the fist pump: ${error}`)
+  }
+}
+
 function finishSpin(answer: SlotResult): void {
   spinning = false
   releaseHeldCoins()
@@ -143,6 +160,7 @@ function finishSpin(answer: SlotResult): void {
   if (answer.jackpot) {
     message = () => t('slots.jackpotWin', { coins: answer.win })
     playSfx(JACKPOT_SOUND_CLIP, SOUND_VOLUME)
+    celebrateJackpot(answer.win)
   } else if (answer.win > answer.bet) {
     message = () => t('slots.youWin', { coins: answer.win })
     playSfx(WIN_SOUND_CLIP, SOUND_VOLUME)

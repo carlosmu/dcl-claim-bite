@@ -637,6 +637,7 @@ export const nl: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'FIJNE FEESTDAGEN!',
     'fireworks.signature': 'Namens het Claim Bite-team',
+    'fireworks.jackpotLine': 'Het geluk staat aan jouw kant!',
 
     // Mining messages
     'mining.standStill': 'Sta stil om te hakken',

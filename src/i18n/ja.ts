@@ -640,6 +640,7 @@ export const ja: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'ハッピーホリデー！',
     'fireworks.signature': 'Claim Bite チームより',
+    'fireworks.jackpotLine': '幸運の女神がほほえんだ！',
 
     // Mining messages
     'mining.standStill': '止まって採掘しよう',

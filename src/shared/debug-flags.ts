@@ -33,6 +33,10 @@ export const DEBUG_TAILOR_HINT_ALWAYS = DEBUG_ENABLED && false
  * rigs are actually doing, so their wording and layout can be checked without draining a tank. */
 export const DEBUG_SHOW_MULE_ALERTS = DEBUG_ENABLED && false
 
+/** Local preview only: every spin of the slots lands three bells, the jackpot, so its celebration
+ * (casino/casino.ts) can be seen. It pays the local pot like a real one. The server checks it too. */
+export const DEBUG_FORCE_JACKPOT = DEBUG_ENABLED && false
+
 /** Stacks one tracker card of every kind on screen at once — objective, news, alert, Social Bonus,
  * Marketplace Credits — whatever the game state, so their colours can be compared side by side. */
 export const DEBUG_SHOW_ALL_NOTIFICATIONS = DEBUG_ENABLED && false

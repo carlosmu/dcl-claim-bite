@@ -638,6 +638,7 @@ export const id: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'SELAMAT NATAL & TAHUN BARU!',
     'fireworks.signature': 'Dari Tim Claim Bite',
+    'fireworks.jackpotLine': 'Keberuntungan ada di pihakmu!',
 
     // Mining messages
     'mining.standStill': 'Diam di tempat untuk menambang',

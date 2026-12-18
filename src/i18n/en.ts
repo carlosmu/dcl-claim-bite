@@ -639,6 +639,7 @@ export const en = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'HAPPY HOLIDAYS!',
     'fireworks.signature': 'From the Claim Bite Team',
+    'fireworks.jackpotLine': 'Lady Luck is on your side!',
 
     // Mining messages
     'mining.standStill': 'Stand still to mine',

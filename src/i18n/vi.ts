@@ -639,6 +639,7 @@ export const vi: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'MÙA LỄ HỘI VUI VẺ!',
     'fireworks.signature': 'Từ đội ngũ Claim Bite',
+    'fireworks.jackpotLine': 'Vận may đang mỉm cười với bạn!',
 
     // Mining messages
     'mining.standStill': 'Đứng yên để đào',

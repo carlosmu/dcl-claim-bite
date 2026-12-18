@@ -639,6 +639,7 @@ export const zh: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': '节日快乐！',
     'fireworks.signature': 'Claim Bite 团队敬上',
+    'fireworks.jackpotLine': '幸运女神站在你这边！',
 
     // Mining messages
     'mining.standStill': '站稳才能挖矿',

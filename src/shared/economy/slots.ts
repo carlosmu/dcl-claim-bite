@@ -25,7 +25,7 @@ export const SLOT_SYMBOLS: SlotSymbol[] = [
 ]
 
 const HORSESHOE = 0
-const BELL = 4
+export const BELL = 4
 
 /** Times the bet that exactly two horseshoes pay: the bet back. */
 export const TWO_HORSESHOES_PAY = 1

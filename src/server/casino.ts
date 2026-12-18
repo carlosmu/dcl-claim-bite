@@ -7,10 +7,12 @@
 import { engine } from '@dcl/sdk/ecs'
 import { syncEntity } from '@dcl/sdk/network'
 
-import { isJackpot, JACKPOT_MIN, JACKPOT_RATE, jackpotShare, payMultiplier, spinReel } from '../shared/economy/slots'
+import { BELL, isJackpot, JACKPOT_MIN, JACKPOT_RATE, jackpotShare, payMultiplier, spinReel } from '../shared/economy/slots'
 import { CASINO_ENTITY_ENUM_ID, CasinoJackpot } from '../shared/net/casino-sync'
 import { noteSpin, setupCasinoStats } from './casino-stats'
 import { loadJackpot, saveJackpot } from './persistence'
+import { DEBUG_FORCE_JACKPOT } from '../shared/debug-flags'
+import { isLocalPreview } from '../shared/local-preview'
 
 /** How often a changed pot is written out. */
 const SAVE_SECONDS = 5
@@ -36,7 +38,7 @@ export function isCasinoReady(): boolean {
 
 /** Spins for this bet: feeds the pot, then works out the win, the pot's share included. */
 export function spin(bet: number): Spin {
-  const reels = [spinReel(Math.random), spinReel(Math.random), spinReel(Math.random)]
+  const reels = DEBUG_FORCE_JACKPOT && isLocalPreview() ? [BELL, BELL, BELL] : [spinReel(Math.random), spinReel(Math.random), spinReel(Math.random)]
   const potBefore = pot
   pot += bet * JACKPOT_RATE
   let win = bet * payMultiplier(reels)

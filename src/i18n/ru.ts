@@ -641,6 +641,7 @@ export const ru: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'С ПРАЗДНИКАМИ!',
     'fireworks.signature': 'От команды Claim Bite',
+    'fireworks.jackpotLine': 'Удача на твоей стороне!',
 
     // Mining messages
     'mining.standStill': 'Стой на месте, чтобы копать',

@@ -638,6 +638,7 @@ export const de: Strings = {
     // Over the fireworks' camera shot
     'fireworks.greeting': 'FROHE FESTTAGE!',
     'fireworks.signature': 'Das wünscht euch das Claim-Bite-Team',
+    'fireworks.jackpotLine': 'Das Glück ist auf deiner Seite!',
 
     // Mining messages
     'mining.standStill': 'Steh still, um abzubauen',
