@@ -6085,6 +6085,27 @@
             "parent": 0
           }
         },
+        "12459": {
+          "json": {
+            "position": {
+              "x": -36.25,
+              "y": 0,
+              "z": -67
+            },
+            "scale": {
+              "x": 1,
+              "y": 1,
+              "z": 1
+            },
+            "rotation": {
+              "x": 0,
+              "y": 0,
+              "z": 0,
+              "w": 1
+            },
+            "parent": 0
+          }
+        },
         "66048": {
           "json": {
             "position": {
@@ -6147,6 +6168,20 @@
                 "weight": 1,
                 "speed": 1,
                 "loop": false,
+                "shouldReset": false
+              }
+            ]
+          }
+        },
+        "12459": {
+          "json": {
+            "states": [
+              {
+                "clip": "Animation",
+                "playing": true,
+                "weight": 1,
+                "speed": 1,
+                "loop": true,
                 "shouldReset": false
               }
             ]
@@ -6605,6 +6640,13 @@
         "9637": {
           "json": {
             "src": "assets/models/xmas_tree.glb",
+            "visibleMeshesCollisionMask": 0,
+            "invisibleMeshesCollisionMask": 3
+          }
+        },
+        "12459": {
+          "json": {
+            "src": "assets/models/fireworks.glb",
             "visibleMeshesCollisionMask": 0,
             "invisibleMeshesCollisionMask": 3
           }
@@ -8308,6 +8350,11 @@
             "value": "xmas_tree.glb"
           }
         },
+        "12459": {
+          "json": {
+            "value": "fireworks.glb"
+          }
+        },
         "66048": {
           "json": {
             "value": "For_Code"
@@ -8441,7 +8488,8 @@
                   581,
                   592,
                   598,
-                  9637
+                  9637,
+                  12459
                 ]
               },
               {
@@ -9933,6 +9981,10 @@
               {
                 "entity": 9637,
                 "children": []
+              },
+              {
+                "entity": 12459,
+                "children": []
               }
             ]
           }
@@ -10260,6 +10312,9 @@
           "json": {}
         },
         "9637": {
+          "json": {}
+        },
+        "12459": {
           "json": {}
         }
       }

@@ -280,6 +280,7 @@ export enum EntityNames {
   billboard_store = "billboard_store",
   billboard_tailor_shop_glb = "billboard_tailor_shop.glb",
   claim_officer = "claim_officer",
+  fireworks_glb = "fireworks.glb",
   land_officer = "land_officer",
   mining_pool_glb = "mining-pool.glb",
   mining_pool_glb_2 = "mining-pool.glb_2",
