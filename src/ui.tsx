@@ -94,6 +94,7 @@ import {
 } from './land-office/owner-card'
 import { ownerHasFace } from './land-office/properties'
 import { canLikeWish, canPostWish, canStepWish, closeWishPanel, getOpenWish, getWishDraft, getWishMode, getWishStatus, hasOwnWish, isOwnWish, isWishPanelOpen, likesWish, postWishDraft, setWishDraft, startEditWish, stepWish, toggleWishLike, Wish, wishColor, wishLikeCount } from './world/wish-tree'
+import { copyWishPost, shareWish } from './world/wish-share'
 import { WISH_MAX_CHARS } from './shared/wishes'
 import { Note, NOTE_MAX_CHARS, NOTE_MAX_KEPT } from './shared/notes'
 import {
@@ -350,6 +351,7 @@ const collectibleIcon = (column: number, row: number): Icon => atlasCell(column,
 const ICON_COPY = smallIcon(1, 1) // A1
 const ICON_COPIED = smallIcon(2, 1) // B1
 const ICON_CHECKED = smallIcon(2, 1) // B1 — green tick
+const ICON_X = smallIcon(8, 1) // H1 — the X (Twitter) logo, white
 const ICON_BULLET = smallIcon(3, 1) // C1
 
 // Property icon by catalogue id.
@@ -5531,6 +5533,9 @@ const ownerCardPanel = () => {
 // writer's picture, and an Edit button when it is the player's own. Dressed like the owner card.
 
 const WISH_PANEL_WIDTH = 600
+/** How long the copy button says the post was copied. */
+const WISH_COPIED_MS = 2000
+let wishCopiedAt = 0
 const WISH_PHOTO_SIZE = 132
 const WISH_INPUT_HEIGHT = 48
 /** The coloured stripe along the top of a read card: the colour it has on the tree. */
@@ -5641,6 +5646,28 @@ const wishReadSection = () => {
                 {canStepWish() ? pageButton('<', true, () => stepWish(-1)) : null}
                 {canStepWish() ? <UiEntity uiTransform={{ width: 8, height: 44, flexShrink: 0 }} /> : null}
                 {canStepWish() ? pageButton('>', true, () => stepWish(1)) : null}
+            </UiEntity>
+            {/* On every card, the player's own or not: share on X, or copy the same post. */}
+            <UiEntity uiTransform={{ width: '100%', height: 44, flexShrink: 0, margin: { top: 12 }, flexDirection: 'row' }}>
+                <UiEntity
+                    uiTransform={{ height: 44, flexGrow: 1, flexBasis: 0, margin: { right: 8 }, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: BANK_TRIM }}
+                    uiBackground={{ color: BANK_STEP_COLOR }}
+                    onMouseDown={() => shareWish(wish)}
+                >
+                    <UiEntity uiTransform={{ width: 28, height: 28, flexShrink: 0, margin: { right: 10 } }} uiBackground={iconBackground(ICON_X, BANK_CREAM)} />
+                    <BitmapText value={t('wish.share')} fontSize={24} color={BANK_CREAM} />
+                </UiEntity>
+                <UiEntity
+                    uiTransform={{ height: 44, flexGrow: 1, flexBasis: 0, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: 2, borderColor: BANK_TRIM }}
+                    uiBackground={{ color: BANK_STEP_COLOR }}
+                    onMouseDown={() => {
+                        wishCopiedAt = Date.now()
+                        copyWishPost(wish)
+                    }}
+                >
+                    <UiEntity uiTransform={{ width: 28, height: 28, flexShrink: 0, margin: { right: 10 } }} uiBackground={iconBackground(Date.now() - wishCopiedAt < WISH_COPIED_MS ? ICON_COPIED : ICON_COPY)} />
+                    <BitmapText value={Date.now() - wishCopiedAt < WISH_COPIED_MS ? t('wish.copied') : t('wish.copy')} fontSize={24} color={BANK_CREAM} />
+                </UiEntity>
             </UiEntity>
         </UiEntity>
     )
