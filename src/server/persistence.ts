@@ -286,6 +286,8 @@ export type StoredPrefs = {
   music?: number
   sfx?: number
   tracks?: number
+  /** Notifications: the kinds turned off, as a bitmask (shared/notify-prefs.ts). */
+  notify?: number
 }
 
 /** A player's preferences, or null if they never set any. Throws if the read failed. */

@@ -142,7 +142,7 @@ import { getPlayer } from '@dcl/sdk/players'
 import { isLocalPreview } from './shared/local-preview'
 import { isOwnStaffPlateHidden, toggleOwnStaffPlate } from './player/nametags'
 import { quotedRate, secondsToRecover } from './shared/state/market'
-import { formatDate, getLanguage, itemBenefit, itemName, noteBody, noteSender, rewardText, t, upper } from './i18n'
+import { formatDate, getLanguage, itemBenefit, itemName, noteBody, noteSender, rewardText, StringKey, t, upper } from './i18n'
 import { flagIcon, LANGUAGE_LIST_WIDTH, languageColumns } from './ui/language-selector'
 import { BitmapText, gameFontSrc } from './ui/bitmap-text'
 import { introScreen } from './ui/intro-screen'
@@ -154,6 +154,8 @@ import { canShowBlockingScreen, isPlaying } from './world/game-phase'
 import { getMusicStep, getSfxStep, VOLUME_STEPS } from './world/volume'
 import { isTrackEnabled, TRACKS } from './world/music'
 import { pickMusicStep, pickSfxStep, pickTrackEnabled } from './net/sound-link'
+import { isNotifyKindShown, pickNotifyKindShown } from './net/notify-link'
+import { NOTIFY_KINDS, NotifyKind } from './shared/notify-prefs'
 import { clearObjectiveHistory, dismissObjective, getObjectiveClock, getObjectives, getObjectiveHistory, Objective, PastObjective, setupObjective, SOCIAL_BONUS_ID, CREDITS_ID, CLAIM_REWARDS_ID, MULE_AWAY_ID } from './ui/objective'
 
 export function setupUi() {
@@ -5751,6 +5753,98 @@ const cornerButton = (slot: number, open: boolean, icon: Icon, onPress: () => vo
 )
 
 let notificationsOpen = false
+/** The Notifications screen shows the kinds of notice to tick or untick instead of the notices. */
+let notifySettingsOpen = false
+
+/** Each kind's name on the settings list. */
+const NOTIFY_KIND_LABELS: Record<NotifyKind, StringKey> = {
+    price: 'notify.kindPrice',
+    social: 'notify.kindSocial',
+    upgrades: 'notify.kindUpgrades',
+    pick: 'notify.kindPick',
+    storage: 'notify.kindStorage',
+    mule: 'notify.kindMule',
+    notes: 'notify.kindNotes',
+    campaigns: 'notify.kindCampaigns',
+    casino: 'notify.kindCasino',
+    tailor: 'notify.kindTailor'
+}
+
+const NOTIFY_CHECKBOX_SIZE = 30
+
+// One kind of notice: the whole row is the tap target (inside the panel, so it works on mobile),
+// the box is filled while the kind is shown. Drawn like the Sound panel's soundtrack rows.
+const notifyKindRow = (kind: NotifyKind) => {
+    const shown = isNotifyKindShown(kind)
+    return (
+        <UiEntity
+            key={`notify-${kind}`}
+            uiTransform={{ width: '100%', height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+            onMouseDown={() => pickNotifyKindShown(kind, !shown)}
+        >
+            <BitmapText value={t(NOTIFY_KIND_LABELS[kind])} fontSize={22} color={shown ? BANK_CREAM : MUTED_COLOR} />
+            <UiEntity
+                uiTransform={{
+                    width: NOTIFY_CHECKBOX_SIZE,
+                    height: NOTIFY_CHECKBOX_SIZE,
+                    flexShrink: 0,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    margin: { left: 16 },
+                    borderRadius: 8,
+                    borderWidth: 3,
+                    borderColor: BANK_TRIM
+                }}
+                uiBackground={{ color: SOUND_SEGMENT_OFF }}
+            >
+                {shown ? (
+                    <UiEntity uiTransform={{ width: NOTIFY_CHECKBOX_SIZE - 14, height: NOTIFY_CHECKBOX_SIZE - 14, borderRadius: 4 }} uiBackground={{ color: BANK_GOLD }} />
+                ) : null}
+            </UiEntity>
+        </UiEntity>
+    )
+}
+
+const notifySettingsSection = () => (
+    <UiEntity
+        uiTransform={{
+            width: '100%',
+            flexDirection: 'column',
+            padding: { left: 18, right: 18, top: 8, bottom: 8 },
+            borderRadius: 10,
+            borderWidth: 2,
+            borderColor: BANK_TRIM
+        }}
+        uiBackground={{ color: BANK_WOOD }}
+    >
+        {/* The caption on the right heads the checkbox column, so it reads what a tick does. */}
+        <UiEntity uiTransform={{ width: '100%', flexDirection: 'row', justifyContent: 'flex-end', margin: { bottom: 2 } }}>
+            <BitmapText value={t('notify.show')} fontSize={18} color={BANK_CREAM} align="right" />
+        </UiEntity>
+        {NOTIFY_KINDS.map(notifyKindRow)}
+    </UiEntity>
+)
+
+/** One of the buttons under the list: CLEAR, SETTINGS, BACK. */
+const notifyPanelButton = (label: string, enabled: boolean, onPress: () => void) => (
+    <UiEntity
+        uiTransform={{
+            minWidth: 160,
+            height: 44,
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: { left: 16, right: 16 },
+            margin: { top: 4, left: 6, right: 6 },
+            borderRadius: 8,
+            borderWidth: 2,
+            borderColor: BANK_TRIM
+        }}
+        uiBackground={{ color: enabled ? BANK_GOLD : DISABLED_COLOR }}
+        onMouseDown={onPress}
+    >
+        <BitmapText value={label} fontSize={24} color={enabled ? BANK_INK : MUTED_COLOR} />
+    </UiEntity>
+)
 
 /** "just now", "3 min ago", "2 h ago". */
 function timeAgo(at: number): string {
@@ -5763,6 +5857,7 @@ function timeAgo(at: number): string {
 const notificationsButton = () =>
     cornerButton(0, notificationsOpen, ICON_NOTIFICATION, () => {
         notificationsOpen = !notificationsOpen
+        notifySettingsOpen = false
         if (notificationsOpen) {
             soundOpen = false
             townBoardOpen = false
@@ -5826,26 +5921,26 @@ const notificationsPanel = () => {
                     notificationsOpen = false
                 }}
             />
-            {history.length === 0 ? (
+            {notifySettingsOpen ? (
+                notifySettingsSection()
+            ) : history.length === 0 ? (
                 <Label value={t('notify.none')} fontSize={16} color={BANK_CAPTION} textAlign="middle-center" uiTransform={{ width: '100%', height: 60 }} />
             ) : (
                 <UiEntity uiTransform={{ width: '100%', flexDirection: 'column' }}>{history.map(notificationRow)}</UiEntity>
             )}
-            <UiEntity
-                uiTransform={{
-                    width: 160,
-                    height: 44,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    margin: { top: 4 },
-                    borderRadius: 8,
-                    borderWidth: 2,
-                    borderColor: BANK_TRIM
-                }}
-                uiBackground={{ color: history.length > 0 ? BANK_GOLD : DISABLED_COLOR }}
-                onMouseDown={clearObjectiveHistory}
-            >
-                <BitmapText value={t('common.clear')} fontSize={24} color={history.length > 0 ? BANK_INK : MUTED_COLOR} />
+            <UiEntity uiTransform={{ flexDirection: 'row', justifyContent: 'center', margin: { top: notifySettingsOpen ? 8 : 0 } }}>
+                {notifySettingsOpen ? (
+                    notifyPanelButton(t('notify.back'), true, () => {
+                        notifySettingsOpen = false
+                    })
+                ) : (
+                    <UiEntity uiTransform={{ flexDirection: 'row' }}>
+                        {notifyPanelButton(t('common.clear'), history.length > 0, clearObjectiveHistory)}
+                        {notifyPanelButton(t('notify.settings'), true, () => {
+                            notifySettingsOpen = true
+                        })}
+                    </UiEntity>
+                )}
             </UiEntity>
         </UiEntity>
     )

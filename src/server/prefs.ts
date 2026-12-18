@@ -8,6 +8,7 @@
 import { room } from '../shared/net/protocol'
 import { isLanguage } from '../shared/languages'
 import { isTrackMask, isVolumeStep } from '../shared/sound-prefs'
+import { isNotifyMask } from '../shared/notify-prefs'
 import { loadPrefs, savePrefs, StoredPrefs } from './persistence'
 
 /** Each player's preferences, once read. */
@@ -30,7 +31,7 @@ export function sendPrefs(address: string): void {
     .then((prefs) =>
       room.send(
         'prefs',
-        { language: prefs.language ?? '', music: prefs.music ?? -1, sfx: prefs.sfx ?? -1, tracks: prefs.tracks ?? -1 },
+        { language: prefs.language ?? '', music: prefs.music ?? -1, sfx: prefs.sfx ?? -1, tracks: prefs.tracks ?? -1, notify: prefs.notify ?? -1 },
         { to: [address] }
       )
     )
@@ -49,6 +50,14 @@ export function setLanguagePref(address: string, language: string): void {
 export function setSoundPrefs(address: string, music: number, sfx: number, tracks: number): void {
   if (!isVolumeStep(music) || !isVolumeStep(sfx) || !isTrackMask(tracks)) return
   const prefs: StoredPrefs = { ...(kept.get(address) ?? {}), music, sfx, tracks }
+  kept.set(address, prefs)
+  savePrefs(address, prefs).catch(() => {})
+}
+
+/** Keeps the kinds of notice a player turned off. Ignored if the mask is out of range. */
+export function setNotifyPrefs(address: string, off: number): void {
+  if (!isNotifyMask(off)) return
+  const prefs: StoredPrefs = { ...(kept.get(address) ?? {}), notify: off }
   kept.set(address, prefs)
   savePrefs(address, prefs).catch(() => {})
 }

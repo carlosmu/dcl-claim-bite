@@ -81,7 +81,7 @@ import { addFuelGallons, fuelGallons, fuelHoursLeft, settleMule } from './mule'
 import { clearNotes, deleteNote, leaveBankNote, leaveNote, sendNotes, setupNotes } from './notes'
 import { likeWish, postWish, saveWishesNow, sendWishLikes, setupWishes } from './wishes'
 import { SELL_HOME_NOTE_TEXT } from '../shared/notes'
-import { sendPrefs, setLanguagePref, setSoundPrefs } from './prefs'
+import { sendPrefs, setLanguagePref, setNotifyPrefs, setSoundPrefs } from './prefs'
 import { noteBalance, saveCoinLedgerNow, setupCoinLedger } from './coin-ledger'
 import { releaseStock, reserveStock, saveRewardStockNow, setupRewardStock } from './reward-stock'
 import { noteCoins, noteMined, noteNewOwner, noteSpentOnPurchase, noteSale, noteSlotWin, saveTitlesNow, setupTitles } from './titles'
@@ -2131,6 +2131,11 @@ export function setupEconomy(): void {
   room.onMessage('setSoundPrefs', (data, context) => {
     if (!context || inMaintenance()) return
     setSoundPrefs(context.from, data.music, data.sfx, data.tracks)
+  })
+
+  room.onMessage('setNotifyPrefs', (data, context) => {
+    if (!context || inMaintenance()) return
+    setNotifyPrefs(context.from, data.off)
   })
 
   room.onMessage('clientBuild', (data, context) => {

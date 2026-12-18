@@ -46,6 +46,7 @@ import { setupCampaignLink } from './net/campaign-link'
 import { setupLoginCampaignLink } from './net/login-campaign-link'
 import { setupLanguageLink } from './net/language-link'
 import { setupSoundLink } from './net/sound-link'
+import { setupNotifyLink } from './net/notify-link'
 import { setupGamePhase } from './world/game-phase'
 import { setupPlaytest } from './playtest'
 import { skipTitleCard } from './ui/intro-screen'
@@ -76,6 +77,7 @@ export async function main() {
     setupLoginCampaignLink()
     setupLanguageLink()
     setupSoundLink()
+    setupNotifyLink()
     setupGamePhase()
     setupMusic()
     if (DEBUG_SKIP_INTRO) skipTitleCard()

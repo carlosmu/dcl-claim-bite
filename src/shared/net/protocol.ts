@@ -91,6 +91,9 @@ export const Messages = {
    * (shared/sound-prefs.ts). Ignored if any is out of range. */
   setSoundPrefs: Schemas.Map({ music: Schemas.Number, sfx: Schemas.Number, tracks: Schemas.Number }),
 
+  /** "Keep these kinds of notice turned off", as a bitmask (shared/notify-prefs.ts). Ignored if out of range. */
+  setNotifyPrefs: Schemas.Map({ off: Schemas.Number }),
+
   /** DEBUG: "give me coins." Refused by the server unless DEBUG_ADD_COINS is on (shared/debug-flags.ts). */
   debugCoins: Schemas.Map({ amount: Schemas.Number }),
 
@@ -241,8 +244,8 @@ export const Messages = {
   wishLikes: Schemas.Map({ slots: Schemas.Array(Schemas.Int) }),
 
   // Server -> one client: the language they picked on an earlier visit ('' if they never did),
-  // and their Sound settings (-1 each if they never changed them). Sent on hello.
-  prefs: Schemas.Map({ language: Schemas.String, music: Schemas.Number, sfx: Schemas.Number, tracks: Schemas.Number }),
+  // their Sound settings and the kinds of notice they turned off (-1 each if they never changed them). Sent on hello.
+  prefs: Schemas.Map({ language: Schemas.String, music: Schemas.Number, sfx: Schemas.Number, tracks: Schemas.Number, notify: Schemas.Number }),
 
   // Server -> one client: where they stand in the Marketplace Credits campaign (shared/credits-campaign.ts).
   // Sent on arrival, on hello, on each counted rock and when the campaign opens or closes. `phase` is a

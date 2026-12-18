@@ -34,6 +34,7 @@ import { getCoins, getOre } from '../shared/state/wallet'
 import { getActiveMiners } from '../shared/net/social-sync'
 import { socialBonus } from '../shared/economy/constants'
 import { getNoteNews } from '../land-office/owner-card'
+import { isNoticeShown } from '../net/notify-link'
 import { getMiningStatus } from '../mining/rocks'
 import { itemName, noteSender, StringKey, t } from '../i18n'
 import { isPlaying } from '../world/game-phase'
@@ -405,7 +406,8 @@ function candidates(): Objective[] {
 // The shown entries keep their places and take the fresh numbers; the ones that no longer apply
 // go; free slots fill from the candidates, most pressing first.
 function restack(): void {
-  const live = candidates()
+  // The kinds the player turned off on the Notifications screen are never shown, nor kept there.
+  const live = candidates().filter((objective) => isNoticeShown(objective.id))
   const byId = new Map(live.map((objective) => [objective.id, objective]))
 
   // A closed entry that stopped applying, or says something new, may come back.

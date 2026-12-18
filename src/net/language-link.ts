@@ -5,6 +5,7 @@ import { restoreLanguage, setLanguage } from '../i18n'
 import { isLanguage, Language } from '../shared/languages'
 import { room } from '../shared/net/protocol'
 import { restoreSoundPrefs } from './sound-link'
+import { restoreNotifyPrefs } from './notify-link'
 
 // The language the player picks is kept by the server (server/prefs.ts), so the next visit opens
 // in it. Picked on the title card the room is often not ready yet: the pick waits and goes out
@@ -31,6 +32,8 @@ export function setupLanguageLink(): void {
     if (isLanguage(data.language)) restoreLanguage(data.language)
     // The same message carries the Sound panel's settings.
     restoreSoundPrefs(data.music, data.sfx, data.tracks)
+    // And which kinds of notice are turned off.
+    restoreNotifyPrefs(data.notify)
   })
   engine.addSystem(flush, undefined, 'client:language-link')
 }
