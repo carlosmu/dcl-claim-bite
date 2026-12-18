@@ -1287,14 +1287,17 @@ const adminMaintenanceRow = () => {
 
 // --- Auto-mining (mining/rocks.ts) ----------------------------------------------------------
 //
-// Under MAINTENANCE, for one wallet only. Each tap moves to the next mode: off, 10s, 5s, x3, 10s emote20/40.
+// Under MAINTENANCE, for these wallets only. Each tap moves to the next mode: off, 10s, 5s, x3, 10s emote20/40.
 // While on, standing in the mining area runs the player from rock to rock and mines each.
 
-const AUTO_MINE_ADDRESS = '0x4b538e1e044922aec2f428ec7e17a99f44205ff9'
+const AUTO_MINE_ADDRESSES: readonly string[] = [
+    '0x4b538e1e044922aec2f428ec7e17a99f44205ff9', // carlosmu
+    '0xe2912ebd119609859a07cb0b0d28329a6bba4b25' // Androide, carlosmu's second account
+]
 
 const autoMiningRow = () => {
     if (myAddressForAdmin === '') myAddressForAdmin = (getPlayer()?.userId ?? '').toLowerCase()
-    if (myAddressForAdmin !== AUTO_MINE_ADDRESS) return null
+    if (!AUTO_MINE_ADDRESSES.includes(myAddressForAdmin)) return null
     const mode = getAutoMineMode()
     const on = mode !== 'off'
     const rest = getAutoMineRestSeconds()
